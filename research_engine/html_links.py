@@ -94,6 +94,9 @@ def inventory(soup, result):
         card = None
         for parent in tag.parents:
             heading = heading or headings.get(id(parent))
+            # A card footer is part of its article, not site-wide navigation.
+            if parent.name in ("header", "footer") and parent.find_parent("article"):
+                continue
             region = region or region_of(parent)
             marker = markers(parent)
             paging = paging or bool(PAGING.search(marker))

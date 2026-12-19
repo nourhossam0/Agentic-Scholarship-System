@@ -93,11 +93,13 @@ class HttpFetcher:
     def __init__(self, config: FetchConfig | None = None) -> None:
         self.config = config or FetchConfig()
         self._next_request: dict[bytes, float] = {}
+        self.session_deadline = float("inf")
+        self.allowed_origin: tuple[str, bytes] | None = None
 
     def fetch(self, url: str) -> FetchResult:
         """Fetch a static resource and report expected failures as data."""
         start = time.monotonic()
-        self._deadline = start + self.config.total_timeout
+        self._deadline = min(self.session_deadline, start + self.config.total_timeout)
         result = FetchResult(requested_url=url, retrieved_at=datetime.now(timezone.utc))
         try:
             target = parse_url(url)
@@ -186,6 +188,8 @@ class HttpFetcher:
         cfg = self.config
         origin = url.raw_scheme + b"://" + url.netloc
         remaining(self._deadline)
+        if self.allowed_origin and (url.scheme, url.netloc) != self.allowed_origin:
+            raise FetchError("not_approved")
         addresses = resolve(url)
         index = 0
         for attempt in range(cfg.max_retries + 1):

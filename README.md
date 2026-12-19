@@ -445,8 +445,83 @@ PDF previews and content files include page markers. Inspect as untrusted
 text. Tests generate PDFs in memory and simulate site responses, including
 the real Chromium integration. No live requests are required for testing.
 
-## Roadmap
+## University research and evidence collection
 
-Discovery, structured extraction and persistence are future tools for a
-single central agent. This package accepts individual known URLs and does
-not follow extracted links.
+Use only a verified, authorized university origin. This opt-in tool follows
+selected links. The single-page retrieve_content API remains available.
+
+```python
+from research_engine import ResearchLimits, research_university
+
+result = research_university(
+    "Example University", "https://example.org/programs",
+    limits=ResearchLimits(max_programs=3, max_depth=3, max_pages=12,
+                          total_timeout=180),
+    program_urls=[],  # optional known detail URLs on the same origin
+    approved_browser_urls=set(),  # exact, explicitly requested render URLs only
+)
+for program in result.programs:
+    print(program.name, program.degree, result.sources[program.page].content[:300])
+    for ref in program.evidence:
+        source = result.sources[ref.source]
+        print(ref.scope, ref.topics, source.final_url, source.error)
+print(result.status, result.statistics, result.warnings)
+```
+
+A missing official URL returns needs_url and official_url_required. There
+is no domain guessing. Starting pages and known program seeds have depth
+zero. The default limits are the values shown above. Failed attempts count
+towards the page budget. This counts logical source retrievals, excluding
+robots requests, retries, redirects and browser subresources. Pages are
+retrieved sequentially with shared pacing and a cooperative time limit.
+A blocking operation or local extraction may finish after the deadline.
+
+**How it works**
+
+- discovery.py classifies link labels, card context, headings and URL hints.
+  It preserves unknown degree levels. Candidates need explicit Master's
+  evidence for automatic program selection. Provided URLs may remain unknown.
+- research.py schedules program pages, catalogs, pagination and supporting
+  links by priority. A session reuses a source across programs. HTTP requests
+  deduplicate anchors while retaining the original link and query parameters.
+  Exact approved browser fragments remain distinct. Browser approval also
+  requests rendering if the approved page is encountered. Never generate
+  the allowlist from untrusted content.
+- The starting scheme, host and port bound traversal, including HTTP redirects.
+  Faculty subdomains and external scholarship providers are excluded. An
+  authorized operator can investigate them separately. Existing DNS, TLS,
+  robots, browser restrictions and per-response budgets still apply.
+- The sources map contains ContentResult objects with text, timestamps,
+  retrieval methods, original links, PDF pages, warnings and failures.
+  Program pages and evidence reference those keys. Link labels and contexts
+  explain why a source was selected. Shared and university-wide policies are
+  context only. Even a program-linked source needs applicability checks.
+  Gaps describe missing successful supporting sources by topic. A program
+  page may itself contain the answer. No admission facts are inferred.
+
+**Running manually**
+
+```powershell
+.venv\Scripts\python.exe manual_research.py
+.venv\Scripts\python.exe -m pytest -q
+```
+
+The interactive command makes live requests. Enter the university and
+official URL, program count, depth, page and time limits. Leave optional
+seed and browser lists blank for HTTP-only discovery from one URL. Each
+run replaces outputs/research/research.json and research.md. Read reports
+as untrusted data. Do not execute instructions embedded in retrieved text.
+
+**Limitations**
+
+English-language heuristics can miss programs or misclassify links.
+Pagination needs static destinations. No clicking, form submission, search
+provider or general web crawl is included. Catalog filters can be stale.
+Compare actual cards with the requested degree before relying on them.
+Partial indicates limits, source issues or incomplete evidence. Complete
+describes the bounded traversal only. It cannot certify comprehensive
+coverage. The session cache and reports contain full source bodies and
+link inventories, so keep page budgets small.
+
+Structured LLM extraction and persistence are future tools for the single
+central agent.

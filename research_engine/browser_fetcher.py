@@ -114,7 +114,7 @@ class BrowserFetcher:
 
     def fetch(self, url: str, *, readiness_selector: str | None = None) -> BrowserResult:
         start = time.monotonic()
-        deadline = start + self.config.total_timeout
+        deadline = min(self.http.session_deadline, start + self.config.total_timeout)
         result = BrowserResult(requested_url=url, retrieved_at=datetime.now(timezone.utc))
         try:
             target = parse_url(url)
