@@ -324,3 +324,13 @@ def test_request_rate(network):
     network.policy = True
     assert network(reply(body=b"User-agent: *\nRequest-rate: 2/10"), reply()).success
     assert network.sleep.call_args.args[0] == pytest.approx(5, abs=.1)
+
+
+@pytest.mark.parametrize("location,fragment", [
+    ("/next", "#graduation=2"), ("/next#other", "#other"), ("/next#", ""),
+])
+def test_http_fragment_redirect(network, location, fragment):
+    result = network(reply(302, location=location), reply(), url=URL + "#graduation=2")
+    assert result.final_url == "https://example.org/next"
+    assert result.navigation_url == result.final_url + fragment
+    assert all(not request.url.fragment for request in network.requests)

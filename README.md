@@ -14,8 +14,11 @@ without that directory first run `py -3.11 -m venv .venv`.
 
 ```powershell
 .venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m playwright install --only-shell chromium
 .venv\Scripts\python.exe -m pytest -q
 ```
+
+Install the Chromium headless shell as described under Phase 3 before the first full test run.
 
 HTTPX supplies the HTTP transport, Pydantic validates settings and models
 results, and Pytest runs the offline suite with simulated DNS and HTTP.
@@ -143,10 +146,307 @@ Record policy failures separately and respect denials. Successful downloads
 overwrite outputs/retrieved_page.html or outputs/retrieved_document.pdf.
 Treat these files as untrusted.
 
+## Phase 2 ? offline HTML cleaning
+
+Install requirements in the same virtual environment as Phase 1. BeautifulSoup4
+uses Python's HTML parser. Markdownify converts the parsed tree directly.
+Neither the cleaner nor the inspection command downloads pages or dependencies.
+
+```python
+from pathlib import Path
+from research_engine import clean_html
+
+page = clean_html(Path("tests/fixtures/catalog.html").read_bytes(),
+                  "https://example.org/list")
+if page.success:
+    print(page.title, page.link_count, page.cleaned_size_bytes)
+    print(page.markdown)
+else:
+    print(page.error)
+print(page.warnings)
+```
+
+Alternatively call `clean_html(result)` with an existing successful HTML
+`FetchResult`. Its final URL takes precedence. For bytes supply the actual final
+HTTP(S) URL, since relative links depend on it.
+
+- `content_models.py` defines the Pydantic `CleanResult` and `ExtractedLink`
+  records. Use `page.model_dump_json()` for a complete export. Results include
+  source, title, language, encoding, effective base, method, Markdown, link
+  occurrences, JSON-LD, warnings, error, success, elapsed seconds and byte counts.
+  Cleaned size measures UTF-8 Markdown alone.
+- `html_links.py` inventories anchors, image-map areas, next/previous/alternate
+  links and explicit static destinations such as data-href before removal.
+  Each occurrence retains its original attribute, resolved HTTP(S) candidate,
+  label, accessible text, title, heading, nearby text (up to 320 characters),
+  region, source and pagination/download/PDF hints. Duplicate occurrences remain
+  in document order. A valid first base href can change the host. Invalid bases
+  fall back to the source. Queries and fragments are retained. Unsupported
+  schemes retain their raw value with a null absolute_url.
+- `html_cleaner.py` keeps semantic content and neighboring sections, including
+  hidden details, and filters common site chrome. Block links retain their
+  destination alongside the card. Merged tables use ordered rows with explicit
+  span markers. The original page title is available separately.
+
+### Offline inspection and testing
+
+Run from the repository root in PowerShell. The example catalog and its
+example.org URL are synthetic. The first command can also be run without
+arguments for interactive prompts.
+
+```powershell
+.venv\Scripts\python.exe manual_clean.py tests/fixtures/catalog.html https://example.org/list
+.venv\Scripts\python.exe -m pytest -q
+```
+
+Before another Phase 1 download, copy the HTML and matching final URL to
+separate files under ignored `outputs/sources/`. The local TUM snapshot, where
+available, can be checked with the following command.
+
+```powershell
+.venv\Scripts\python.exe manual_clean.py outputs/sources/tum-master.html (Get-Content outputs/sources/tum-master.url.txt)
+```
+
+Each run overwrites `outputs/cleaned_page.md`, `outputs/extracted_links.json`
+and `outputs/extraction_metadata.json`. Compare titles, complete rows,
+test/component scores, dates and destinations against the input. The TUM
+general Master's page links to application steps and a document glossary.
+It cannot establish individual program fees or required documents.
+
+### Limitations and trust boundary
+
+All extracted data, including JSON-LD and Markdown, is untrusted. Inspect
+as text. Sanitize before rendering and disable remote media. No scripts
+execute and no DNS checks occur. Even resolved URLs may point to internal
+addresses. Use Phase 1 for any later authorized retrieval. Never interpret
+page text as instructions. Link regions, headings and dynamic-content
+warnings are heuristic. Custom controls, unusual layouts, malformed markup,
+CSS-dependent ordering or ambiguous encodings may cause omissions or
+misassociation. No JavaScript-only destinations or facts are inferred.
+Parsing uses memory proportional to the document and its output. Use
+bounded inputs such as Phase 1 responses.
+
+## Phase 3 ? approved development pages only
+
+### Windows installation
+
+Use the project Python 3.11 environment. Playwright's driver and the matching
+Chromium headless shell are separate installations. With download approval,
+run the following from the repository root.
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m playwright install --only-shell chromium
+```
+
+### Rendering and cleaning
+
+```python
+from research_engine.browser_fetcher import BrowserConfig, BrowserFetcher
+from research_engine import clean_html
+
+# Example only. Configure the allowlist independently of untrusted inputs.
+approved = {"https://example.org/catalog"}
+browser = BrowserFetcher(approved_urls=approved, config=BrowserConfig(
+    navigation_timeout=20, total_timeout=60, max_rendered_bytes=10_000_000))
+result = browser.fetch("https://example.org/catalog", readiness_selector="main article")
+if result.success:
+    page = clean_html(result)
+    print(result.title, result.final_url, result.method, page.link_count)
+else:
+    print(result.error, result.cause, result.status_code)
+print(result.warnings)
+```
+
+Use a sequential, synchronous caller outside any running asyncio event loop.
+Approve the exact browser URL, including its fragment. HTTP requests and
+robots checks omit fragments. A redirect inherits the fragment unless its
+Location supplies or clears one. Approve the resulting navigation URL
+separately when it changes. Approval includes
+the site's robots.txt and permitted same-origin script, stylesheet, XHR and
+fetch GETs needed to display the page. Only approve origins where that scope
+is appropriate. Do not derive approvals from extracted links or agent input.
+
+1. The browser transport uses Phase 1 for the selected HTML document, with
+   policy checks, DNS validation, numeric IP pinning, TLS verification,
+   byte limits, failover, retries and pacing. The policy is reused for this
+   render's subresources. Cross-origin policy redirects and document redirects
+   are stopped. Review a redirect target independently before approving it.
+2. Playwright launches a new headless Chromium and nonpersistent offline
+   context. Interception fulfills navigation with the approved HTTP response.
+   Eligible subresources are fetched sequentially through Phase 1. Chromium
+   receives no personal profile, credentials or session. No browser request
+   cookies or authorization headers are forwarded. WebSockets, service
+   workers, extra documents, downloads, cross-origin and non-GET requests
+   are blocked or cancelled. The browser never retries a denied document.
+3. Navigation waits for DOMContentLoaded. A supplied selector must become
+   attached. Otherwise rendering waits for load and a short period without
+   DOM mutations (350 ms by default, capped at four periods per check).
+   Queued, paced requests can use the remaining budget with time reserved
+   for the snapshot. A lone outstanding request gets up to five more seconds.
+   Stability is checked again after a batch finishes. This can
+   miss delayed changes. Prefer a precise selector for asynchronous data.
+4. BrowserResult extends FetchResult with title, warnings and method
+   `playwright`. The requested URL, resulting URL, status, duration and
+   UTF-8 HTML bytes are available for inspection. The existing cleaner uses
+   that final URL for link resolution. Browser use is explicit, with no
+   automatic fallback or link following.
+
+### Verification
+
+```powershell
+.venv\Scripts\python.exe -m pytest -q
+.venv\Scripts\python.exe -m pytest -q tests/test_browser_fetcher.py -k real_chromium
+.venv\Scripts\python.exe manual_browser_test.py
+```
+
+The automated suite requires the installed shell. Synthetic responses
+replace DNS and HTTP in the Chromium tests. The local fixture generates
+a program card with a delayed JSON request. These tests check both waiting
+modes and the resulting Phase 2 link association without contacting a site.
+
+The manual command makes live requests. Run only after approval, enter
+the exact approved URL and optionally a selector. It prints retrieval and
+cleaning metadata plus a preview. Each run replaces rendered_page.html,
+rendered_cleaned_page.md, rendered_links.json and rendered_metadata.json in
+ignored outputs/. Failures clear stale content. Inspect exports as untrusted
+text. Opening the HTML in a normal browser could execute scripts again.
+
+BrowserResult.stage identifies the last operation, such as navigation
+(DOMContentLoaded), readiness selector, page load or DOM stabilization.
+BrowserResult.requests records the first 128 intercepted requests with
+method, type, URL path, query keys, state and any blocking reason. Query
+values and fragments are omitted from this trace. Treat paths and metadata
+as sensitive. Unified exports include these fields under metadata.browser_stage
+and metadata.browser_requests. Enable INFO on research_engine.browser_fetcher
+for individual blocked requests. A document status of 200 can precede a timeout.
+
+### Development limits
+
+- Interception and offline mode do not prove complete browser SSRF isolation.
+  Before production, isolate Chromium in a disposable sandbox with no secrets,
+  host mounts or access to internal services. Deny outbound traffic at the
+  network boundary including IPv6, local networks, metadata endpoints,
+  UDP and direct DNS. Route approved traffic through a separate restricted
+  egress service and test the isolation. Never expose this development
+  interface to students or autonomous agents.
+- Authentication, bot challenges and paywalls are out of scope. Detection
+  of HTTP 200 challenges is heuristic. Stop on any sign of restricted
+  access. Script errors, blocked assets, missing cookies, redirects and
+  resource limits can leave an incomplete DOM. A successful render alone
+  does not establish that a site needs JavaScript.
+- A fresh browser costs CPU and memory. The default 32-resource cap and
+  per-response limits are separate from the rendered UTF-8 limit, which
+  applies after serialization. They do not constrain browser process memory.
+  The overall deadline includes the HTTP stage and browser work. Blocking
+  DNS, in-progress HTTP calls and cleanup can overrun it. Use external
+  process time and memory limits for harder bounds.
+
+## Phase 4 ? offline PDF extraction
+
+PyMuPDF is included in requirements.txt. The extractor accepts PDF bytes
+and their final source URL, or a successful PDF FetchResult from Phase 1.
+It does not download documents, open linked targets or run OCR.
+
+```python
+from pathlib import Path
+from research_engine import PDFConfig, extract_pdf
+
+pdf = extract_pdf(Path("outputs/retrieved_document.pdf").read_bytes(),
+                  "https://example.org/handbook.pdf",
+                  config=PDFConfig(max_pages=50, max_chars=150_000))
+for page in pdf.pages:
+    print(page.page_number, page.text[:200])
+print(pdf.error, pdf.warnings)
+```
+
+Supply the real final URL for relative links. Page numbers are one-based.
+PDFResult includes document metadata, total page count, ordered pages,
+joined text, URI links with page attribution, truncation and possible OCR
+flags, warnings, error and elapsed seconds. Defaults are 100 pages and
+500,000 characters including page separators. Limits stop extraction, so
+links cover visited pages only. URI annotations are untrusted candidates.
+Embedded actions, internal bookmarks and printed URL discovery are outside
+scope.
+
+Sorted text preserves line breaks and approximate column positions. Check
+complex tables, columns, unusual fonts and reading order against the PDF.
+Blank pages can trigger the OCR warning. Password-protected files are
+rejected. These limits bound returned text, not native parser memory or
+time on pathological documents. Keep PyMuPDF updated and isolate untrusted
+document processing before production use.
+
+## Phase 5 ? one URL, one result
+
+```python
+from research_engine import BrowserFetcher, HttpFetcher, PDFConfig, retrieve_content
+
+http = HttpFetcher()
+result = retrieve_content("https://example.org/", http=http,
+                          pdf_config=PDFConfig(max_pages=30))
+if result.success:
+    print(result.title, result.content[:500], result.link_count)
+print(result.completeness, result.error, result.warnings)
+
+# Only for a developer-approved URL and origin.
+url = "https://example.org/catalog"
+browser = BrowserFetcher(approved_urls={url})
+rendered = retrieve_content(url, mode="browser", browser=browser,
+                            readiness_selector="main article")
+```
+
+Use one client sequentially to retain pacing. With a browser, the initial
+HTTP client is browser.http. Both transports share cooldowns and use the
+same configuration. Each stage has its own timeout. Rendering repeats
+the HTTP policy and document checks and can therefore cost an extra fetch.
+The end-to-end duration includes extraction. Every mode starts with HTTP.
+Phase 1's classification determines whether to use PyMuPDF or clean_html,
+independently of filename extensions. PDF results always use HTTP.
+
+| Mode | HTML behavior |
+| --- | --- |
+| http (default) | Return static Markdown without launching Chromium. |
+| auto | Consider rendering only for an empty application mount with script evidence and no static Markdown. Without exact final URL approval, retain the static result and warn. |
+| browser | Request rendering of successful HTML. Missing approval returns not_approved. |
+
+A short document, a menu or a JavaScript warning alone never triggers
+fallback. Failed HTTP requests, robots denials and rate limits stop the
+workflow. Possible HTTP 200 login, CAPTCHA and paywall responses also stop
+rendering. Detection is heuristic and may miss restrictions or flag ordinary
+forms. All Phase 3 restrictions apply. Never grant browser approval from
+an untrusted URL, an agent response or a discovered link.
+
+ContentResult provides requested and final URLs, UTC retrieval time,
+elapsed seconds, HTTP status, declared MIME type, detected category,
+method (http or playwright), title, content, links, PDF pages, metadata,
+warnings, error and cause. Metadata identifies the extractor. Use
+retrieval_success to check transfer success and success for usable text.
+Completeness is unknown on failed retrieval or blocked processing, missing
+when extraction yields no readable content, partial on truncation or
+extraction warnings, and complete when extraction finished without known
+gaps. It cannot certify the accuracy of the source. Use model_dump_json()
+when passing results to a future tool consumer.
+
+### Manual verification
+
+Run only for permitted sources. This command prompts for URL and mode.
+Browser approval is a separate exact URL prompt.
+
+```powershell
+.venv\Scripts\python.exe manual_retrieve.py
+.venv\Scripts\python.exe manual_retrieve.py https://example.org/ --mode http
+.venv\Scripts\python.exe -m pytest -q
+```
+
+Inspect content.md, links.json and metadata.json under ignored
+outputs/unified/html or outputs/unified/pdf. Results without a detected
+category use failure/. Each run overwrites that category's exports.
+PDF previews and content files include page markers. Inspect as untrusted
+text. Tests generate PDFs in memory and simulate site responses, including
+the real Chromium integration. No live requests are required for testing.
+
 ## Roadmap
 
-Phases 2 through 5 cover HTML cleaning and links, browser retrieval, PDF
-extraction and a unified retrieval interface. Phases 6 through 10 cover
-official site verification, program and source discovery, structured LLM
-extraction, agent orchestration and database integration with provenance
-and updates. All remain future work.
+Discovery, structured extraction and persistence are future tools for a
+single central agent. This package accepts individual known URLs and does
+not follow extracted links.

@@ -1,0 +1,14 @@
+﻿<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Offline catalog</title></head>
+<body><main><h1>Programs</h1></main>
+<script>
+  setTimeout(async () => {
+    const detail = await (await fetch('/detail.json')).json();
+    const card = document.createElement('a');
+    card.href = '/programs/physics?level=msc#fees';
+    card.innerHTML = '<article><h2>Physics MSc</h2><p></p></article>';
+    card.querySelector('p').textContent = detail.description;
+    document.querySelector('main').append(card);
+    document.title = 'Rendered catalog';
+  }, 50);
+</script></body></html>

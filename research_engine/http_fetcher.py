@@ -101,6 +101,9 @@ class HttpFetcher:
         result = FetchResult(requested_url=url, retrieved_at=datetime.now(timezone.utc))
         try:
             target = parse_url(url)
+            # Fragments are browser state, never part of the HTTP request.
+            fragment = url.partition("#")[2]
+            result.navigation_url = url
             while True:
                 result.final_url = str(target)
                 result.status_code = result.content_type = None
@@ -112,6 +115,10 @@ class HttpFetcher:
                 if len(result.redirects) >= self.config.max_redirects:
                     raise FetchError("too_many_redirects")
                 target = self._redirect(target, response)
+                location = response.headers["location"]
+                if "#" in location:
+                    fragment = location.partition("#")[2]
+                result.navigation_url = str(target) + ("#" + fragment if fragment else "")
                 result.redirects.append(str(target))
                 log.info("Redirect hop %d", len(result.redirects))
         except FetchError as exc:
@@ -126,6 +133,22 @@ class HttpFetcher:
 
     def _robots(self, url: httpx.URL, result: FetchResult) -> float:
         """Allow absent policies and fail closed on uncertain retrieval."""
+        body = self._read_policy(url, result)
+        minimum = self.config.min_interval
+        if not body:
+            return minimum
+        try:
+            interval, allowed = policy_interval(body, self.config.user_agent, url.raw_path)
+        except (ValueError, OverflowError, ZeroDivisionError) as exc:
+            raise FetchError("robots_unavailable") from exc
+        interval = max(minimum, interval)
+        self._defer(url, interval)
+        if not allowed:
+            raise FetchError("robots_denied")
+        return interval
+
+    def _read_policy(self, url: httpx.URL, result: FetchResult) -> bytes:
+        """Retrieve the bounded policy separately so a render can reuse it."""
         target = url.copy_with(raw_path=b"/robots.txt")
         minimum = self.config.min_interval
         try:
@@ -141,16 +164,8 @@ class HttpFetcher:
                 raise
             raise FetchError("robots_unavailable", exc.cause or exc.code) from exc
         if response.status_code in (404, 410):
-            return minimum
-        try:
-            interval, allowed = policy_interval(body, self.config.user_agent, url.raw_path)
-        except (ValueError, OverflowError, ZeroDivisionError) as exc:
-            raise FetchError("robots_unavailable") from exc
-        interval = max(minimum, interval)
-        self._defer(url, interval)
-        if not allowed:
-            raise FetchError("robots_denied")
-        return interval
+            return b""
+        return body
 
     def _redirect(self, url: httpx.URL, response: httpx.Response) -> httpx.URL:
         target = redirect_target(url, response)

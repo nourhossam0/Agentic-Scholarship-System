@@ -8,7 +8,7 @@ ErrorCode = Literal[
     "invalid_url", "unsafe_destination", "dns_failure", "connection_failure",
     "timeout", "http_error", "access_denied", "robots_denied", "robots_unavailable",
     "too_many_redirects", "unsupported_content", "too_large", "retry_limit",
-    "rate_limited",
+    "rate_limited", "browser_launch", "navigation_failed", "browser_error", "not_approved",
 ]
 
 
@@ -17,6 +17,7 @@ class FetchResult(BaseModel):
 
     requested_url: str
     final_url: str | None = None
+    navigation_url: str | None = None
     status_code: int | None = None
     content_type: str | None = None
     category: Literal["html", "pdf", "unsupported"] | None = None
