@@ -1,0 +1,209 @@
+"""program_search: filter programs joined with their university.
+
+Schema used (verified): programs(program_id, university_id, name, field, degree_level, language,
+duration_months, tuition_amount, tuition_currency, application_deadline, requirements, description,
+program_url, source_url, last_verified_at), universities(university_id, name, country, city, website).
+"""
+from __future__ import annotations
+
+from datetime import date
+from decimal import Decimal
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from ..db import get_connection
+from ..errors import InvalidInput, UnsupportedFilter
+from ..normalization import (language_regex, languages_in, normalize_country, normalize_currency,
+                             normalize_degree_level, normalize_language)
+
+
+class ProgramSearchInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    country: str | None = Field(None, description="Country name or ISO code, e.g. 'Germany', 'DE', 'UK'.")
+    countries: list[str] | None = Field(None, description="Several countries at once, e.g. ['Germany', 'UK']. Do not combine with country.")
+    university: str | None = Field(None, description="Part of the university name (case-insensitive).")
+    field: str | None = Field(None, description="Academic field, matched against the program field and name, e.g. 'data science'.")
+    degree_level: str | None = Field(None, description="e.g. 'Master', 'MSc', 'PhD'.")
+    max_tuition: float | None = Field(None, gt=0, description="Upper tuition limit, in tuition_currency.")
+    tuition_currency: str | None = Field(None, description="ISO 4217 code (EUR, USD, GBP). Required with max_tuition.")
+    include_unknown_tuition: bool = Field(False, description="With max_tuition: also return programs whose tuition is not recorded.")
+    language: str | None = Field(None, description="Language of instruction: 'English', 'en', 'German', 'de', ...")
+    study_mode: str | None = Field(None, description="Not stored in the database; giving it returns an unsupported_filter error.")
+    deadline_after: date | None = Field(None, description="Only deadlines on or after this date (YYYY-MM-DD).")
+    deadline_before: date | None = Field(None, description="Only deadlines on or before this date (YYYY-MM-DD).")
+    include_unknown_deadline: bool = Field(False, description="With a deadline filter: also return programs without a recorded deadline.")
+    sort_by: Literal["name", "tuition", "deadline", "university"] = "name"
+    limit: int = Field(20, ge=1, le=100)
+    offset: int = Field(0, ge=0)
+
+    @field_validator("country", "university", "field", "degree_level", "tuition_currency", "language", "study_mode")
+    @classmethod
+    def _strip(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        v = v.strip()
+        return v or None
+
+    @model_validator(mode="after")
+    def _check(self):
+        if self.country and self.countries:
+            raise ValueError("give either country or countries, not both")
+        if self.max_tuition is not None and not self.tuition_currency:
+            raise ValueError("tuition_currency is required with max_tuition (the database has no exchange rates)")
+        if self.deadline_after and self.deadline_before and self.deadline_after > self.deadline_before:
+            raise ValueError("deadline_after must be on or before deadline_before")
+        return self
+
+
+class UniversityInfo(BaseModel):
+    university_id: int
+    name: str
+    country: str | None
+    city: str | None
+    website: str | None
+
+
+class ProgramSummary(BaseModel):
+    program_id: int
+    name: str
+    field: str | None
+    degree_level: str | None
+    languages: list[str] = Field(description="ISO 639-1 codes parsed from the stored language text")
+    language_raw: str | None
+    duration_months: float | None
+    tuition_amount: float | None
+    tuition_currency: str | None
+    tuition_period: Literal["not_recorded"] = "not_recorded"
+    application_deadline: date | None
+    program_url: str | None
+    source_url: str | None
+    last_verified_at: str | None
+    university: UniversityInfo
+
+
+class ProgramSearchResult(BaseModel):
+    total_matches: int
+    returned: int
+    offset: int
+    programs: list[ProgramSummary]
+    applied_filters: dict
+    notes: list[str]
+
+
+def _num(v: Decimal | None) -> float | None:
+    return float(v) if v is not None else None
+
+
+def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
+    if params.study_mode:
+        raise UnsupportedFilter("study_mode cannot be filtered: the programs table has no study-mode column.",
+                                filter="study_mode")
+    where: list[str] = []
+    args: dict = {}
+    applied: dict = {}
+    notes: list[str] = []
+
+    if params.country:
+        code = normalize_country(params.country)
+        if not code:
+            raise InvalidInput(f"Unknown country '{params.country}'. Use a country name or ISO code.", field="country")
+        where.append("u.country = %(country)s")
+        args["country"] = applied["country"] = code
+    if params.countries:
+        codes = []
+        for name in params.countries:
+            code = normalize_country(name)
+            if not code:
+                raise InvalidInput(f"Unknown country '{name}'. Use a country name or ISO code.", field="countries")
+            if code not in codes:
+                codes.append(code)
+        where.append("u.country = ANY(%(countries)s)")
+        args["countries"] = applied["countries"] = codes
+    if params.university:
+        where.append("u.name ILIKE %(university)s")
+        args["university"] = f"%{params.university}%"
+        applied["university_contains"] = params.university
+    if params.field:
+        where.append("(p.field ILIKE %(field)s OR p.name ILIKE %(field)s)")
+        args["field"] = f"%{params.field}%"
+        applied["field_contains"] = params.field
+        notes.append("Field is matched against programs.field and the program name, because programs.field is empty for many programs.")
+    if params.degree_level:
+        level = normalize_degree_level(params.degree_level)
+        if not level:
+            raise InvalidInput(f"Unknown degree level '{params.degree_level}'.", field="degree_level")
+        where.append("lower(p.degree_level) = lower(%(level)s)")
+        args["level"] = applied["degree_level"] = level
+    if params.language:
+        code = normalize_language(params.language)
+        if not code:
+            raise InvalidInput(f"Unknown language '{params.language}'.", field="language")
+        where.append("p.language ~* %(lang_re)s")
+        args["lang_re"] = language_regex(code)
+        applied["language"] = code
+    if params.max_tuition is not None:
+        cur = normalize_currency(params.tuition_currency or "")
+        if not cur:
+            raise InvalidInput(f"Invalid currency '{params.tuition_currency}'.", field="tuition_currency")
+        cond = "(p.tuition_currency = %(cur)s AND p.tuition_amount <= %(max_tuition)s)"
+        if params.include_unknown_tuition:
+            cond = f"({cond} OR p.tuition_amount IS NULL)"
+        where.append(cond)
+        args.update(cur=cur, max_tuition=params.max_tuition)
+        applied.update(max_tuition=params.max_tuition, tuition_currency=cur, include_unknown_tuition=params.include_unknown_tuition)
+        notes.append("Tuition is compared only within the same currency (no exchange rates are stored) and the "
+                     "database does not record whether the amount is per year, per semester or total.")
+    elif params.tuition_currency:
+        cur = normalize_currency(params.tuition_currency)
+        if not cur:
+            raise InvalidInput(f"Invalid currency '{params.tuition_currency}'.", field="tuition_currency")
+        where.append("p.tuition_currency = %(cur)s")
+        args["cur"] = applied["tuition_currency"] = cur
+    if params.deadline_after or params.deadline_before:
+        parts = []
+        if params.deadline_after:
+            parts.append("p.application_deadline >= %(dl_after)s")
+            args["dl_after"] = params.deadline_after
+            applied["deadline_after"] = params.deadline_after.isoformat()
+        if params.deadline_before:
+            parts.append("p.application_deadline <= %(dl_before)s")
+            args["dl_before"] = params.deadline_before
+            applied["deadline_before"] = params.deadline_before.isoformat()
+        cond = "(" + " AND ".join(parts) + ")"
+        if params.include_unknown_deadline:
+            cond = f"({cond} OR p.application_deadline IS NULL)"
+        where.append(cond)
+        applied["include_unknown_deadline"] = params.include_unknown_deadline
+
+    order = {"name": "p.name", "tuition": "p.tuition_amount NULLS LAST, p.name",
+             "deadline": "p.application_deadline NULLS LAST, p.name", "university": "u.name, p.name"}[params.sort_by]
+    where_sql = ("WHERE " + " AND ".join(where)) if where else ""
+    sql = f"""
+        SELECT p.program_id, p.name, p.field, p.degree_level, p.language, p.duration_months, p.tuition_amount,
+               p.tuition_currency, p.application_deadline, p.program_url, p.source_url, p.last_verified_at,
+               u.university_id, u.name AS university_name, u.country, u.city, u.website,
+               count(*) OVER () AS total_matches
+        FROM programs p JOIN universities u ON u.university_id = p.university_id
+        {where_sql}
+        ORDER BY {order}
+        LIMIT %(limit)s OFFSET %(offset)s"""
+    args.update(limit=params.limit, offset=params.offset)
+    with get_connection() as conn:
+        rows = conn.execute(sql, args).fetchall()
+        total = rows[0]["total_matches"] if rows else conn.execute(
+            f"SELECT count(*) AS n FROM programs p JOIN universities u ON u.university_id = p.university_id {where_sql}",
+            args).fetchone()["n"]
+    if not rows:
+        notes.append("No programs match these filters." if total == 0 else "No programs on this page; reduce offset.")
+    return ProgramSearchResult(
+        total_matches=total, returned=len(rows), offset=params.offset, applied_filters=applied, notes=notes,
+        programs=[ProgramSummary(
+            program_id=r["program_id"], name=r["name"], field=r["field"], degree_level=r["degree_level"],
+            languages=languages_in(r["language"]), language_raw=r["language"], duration_months=_num(r["duration_months"]),
+            tuition_amount=_num(r["tuition_amount"]), tuition_currency=r["tuition_currency"],
+            application_deadline=r["application_deadline"], program_url=r["program_url"], source_url=r["source_url"],
+            last_verified_at=r["last_verified_at"].isoformat() if r["last_verified_at"] else None,
+            university=UniversityInfo(university_id=r["university_id"], name=r["university_name"], country=r["country"],
+                                      city=r["city"], website=r["website"]))
+            for r in rows])

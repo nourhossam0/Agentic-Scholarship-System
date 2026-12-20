@@ -1,0 +1,276 @@
+﻿"""Bridge between the LangGraph agent and the existing MCP server.
+
+* Starts the MCP server over stdio and discovers its tools at startup (nothing is hard-coded
+  about the catalogue except the security policy below).
+* Converts each MCP tool into a LangChain StructuredTool whose JSON schema is a flattened view of
+  the original MCP schema (Ollama drops anyOf/$ref); calls are validated against the ORIGINAL schema.
+* Executes calls through the MCP client with a timeout and one reconnect attempt.
+
+Security policy (what the model may not control):
+* student_id is never chosen by the model: it is removed from the model's view and always set
+  to the authenticated student. A student_id sent by the model is overwritten.
+* profile_extraction always runs with save=false; saving goes through the backend.
+* confirm_application_action is not offered to the model. Confirmation codes returned by
+  update_application_status are removed from what the model sees and kept server-side until the
+  student presses Approve in the app.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import os
+import time
+from contextlib import AsyncExitStack
+from dataclasses import dataclass, field
+from typing import Any
+
+from langchain_core.tools import StructuredTool
+from mcp import Client
+from mcp.client.stdio import StdioServerParameters
+
+from .config import AgentSettings
+from .tool_validation import ValidationOutcome, llm_view, validate_arguments
+
+log = logging.getLogger("studyqa.mcp")
+
+
+@dataclass(frozen=True)
+class ToolPolicy:
+    inject_student: bool = False          # set student_id from the authenticated session
+    hidden: frozenset[str] = frozenset()   # arguments the model never sees
+    pinned: dict = field(default_factory=dict)  # arguments forced to fixed values
+    exposed: bool = True                   # offered to the model at all
+
+
+_STUDENT = frozenset({"student_id"})
+POLICIES: dict[str, ToolPolicy] = {
+    # Not offered to the model: chat saves go through save_student_information (backend-validated);
+    # profile_extraction stays a working MCP tool for other clients and the backend.
+    "profile_extraction": ToolPolicy(hidden=frozenset({"student_id", "save", "clear_fields"}), pinned={"save": False},
+                                     exposed=False),
+    "eligibility": ToolPolicy(inject_student=True, hidden=_STUDENT),
+    "program_comparison": ToolPolicy(inject_student=True, hidden=_STUDENT),
+    "create_application": ToolPolicy(inject_student=True, hidden=_STUDENT),
+    "get_application_status": ToolPolicy(inject_student=True, hidden=_STUDENT),
+    "update_application_status": ToolPolicy(inject_student=True, hidden=frozenset({"student_id", "actor"})),
+    "cancel_application_action": ToolPolicy(inject_student=True, hidden=_STUDENT),
+    "manage_application_documents": ToolPolicy(inject_student=True, hidden=_STUDENT),
+    "get_application_deadlines": ToolPolicy(inject_student=True, hidden=_STUDENT),
+    "confirm_application_action": ToolPolicy(inject_student=True, hidden=_STUDENT, exposed=False),
+}
+DEFAULT_POLICY = ToolPolicy()
+
+
+def model_description(text: str) -> str:
+    """The description as the model sees it: the MCP description without its ARGUMENTS block
+    (the schema already describes every argument) and RETURNS line (the model reads the actual
+    result). Keeps purpose, USE / DO NOT and INTERPRET. Generic: works for any discovered tool."""
+    out, skipping = [], False
+    for line in text.splitlines():
+        head = line.lstrip()
+        if head.startswith(("ARGUMENTS:", "RETURNS:")):
+            skipping = True
+            continue
+        if skipping and (head.startswith("- ") or not head):
+            continue
+        skipping = False
+        out.append(line)
+    return "\n".join(out).strip()
+
+
+class MCPUnavailable(RuntimeError):
+    pass
+
+
+@dataclass
+class ToolCallResult:
+    name: str
+    arguments: dict
+    ok: bool
+    data: Any = None
+    error: dict | None = None
+    repairs: list[str] = field(default_factory=list)
+    duration_ms: int = 0
+
+    def for_llm(self) -> str:
+        """Compact JSON for the model (URLs and bookkeeping fields removed to save context)."""
+        if not self.ok:
+            return json.dumps({"ok": False, "error": self.error}, ensure_ascii=False)
+        return json.dumps({"ok": True, "result": compact(self.data)}, ensure_ascii=False, default=str)
+
+    def to_dict(self) -> dict:
+        return {"name": self.name, "arguments": self.arguments, "ok": self.ok, "data": self.data,
+                "error": self.error, "repairs": self.repairs, "duration_ms": self.duration_ms}
+
+
+_DROP_KEYS = {"program_url", "source_url", "website", "last_verified_at", "language_raw", "tuition_period",
+              "created_at", "updated_at", "university_id", "confirmation_code", "confirmation_code_note",
+              "document_id", "verified_at", "submitted_at"}
+
+
+def compact(obj: Any, depth: int = 0) -> Any:
+    if isinstance(obj, dict):
+        return {k: compact(v, depth + 1) for k, v in obj.items() if k not in _DROP_KEYS and v not in (None, [], {})}
+    if isinstance(obj, list):
+        return [compact(v, depth + 1) for v in obj]
+    if isinstance(obj, str) and len(obj) > 1500:
+        return obj[:1500] + " ..."
+    return obj
+
+
+class PendingConfirmations:
+    """Confirmation codes for prepared sensitive actions, held by the backend, never by the model."""
+
+    def __init__(self):
+        self._codes: dict[str, tuple[int, str, float]] = {}
+
+    def put(self, action_id: str, student_id: int, code: str, ttl_s: float = 900) -> None:
+        self._codes[action_id] = (student_id, code, time.monotonic() + ttl_s)
+
+    def pop(self, action_id: str, student_id: int) -> str | None:
+        item = self._codes.get(action_id)
+        if not item or item[0] != student_id:
+            return None
+        if item[2] < time.monotonic():
+            self._codes.pop(action_id, None)
+            return None
+        self._codes.pop(action_id, None)
+        return item[1]
+
+
+class MCPToolbox:
+    def __init__(self, settings: AgentSettings | None = None):
+        self.settings = settings or AgentSettings()
+        self._stack: AsyncExitStack | None = None
+        self._client: Client | None = None
+        self._lock = asyncio.Lock()
+        self.tools: dict[str, Any] = {}          # name -> mcp Tool definition (original schema)
+        self.pending = PendingConfirmations()
+        self.server_name: str | None = None
+
+    # ------------------------------------------------------------------ lifecycle
+    async def connect(self) -> None:
+        async with self._lock:
+            await self._close_unlocked()
+            env = {**os.environ, "CONFIRMATION_CODE_DELIVERY": "response"}  # code goes to the backend, not the model
+            params = StdioServerParameters(command=self.settings.mcp_command, args=self.settings.mcp_args,
+                                           cwd=str(self.settings.mcp_cwd), env=env)
+            stack = AsyncExitStack()
+            try:
+                client = await asyncio.wait_for(stack.enter_async_context(Client(params)), timeout=30)
+                listed = await asyncio.wait_for(client.list_tools(), timeout=30)
+            except Exception as exc:
+                await stack.aclose()
+                raise MCPUnavailable(f"Could not start or reach the MCP server ({type(exc).__name__}).") from None
+            self._stack, self._client = stack, client
+            self.tools = {t.name: t for t in listed.tools}
+            self.server_name = client.server_info.name if client.server_info else None
+            log.info("MCP connected: %s, %d tools", self.server_name, len(self.tools))
+
+    async def close(self) -> None:
+        async with self._lock:
+            await self._close_unlocked()
+
+    async def _close_unlocked(self) -> None:
+        if self._stack is not None:
+            try:
+                await self._stack.aclose()
+            except Exception:  # closing a dead subprocess must not crash shutdown
+                log.warning("error while closing MCP client", exc_info=True)
+        self._stack, self._client = None, None
+
+    @property
+    def connected(self) -> bool:
+        return self._client is not None
+
+    # ------------------------------------------------------------------ catalogue
+    def policy(self, name: str) -> ToolPolicy:
+        return POLICIES.get(name, DEFAULT_POLICY)
+
+    def exposed_tools(self) -> list[str]:
+        return [n for n in self.tools if self.policy(n).exposed]
+
+    def model_schema(self, name: str) -> dict:
+        return llm_view(self.tools[name].input_schema, set(self.policy(name).hidden))
+
+    def langchain_tools(self) -> list[StructuredTool]:
+        """LangChain tool interfaces for binding to the chat model. Execution happens in the
+        graph's tool node (which knows the authenticated student), not through these objects."""
+        out = []
+        for name in self.exposed_tools():
+            async def _blocked(**_: Any) -> str:
+                raise RuntimeError("MCP tools are executed by the StudyQA tool node")
+            out.append(StructuredTool.from_function(coroutine=_blocked, name=name, description=model_description(self.tools[name].description or ""),
+                                                    args_schema=self.model_schema(name)))
+        return out
+
+    # ------------------------------------------------------------------ execution
+    def prepare(self, name: str, raw_args: Any, student_id: int | None) -> ValidationOutcome:
+        tool = self.tools[name]
+        pol = self.policy(name)
+        args = dict(raw_args) if isinstance(raw_args, dict) else raw_args
+        if isinstance(args, dict):
+            for hidden in pol.hidden:          # the model may not set server-controlled values
+                args.pop(hidden, None)
+        outcome = validate_arguments(args, {**tool.input_schema,
+                                            "required": [r for r in tool.input_schema.get("required", []) if r not in pol.hidden]})
+        outcome.arguments.update(pol.pinned)
+        if pol.inject_student:
+            if student_id is None:
+                outcome.errors.append("this tool needs a logged-in student")
+            elif not (name == "eligibility" and "profile" in outcome.arguments):
+                outcome.arguments["student_id"] = student_id
+        return outcome
+
+    async def call(self, name: str, raw_args: Any, student_id: int | None, *, from_model: bool = True) -> ToolCallResult:
+        start = time.monotonic()
+        if name not in self.tools or (from_model and not self.policy(name).exposed):
+            return ToolCallResult(name, raw_args if isinstance(raw_args, dict) else {}, False,
+                                  error={"code": "unknown_tool", "message": f"No tool named '{name}'. Available: {', '.join(self.exposed_tools())}"})
+        outcome = self.prepare(name, raw_args, student_id)
+        if not outcome.ok:
+            return ToolCallResult(name, outcome.arguments, False, repairs=outcome.repairs,
+                                  error={"code": "invalid_arguments", "message": "Fix the arguments and call the tool again.",
+                                         "details": outcome.errors})
+        result = await self._call_with_retry(name, outcome.arguments)
+        result.repairs = outcome.repairs
+        result.duration_ms = int((time.monotonic() - start) * 1000)
+        if result.ok and name == "update_application_status" and isinstance(result.data, dict):
+            code = result.data.pop("confirmation_code", None)
+            result.data.pop("confirmation_code_note", None)
+            if code and student_id is not None:
+                self.pending.put(result.data["action_id"], student_id, code)
+                result.data["next_step"] = ("Nothing has changed yet. The student must press Approve in the app to "
+                                            "execute this change, or ask to cancel it.")
+        return result
+
+    async def _call_with_retry(self, name: str, args: dict) -> ToolCallResult:
+        for attempt in (1, 2):
+            if self._client is None:
+                try:
+                    await self.connect()
+                except MCPUnavailable as exc:
+                    return ToolCallResult(name, args, False, error={"code": "mcp_unavailable", "message": str(exc)})
+            try:
+                r = await asyncio.wait_for(self._client.call_tool(name, args), timeout=self.settings.tool_timeout_s)
+            except asyncio.TimeoutError:
+                return ToolCallResult(name, args, False, error={"code": "tool_timeout",
+                                                                 "message": f"The tool did not answer within {self.settings.tool_timeout_s:g}s."})
+            except Exception as exc:  # broken pipe / server died: reconnect once
+                log.warning("MCP call %s failed (%s), attempt %d", name, type(exc).__name__, attempt)
+                await self.close()
+                if attempt == 2:
+                    return ToolCallResult(name, args, False, error={"code": "mcp_unavailable",
+                                                                     "message": "The academic tools server is not reachable."})
+                continue
+            if r.is_error:
+                text = r.content[0].text if r.content else ""
+                _, _, tail = text.partition(": ")
+                try:
+                    err = json.loads(tail)
+                except (json.JSONDecodeError, ValueError):
+                    err = {"code": "invalid_input" if "validation error" in text else "tool_error", "message": text[:600]}
+                return ToolCallResult(name, args, False, error=err)
+            return ToolCallResult(name, args, True, data=r.structured_content)
+        return ToolCallResult(name, args, False, error={"code": "mcp_unavailable", "message": "unreachable"})

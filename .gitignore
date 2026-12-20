@@ -1,0 +1,41 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Python virtual environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+
+# Local databases and backups
+backups/
+*.db
+*.sqlite
+*.sqlite3
+
+# Generated reports
+reports/
+
+# AI models and caches
+models/
+.cache/
+*.safetensors
+*.gguf
+*.bin
+
+# Frontend dependencies and builds
+node_modules/
+dist/
+build/
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

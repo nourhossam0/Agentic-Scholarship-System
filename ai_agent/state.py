@@ -1,0 +1,28 @@
+"""LangGraph state for one StudyQA conversation thread (thread_id = conversation_id)."""
+from __future__ import annotations
+
+from typing import Annotated, Any, TypedDict
+
+from langchain_core.messages import AnyMessage
+from langgraph.graph.message import add_messages
+
+
+class StudentState(TypedDict, total=False):
+    # identity: set by the backend from the validated session on EVERY turn, never by the model
+    user_id: int
+    student_id: int
+    conversation_id: str
+    # conversation (persisted by the checkpointer; this is the conversation_history)
+    messages: Annotated[list[AnyMessage], add_messages]
+    # loaded fresh from PostgreSQL at the start of each turn (the database is the source of truth)
+    profile: dict[str, Any]
+    preferences: dict[str, Any]
+    recent_searches: list[dict]
+    missing_required_fields: list[str]
+    # per-turn working data
+    current_goal: str | None
+    extracted_information: dict[str, Any]
+    tool_results: list[dict]
+    tool_rounds: int
+    final_response: str | None
+    error: dict | None

@@ -1,0 +1,85 @@
+"""Tool descriptions shown to MCP clients and LLM agents.
+
+Each one says what the tool does, when to use it and when not to, what it needs, how missing
+information is handled and how to read the result. Kept in one place so they can be reviewed
+against the implementation. Keep them accurate: an LLM chooses tools from this text.
+"""
+
+PROGRAM_SEARCH = """Find Master's programs in the StudyQA database (countries covered: Germany DE, United Kingdom GB, United States US).
+USE when the student wants to discover or list programs, or asks for cheapest / English-taught / by-deadline programs.
+DO NOT use for one known program's requirements (use get_program_details) or to compare known programs (use program_comparison).
+ARGUMENTS: all optional. Pass ONLY what the student actually asked for. If the student says "any country", "any budget" or "no preference", OMIT that filter; never invent a filter.
+- field: English subject words, e.g. "Computer Science", "Data Science", "Artificial Intelligence", "Cybersecurity" (translate Arabic to English). Matched against program field and name.
+- country (one) OR countries (list), e.g. "Germany" or ["Germany","UK"]. For "Europe" use ["Germany","UK"].
+- degree_level: "Master". language: "English" or "German".
+- max_tuition (number) needs tuition_currency ("EUR","USD","GBP"); tuition is only compared within that currency. include_unknown_tuition=true also returns programs whose tuition is not recorded.
+- deadline_after / deadline_before: "YYYY-MM-DD". include_unknown_deadline=true also returns programs without a recorded deadline.
+- sort_by: "name" | "tuition" (cheapest first) | "deadline" | "university". limit: integer 1-100 (default 20). offset: integer.
+- Booleans must be true/false, numbers must be numbers (not strings).
+- study_mode is NOT stored: do not send it.
+RETURNS: total_matches, programs[] (program_id, name, university{name,country,city}, tuition_amount + tuition_currency or null, languages, duration_months, application_deadline or null), applied_filters, notes.
+INTERPRET: tuition_amount null means UNKNOWN, not free. Deadlines are estimates from StudyQA. total_matches=0 means nothing matched: say so and suggest relaxing a filter; never invent programs. Use program_id values for follow-up tools."""
+
+GET_PROGRAM_DETAILS = """Get the full stored record for 1-5 programs: admission requirements text, description, tuition, language, duration, deadline, links.
+USE when the student asks about a specific program's details or requirements, or before explaining eligibility in depth.
+DO NOT use to discover programs (use program_search first to get program_id values).
+ARGUMENTS: program_ids (list of integers, required); max_text_chars (integer, optional).
+RETURNS: programs[] with requirements_text, description, tuition (null = unknown), application_deadline + deadline_status ("estimated"/"missing"), program_url, unavailable_data[].
+INTERPRET: quote requirements only from requirements_text; if a value is null or listed in unavailable_data, say it is not recorded. Never add requirements that are not in the text."""
+
+PROFILE_EXTRACTION = """Validate and normalize student profile values (GPA, GPA scale, IELTS, TOEFL, countries, degree, budget ...) WITHOUT saving them.
+USE only to check whether values a student gave are valid, e.g. "is IELTS 6.3 valid?".
+DO NOT use to save information (the assistant saves profile data through its own save_student_information tool), and do not use for searches.
+ARGUMENTS: any subset of profile fields; save must stay false.
+RETURNS: profile (normalized valid values), invalid_fields[] with reasons, missing_fields[], warnings.
+INTERPRET: report invalid values with the reason; missing fields are not errors."""
+
+ELIGIBILITY = """Check the logged-in student's stored profile against ONE program's stored requirements, criterion by criterion.
+USE when the student asks "am I eligible / can I apply / do I meet the requirements" for a specific program.
+DO NOT use for general searches. Needs a program_id: if the program is not identified, use program_search first or ask which program.
+ARGUMENTS: program_id (integer). The student is identified automatically; do not ask for or send a student id. Optionally profile (object) for a hypothetical check with values the student just gave.
+RETURNS: overall = eligible | not_eligible | needs_review; criteria[] each with status met | not_met | needs_review | not_specified, the requirement evidence text and an explanation; missing_information[]; caveats[].
+INTERPRET: needs_review is NOT a rejection: explain which item needs a human check. Missing student data (e.g. no GPA) gives needs_review; mention which value would help, without demanding it. Only IELTS/TOEFL minimums are compared automatically. Always remind the student to confirm on the official page."""
+
+PROGRAM_COMPARISON = """Compare 2-10 known programs side by side: tuition, country, language, duration, deadline, advantages, disadvantages, unavailable data.
+USE when the student asks to compare programs or choose between programs whose program_id values are known (from earlier results).
+DO NOT use with fewer than 2 programs; if the programs cannot be identified, search first or ask which ones.
+ARGUMENTS: program_ids (list of integers, required). preferences (object, optional) ONLY with what the student explicitly said matters, e.g. {"prefer_lower_tuition": true}, {"preferred_countries": ["Germany"]}, {"preferred_language": "English"}, {"max_tuition": 15000, "tuition_currency": "EUR"}, {"prefer_shorter_duration": true}, {"prefer_later_deadline": true}. For a logged-in student, an eligibility verdict per program is added automatically.
+RETURNS: programs[] with advantages, disadvantages, unavailable_data, score + score_breakdown when ranked; ranking (null when no preferences); ranking_criteria; notes.
+INTERPRET: without preferences there is no ranking: do not call one program better. Explain a ranking only by ranking_criteria. "not recorded" means unknown. Different currencies are not compared."""
+
+CREATE_APPLICATION = """Start tracking an application (status "draft") for the logged-in student and one program. Does NOT submit anything to any university.
+USE when the student explicitly asks to start/track an application for a specific program.
+DO NOT use just because the student likes a program; ask first if unsure.
+ARGUMENTS: program_id (integer, required); required_documents (list of document names, optional); notes (optional). verified_deadline + deadline_source_url + deadline_verified_by only if the student confirmed the deadline on the official page (all three together).
+RETURNS: the application with application_id, status, deadline (verified/estimated/missing) and documents. Error code conflict means an application already exists (its application_id is in details)."""
+
+GET_APPLICATION_STATUS = """Show one of the logged-in student's tracked applications: status, allowed next statuses, documents, deadline, history.
+USE when the student asks about the state of an application. If the application_id is unknown, call get_application_deadlines first to list the student's applications.
+ARGUMENTS: application_id (integer).
+RETURNS: status, allowed_next_statuses[] (requires_confirmation flags), deadline, documents[], history[], pending_confirmations[].
+INTERPRET: report only what is returned; never claim a status that is not in the result."""
+
+UPDATE_APPLICATION_STATUS = """Change the status of one of the logged-in student's tracked applications.
+USE only when the student explicitly asks to change a status (e.g. "mark it as in preparation", "I submitted it myself", "withdraw it").
+Statuses: draft, in_preparation, ready_to_submit, submitted, under_review, interview, admitted, waitlisted, rejected, withdrawn, enrolled. Only allowed transitions work.
+ARGUMENTS: application_id (integer), new_status (one of the statuses), note (optional).
+RETURNS: result "updated" for normal changes. For submitted, withdrawn, rejected or enrolled the result is "confirmation_required": NOTHING has changed yet; tell the student to approve it with the Approve button shown in the app. Never say it was done. "submitted" only records that the student submitted it themselves; the system never submits to universities."""
+
+CANCEL_APPLICATION_ACTION = """Cancel a prepared status change (confirmation_required) that the student no longer wants.
+USE only when the student says they do not want a prepared change. ARGUMENTS: action_id (from the earlier result).
+RETURNS: result "cancelled"."""
+
+CONFIRM_APPLICATION_ACTION = """Execute a prepared sensitive status change with the student's one-time confirmation code. Only the student may trigger this (through the app's Approve button); an assistant must never call it on its own."""
+
+MANAGE_APPLICATION_DOCUMENTS = """List or update the documents tracked for one of the logged-in student's applications. Records state only: the system never receives, opens or verifies files itself.
+USE when the student asks what documents are needed/missing, or reports that a document was submitted or verified.
+ARGUMENTS: application_id (integer); operation: "list" | "add_required" | "mark_submitted" | "mark_verified" | "mark_rejected" | "waive"; document_type (text, needed except for list); file_reference (where the file is; required for mark_submitted); verified_by (required for mark_verified); notes.
+DO NOT mark a document submitted or verified unless the student said so; never invent a file_reference.
+RETURNS: documents[] with status required | submitted | verified | rejected | waived, and a note."""
+
+GET_APPLICATION_DEADLINES = """List the logged-in student's tracked applications with their deadlines and days remaining.
+USE when the student asks about upcoming deadlines or wants to see their applications.
+ARGUMENTS: all optional: application_id (integer), within_days (integer), include_closed (boolean).
+RETURNS: deadlines[] each with deadline_status "verified" (confirmed on the official page), "estimated" (StudyQA data, must be confirmed) or "missing"; counts; notes.
+INTERPRET: always label estimated deadlines as estimates."""

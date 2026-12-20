@@ -1,0 +1,635 @@
+/* StudyQA single-page app (no build step). All data comes from the backend API. */
+"use strict";
+
+const $app = document.getElementById("app");
+const state = { user: null, profile: null, summary: null };
+
+// ------------------------------------------------------------------ helpers
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const h = (strings, ...vals) => strings.reduce((out, s, i) => out + s + (i < vals.length ? vals[i] : ""), "");
+const unknown = (label = "not recorded") => `<span class="unknown">${label}</span>`;
+const fmtMoney = (amt, cur) => (amt === null || amt === undefined ? unknown("tuition not recorded") : `${Number(amt).toLocaleString()} ${esc(cur || "")}`);
+const fmtDate = (d) => (d ? esc(d) : unknown("no deadline recorded"));
+const COUNTRY = { DE: "Germany", GB: "United Kingdom", US: "United States" };
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), 3500);
+}
+
+class ApiError extends Error {
+  constructor(status, err) { super(err?.message || `Request failed (${status})`); this.status = status; this.code = err?.code; this.details = err?.details; }
+}
+
+async function api(path, { method = "GET", body } = {}) {
+  const res = await fetch(path, {
+    method, credentials: "same-origin",
+    headers: { "Content-Type": "application/json", "x-studyqa-request": "1" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  let data = null;
+  try { data = await res.json(); } catch { /* empty body */ }
+  if (!res.ok) {
+    if (res.status === 401 && !path.startsWith("/api/auth/")) { state.user = null; location.hash = "#/login"; }
+    throw new ApiError(res.status, data?.error);
+  }
+  return data;
+}
+
+function errorText(e) {
+  const fieldErrs = e?.details?.errors?.map((x) => `${x.field}: ${x.message}`).join("; ");
+  return esc(e?.message || "Something went wrong") + (fieldErrs ? ` (${esc(fieldErrs)})` : "");
+}
+
+/* Minimal safe markdown: escape first, then bold, lists, paragraphs, links. */
+function md(text) {
+  const lines = esc(text).split(/\r?\n/);
+  let html = "", list = null;
+  const inline = (s) => s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  for (const raw of lines) {
+    const line = raw.trim();
+    const ul = line.match(/^[-*•]\s+(.*)/), ol = line.match(/^\d+[.)]\s+(.*)/);
+    if (ul || ol) {
+      const tag = ul ? "ul" : "ol";
+      if (list !== tag) { if (list) html += `</${list}>`; html += `<${tag}>`; list = tag; }
+      html += `<li dir="auto">${inline((ul || ol)[1])}</li>`;
+      continue;
+    }
+    if (list) { html += `</${list}>`; list = null; }
+    if (!line) continue;
+    const hd = line.match(/^#{1,4}\s+(.*)/);
+    html += hd ? `<p dir="auto"><strong>${inline(hd[1])}</strong></p>` : `<p dir="auto">${inline(line)}</p>`;
+  }
+  if (list) html += `</${list}>`;
+  return html;
+}
+
+function formErrors(form, e) {
+  form.querySelectorAll(".field-error").forEach((x) => x.remove());
+  const box = form.querySelector(".form-error");
+  const fieldMap = {};
+  (e?.details?.errors || []).forEach((x) => (fieldMap[x.field] = x.message));
+  if (e?.details?.field) fieldMap[e.details.field] = e.message;
+  (e?.invalid || []).forEach((x) => (fieldMap[x.field] = x.reason));
+  let placed = 0;
+  for (const [f, m] of Object.entries(fieldMap)) {
+    const input = form.querySelector(`[name="${f}"]`);
+    if (input) { input.insertAdjacentHTML("afterend", `<div class="field-error">${esc(m)}</div>`); placed++; }
+  }
+  if (box) { box.innerHTML = e?.message && !placed ? esc(e.message) : placed ? "Please fix the highlighted fields." : ""; box.hidden = !box.innerHTML; }
+}
+
+function formValues(form) {
+  const out = {};
+  new FormData(form).forEach((v, k) => { v = String(v).trim(); if (v !== "") out[k] = v; });
+  return out;
+}
+
+// ------------------------------------------------------------------ routing
+const routes = {
+  "": landing, "login": loginPage, "register": registerPage, "onboarding": onboardingPage, "dashboard": dashboard,
+  "chat": chatPage, "programs": programsPage, "program": programPage, "compare": comparePage,
+  "applications": applicationsPage, "profile": profilePage,
+};
+const PUBLIC = new Set(["", "login", "register"]);
+
+async function router() {
+  const [name, ...rest] = location.hash.replace(/^#\/?/, "").split("/");
+  if (state.user === null) {
+    try { state.user = (await api("/api/auth/me")).user; } catch { state.user = false; }
+  }
+  if (!state.user && !PUBLIC.has(name)) { location.hash = "#/login"; return; }
+  if (state.user && PUBLIC.has(name)) { location.hash = state.user.onboarding_completed ? "#/dashboard" : "#/onboarding"; return; }
+  document.getElementById("topbar").hidden = !state.user;
+  document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#/${name}`));
+  const page = routes[name] || dashboard;
+  window.scrollTo(0, 0);
+  try { await page(...rest); } catch (e) { $app.innerHTML = `<div class="card form-error">${errorText(e)}</div>`; }
+}
+window.addEventListener("hashchange", router);
+document.getElementById("logout").addEventListener("click", async () => {
+  try { await api("/api/auth/logout", { method: "POST" }); } catch { /* already logged out */ }
+  state.user = false; state.profile = null; location.hash = "#/";
+});
+
+// ------------------------------------------------------------------ public pages
+function landing() {
+  $app.innerHTML = h`
+  <section class="hero">
+    <div>
+      <h1>Find your Master's program with an AI admission assistant</h1>
+      <p class="lead">StudyQA searches real programs in Germany, the UK and the US, checks your eligibility against
+        stated requirements, compares universities and keeps track of your applications — in English or Arabic.</p>
+      <div class="row"><a class="btn" href="#/register">Create account</a><a class="btn light" href="#/login">Log in</a></div>
+    </div>
+    <div class="hero-panel" aria-hidden="true">
+      <div class="bubble me" dir="auto">عايز ماجستير علوم حاسب في ألمانيا</div>
+      <div class="bubble">I found Computer Science Master's programs in Germany. Tuition, language and estimated deadlines are listed for each…</div>
+      <div class="bubble me">Am I eligible for the first one?</div>
+      <div class="bubble">IELTS 7.0 meets the stated minimum of 6.5. Your degree field needs a quick review…</div>
+    </div>
+  </section>
+  <section class="grid three features">
+    <div class="card feature"><span class="chip">Search</span><h3>Real program data</h3><p class="muted">Results come from the StudyQA database. Missing values are shown as missing, never guessed.</p></div>
+    <div class="card feature"><span class="chip">Eligibility</span><h3>Criterion by criterion</h3><p class="muted">See which requirements you meet and which need a human check.</p></div>
+    <div class="card feature"><span class="chip">Your profile</span><h3>Tell it once</h3><p class="muted">Partial profiles are fine. Mention your GPA in chat and it is saved for next time.</p></div>
+  </section>`;
+}
+
+function loginPage() {
+  $app.innerHTML = h`
+  <div class="card form-narrow">
+    <h2>Log in</h2>
+    <form id="f" novalidate>
+      <div class="form-error" hidden></div>
+      <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required>
+      <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+      <div class="row" style="margin-top:18px"><button class="btn" type="submit">Log in</button>
+        <span class="muted small">No account? <a href="#/register">Register</a></span></div>
+    </form>
+  </div>`;
+  const f = document.getElementById("f");
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const v = formValues(f);
+    if (!v.email || !v.password) return formErrors(f, { message: "Enter your email and password." });
+    f.querySelector("button").disabled = true;
+    try {
+      state.user = (await api("/api/auth/login", { method: "POST", body: { email: v.email, password: f.password.value } })).user;
+      location.hash = state.user.onboarding_completed ? "#/dashboard" : "#/onboarding";
+    } catch (e) { formErrors(f, e); } finally { f.querySelector("button").disabled = false; }
+  });
+}
+
+function registerPage() {
+  $app.innerHTML = h`
+  <div class="card form-narrow">
+    <h2>Create your StudyQA account</h2>
+    <form id="f" novalidate>
+      <div class="form-error" hidden></div>
+      <label for="full_name">Full name</label><input id="full_name" name="full_name" autocomplete="name" required>
+      <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required>
+      <label for="password">Password <span class="opt">(8+ characters, letters and numbers)</span></label>
+      <input id="password" name="password" type="password" autocomplete="new-password" required>
+      <label for="password_confirm">Confirm password</label><input id="password_confirm" name="password_confirm" type="password" autocomplete="new-password" required>
+      <div class="row" style="margin-top:18px"><button class="btn" type="submit">Create account</button>
+        <span class="muted small">Have an account? <a href="#/login">Log in</a></span></div>
+    </form>
+  </div>`;
+  const f = document.getElementById("f");
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const body = { full_name: f.full_name.value.trim(), email: f.email.value.trim(), password: f.password.value, password_confirm: f.password_confirm.value };
+    const errs = [];
+    if (body.full_name.length < 2) errs.push({ field: "full_name", message: "Enter your full name." });
+    if (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(body.email)) errs.push({ field: "email", message: "Enter a valid email." });
+    if (body.password.length < 8) errs.push({ field: "password", message: "At least 8 characters." });
+    if (body.password !== body.password_confirm) errs.push({ field: "password_confirm", message: "Passwords do not match." });
+    if (errs.length) return formErrors(f, { details: { errors: errs } });
+    f.querySelector("button").disabled = true;
+    try { state.user = (await api("/api/auth/register", { method: "POST", body })).user; location.hash = "#/onboarding"; }
+    catch (e) { formErrors(f, e); } finally { f.querySelector("button").disabled = false; }
+  });
+}
+
+// ------------------------------------------------------------------ onboarding
+const ACADEMIC = [
+  ["age", "Age", "number", "e.g. 23"], ["gpa", "GPA", "number", "e.g. 3.4"], ["gpa_scale", "GPA scale (maximum)", "number", "e.g. 4"],
+  ["bachelor_field", "Academic field / major", "text", "e.g. Computer Science"], ["university_name", "Current or previous university", "text", "e.g. Cairo University"],
+  ["bachelor_degree", "Degree title", "text", "e.g. BSc Computer Engineering"], ["graduation_year", "Graduation year", "number", "e.g. 2024"],
+  ["ielts_score", "IELTS score", "number", "0–9"], ["toefl_score", "TOEFL iBT score", "number", "0–120"],
+];
+
+function onboardingPage() {
+  $app.innerHTML = h`
+  <div class="card" style="max-width:820px;margin:0 auto">
+    <h2>Welcome, ${esc(state.user.name.split(" ")[0])}! Tell us about your studies</h2>
+    <p class="muted">Every field below is optional. Fill in what you know — you can skip now and tell the assistant later in chat.</p>
+    <form id="f" novalidate>
+      <div class="form-error" hidden></div>
+      <div class="fields">${ACADEMIC.map(([n, l, t, p]) => `<div><label for="${n}">${l} <span class="opt">(optional)</span></label>
+        <input id="${n}" name="${n}" type="${t === "number" ? "text" : t}" inputmode="${t === "number" ? "decimal" : "text"}" placeholder="${p}"></div>`).join("")}</div>
+      <div class="row" style="margin-top:20px">
+        <button class="btn" type="submit">Save and continue</button>
+        <button class="btn light" type="button" id="skip">Skip for now</button>
+      </div>
+    </form>
+  </div>`;
+  const f = document.getElementById("f");
+  const send = async (values) => {
+    const r = await api("/api/onboarding", { method: "POST", body: { values } });
+    if (!r.saved) return formErrors(f, { invalid: r.invalid_fields });
+    state.user.onboarding_completed = true; location.hash = "#/dashboard";
+  };
+  f.addEventListener("submit", async (ev) => { ev.preventDefault(); try { await send(formValues(f)); } catch (e) { formErrors(f, e); } });
+  document.getElementById("skip").addEventListener("click", async () => { try { await send({}); } catch (e) { formErrors(f, e); } });
+}
+
+// ------------------------------------------------------------------ dashboard
+async function dashboard() {
+  const [p, c] = await Promise.all([api("/api/profile"), api("/api/conversations")]);
+  state.profile = p.profile; state.summary = p.summary;
+  const k = p.summary.known;
+  const facts = [["Field", k.bachelor_field], ["University", k.university_name],
+    ["GPA", k.gpa !== undefined ? `${k.gpa}${k.gpa_scale ? " / " + k.gpa_scale : " (scale unknown)"}` : null],
+    ["English", k.ielts_score ? `IELTS ${k.ielts_score}` : k.toefl_score ? `TOEFL ${k.toefl_score}` : null],
+    ["Countries", p.summary.unrestricted.includes("country") ? "Any country" : (k.preferred_countries || []).map((x) => COUNTRY[x] || x).join(", ")],
+    ["Budget", p.summary.unrestricted.includes("budget") ? "Any budget" : k.max_budget ? `${k.max_budget} ${k.preferred_currency || ""}` : null]];
+  $app.innerHTML = h`
+  <div class="row spread"><div><h1>Welcome back, ${esc(state.user.name.split(" ")[0])}</h1>
+    <p class="muted">Your admission assistant remembers your profile and previous conversations.</p></div>
+    <a class="btn" href="#/chat/new">Ask the assistant</a></div>
+  <div class="grid two" style="margin-top:12px">
+    <div class="card"><div class="row spread"><h2>Your profile</h2><a href="#/profile" class="btn light small">Edit</a></div>
+      <div class="muted small">Academic profile ${p.summary.academic_completeness}% complete — optional, but it improves eligibility checks.</div>
+      <div class="progress"><span style="width:${p.summary.academic_completeness}%"></span></div>
+      <ul class="list">${facts.map(([l, v]) => `<li class="row spread"><span class="muted">${l}</span><span>${v ? esc(v) : unknown("not provided")}</span></li>`).join("")}</ul>
+    </div>
+    <div class="card"><div class="row spread"><h2>Recent conversations</h2><a class="btn light small" href="#/chat/new">New</a></div>
+      ${c.conversations.length ? `<ul class="list">${c.conversations.slice(0, 6).map((x) => `<li><a href="#/chat/${x.conversation_id}"><strong dir="auto">${esc(x.title)}</strong></a>
+        <div class="muted small" dir="auto">${esc(x.last_message || "")}</div></li>`).join("")}</ul>` : `<div class="empty">No conversations yet. Ask about programs, eligibility or deadlines.</div>`}
+    </div>
+  </div>
+  <div class="grid three" style="margin-top:18px">
+    <a class="card" href="#/programs" style="text-decoration:none"><h3>Explore programs</h3><p class="muted">Filter real programs by country, field, language and tuition.</p></a>
+    <a class="card" href="#/compare" style="text-decoration:none"><h3>Compare programs</h3><p class="muted">Side by side, with advantages and missing data marked.</p></a>
+    <a class="card" href="#/applications" style="text-decoration:none"><h3>Track applications</h3><p class="muted">Statuses, documents and verified vs estimated deadlines.</p></a>
+  </div>`;
+}
+
+// ------------------------------------------------------------------ program rendering (shared)
+function programCard(p, { actions = true } = {}) {
+  const u = p.university || {};
+  return h`<div class="pcard">
+    <h4 dir="auto">${esc(p.name)}</h4>
+    <div class="uni">${esc(u.name || "")}${u.country ? " · " + esc(COUNTRY[u.country] || u.country) : ""}</div>
+    <dl>
+      <dt>Tuition</dt><dd>${fmtMoney(p.tuition_amount, p.tuition_currency)}</dd>
+      <dt>Language</dt><dd>${p.languages?.length ? esc(p.languages.join(", ").toUpperCase()) : unknown()}</dd>
+      <dt>Degree</dt><dd>${p.degree_level ? esc(p.degree_level) : unknown()}</dd>
+      <dt>Duration</dt><dd>${p.duration_months ? `${p.duration_months} months` : unknown()}</dd>
+      <dt>Deadline</dt><dd>${fmtDate(p.application_deadline)}${p.application_deadline ? ' <span class="chip warn">estimate</span>' : ""}</dd>
+    </dl>
+    ${actions ? `<div class="actions"><a class="btn light small" href="#/program/${p.program_id}">Details</a>
+      <button class="btn light small" data-compare="${p.program_id}">+ Compare</button></div>` : ""}
+  </div>`;
+}
+
+function compareList() { try { return JSON.parse(sessionStorage.getItem("compare") || "[]"); } catch { return []; } }
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-compare]");
+  if (!b) return;
+  const id = Number(b.dataset.compare), list = compareList();
+  if (!list.includes(id)) list.push(id);
+  sessionStorage.setItem("compare", JSON.stringify(list.slice(-10)));
+  toast(`Added to comparison (${list.length} selected)`);
+});
+
+function eligibilityHtml(d) {
+  const cls = { met: "ok", not_met: "bad", needs_review: "warn", not_specified: "" };
+  const overall = { eligible: "ok", not_eligible: "bad", needs_review: "warn" }[d.overall];
+  return h`<div><span class="chip ${overall}">Overall: ${esc(d.overall.replace("_", " "))}</span>
+    ${d.criteria.map((c) => `<div class="crit"><span class="chip ${cls[c.status]}">${esc(c.status.replace("_", " "))}</span>
+      <div><strong>${esc(c.criterion.replace(/_/g, " "))}</strong><div class="small">${esc(c.explanation)}</div>
+      ${c.requirement ? `<div class="small muted" dir="auto">Requirement: ${esc(c.requirement)}</div>` : ""}</div></div>`).join("")}
+    ${d.caveats?.length ? `<p class="small muted">${d.caveats.map(esc).join(" ")}</p>` : ""}</div>`;
+}
+
+function comparisonHtml(d) {
+  const ps = d.programs;
+  const row = (label, f) => `<tr><th>${label}</th>${ps.map((p) => `<td>${f(p)}</td>`).join("")}</tr>`;
+  const nr = (v) => (v === "not recorded" || v === null || v === undefined ? unknown() : esc(v));
+  return h`<div style="overflow-x:auto"><table class="cmp">
+    ${row("Program", (p) => `<strong dir="auto">${esc(p.name)}</strong><div class="small muted">${esc(p.university)}</div>`)}
+    ${row("Country", (p) => esc(COUNTRY[p.country] || p.country || ""))}
+    ${row("Tuition", (p) => nr(p.tuition))}
+    ${row("Language", (p) => (Array.isArray(p.languages) ? esc(p.languages.join(", ").toUpperCase()) : nr(p.languages)))}
+    ${row("Duration (months)", (p) => nr(p.duration_months))}
+    ${row("Deadline", (p) => nr(p.application_deadline))}
+    ${ps.some((p) => p.eligibility) ? row("Your eligibility", (p) => nr(p.eligibility?.replace("_", " "))) : ""}
+    ${row("Advantages", (p) => p.advantages.map((a) => `<div class="small">+ ${esc(a)}</div>`).join("") || unknown("—"))}
+    ${row("Disadvantages", (p) => p.disadvantages.map((a) => `<div class="small">– ${esc(a)}</div>`).join("") || unknown("—"))}
+    ${d.ranking ? row("Score", (p) => `${p.score ?? 0}<div class="small muted">${(p.score_breakdown || []).map(esc).join("<br>")}</div>`) : ""}
+  </table></div>
+  <p class="small muted">${d.ranking ? "Ranked only by: " + d.ranking_criteria.map(esc).join("; ") + ". " : ""}${d.notes.map(esc).join(" ")}</p>`;
+}
+
+// ------------------------------------------------------------------ chat
+async function chatPage(convId) {
+  const list = (await api("/api/conversations")).conversations;
+  if (convId === "new" || (!convId && !list.length)) {
+    const c = await api("/api/conversations", { method: "POST", body: {} });
+    location.hash = `#/chat/${c.conversation_id}`; return;
+  }
+  if (!convId) { location.hash = `#/chat/${list[0].conversation_id}`; return; }
+  const conv = await api(`/api/conversations/${convId}`);
+  $app.innerHTML = h`
+  <div class="chat-layout">
+    <aside class="card chat-side">
+      <a class="btn small" href="#/chat/new" style="width:100%;justify-content:center;margin-bottom:10px">+ New conversation</a>
+      ${list.map((c) => `<a class="conv ${c.conversation_id === convId ? "active" : ""}" href="#/chat/${c.conversation_id}">
+        <div class="t" dir="auto">${esc(c.title)}</div><div class="muted small">${new Date(c.updated_at).toLocaleDateString()}</div></a>`).join("")}
+    </aside>
+    <section class="card chat-main">
+      <div class="messages" id="msgs"></div>
+      <form class="composer" id="composer">
+        <textarea id="input" dir="auto" placeholder="Ask in English or Arabic… e.g. عايز ماجستير علوم حاسب في ألمانيا" aria-label="Message"></textarea>
+        <button class="btn" id="send" type="submit">Send</button>
+      </form>
+    </section>
+  </div>`;
+  const msgs = document.getElementById("msgs");
+  if (!conv.messages.length) {
+    msgs.innerHTML = h`<div class="empty"><h3>How can I help with your Master's plans?</h3>
+      <div class="suggestions" style="justify-content:center">
+        ${["I want a Master's in Computer Science in Germany", "عايز ماجستير في الذكاء الاصطناعي في بريطانيا", "Show me the cheapest English programs in Germany",
+          "My GPA is 3.4 out of 4 and I studied Computer Engineering"].map((s) => `<button type="button" data-suggest="${esc(s)}" dir="auto">${esc(s)}</button>`).join("")}
+      </div></div>`;
+  }
+  conv.messages.forEach((m) => msgs.insertAdjacentHTML("beforeend", messageHtml(m)));
+  msgs.scrollTop = msgs.scrollHeight;
+  const input = document.getElementById("input"), form = document.getElementById("composer");
+  msgs.addEventListener("click", (ev) => {
+    const s = ev.target.closest("[data-suggest]"); if (s) { input.value = s.dataset.suggest; form.requestSubmit(); }
+  });
+  input.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); form.requestSubmit(); } });
+  form.addEventListener("submit", (ev) => { ev.preventDefault(); sendMessage(convId, input, msgs); });
+  bindApprovals(msgs);
+}
+
+const TOOL_LABEL = {
+  program_search: "Searching programs", get_program_details: "Reading program details", eligibility: "Checking eligibility",
+  program_comparison: "Comparing programs", save_student_information: "Saving your information", profile_extraction: "Checking values",
+  create_application: "Creating application", get_application_status: "Reading application", update_application_status: "Preparing status change",
+  manage_application_documents: "Updating documents", get_application_deadlines: "Reading deadlines", cancel_application_action: "Cancelling",
+};
+
+function messageHtml(m) {
+  if (m.role === "user") return `<div class="msg user" dir="auto">${esc(m.content).replace(/\n/g, "<br>")}</div>`;
+  const meta = m.metadata || {};
+  const tools = (meta.tools || []).map((t) => `${t.ok ? "✓" : "✗"} ${TOOL_LABEL[t.name] || t.name}`).join(" · ");
+  return h`<div class="msg assistant ${meta.error ? "error" : ""}">${md(m.content)}
+    ${(meta.cards || []).map(cardHtml).join("")}
+    ${tools ? `<div class="tools-line">Tools used: ${esc(tools)}</div>` : ""}</div>`;
+}
+
+function cardHtml(c) {
+  if (c.type === "programs") {
+    if (!c.programs.length) return "";
+    return `<details ${c.programs.length <= 6 ? "open" : ""}><summary class="small muted">${c.total} matching program(s) — showing ${c.programs.length}</summary>
+      <div class="pcards">${c.programs.map((p) => programCard(p)).join("")}</div></details>`;
+  }
+  if (c.type === "comparison") return `<details><summary class="small muted">Comparison table</summary>${comparisonHtml(c.data)}</details>`;
+  if (c.type === "eligibility") return `<details><summary class="small muted">Eligibility details — ${esc(c.data.program?.name || "")}</summary>${eligibilityHtml(c.data)}</details>`;
+  if (c.type === "approval") return h`<div class="approval" data-action="${esc(c.action_id)}"><strong>Approval needed</strong>
+    <p class="small" dir="auto">${esc(c.summary)}</p><div class="row"><button class="btn small" data-approve="${esc(c.action_id)}">Approve</button>
+    <button class="btn light small" data-cancel="${esc(c.action_id)}">Cancel</button></div></div>`;
+  return "";
+}
+
+function bindApprovals(root) {
+  root.addEventListener("click", async (ev) => {
+    const a = ev.target.closest("[data-approve],[data-cancel]");
+    if (!a) return;
+    const id = a.dataset.approve || a.dataset.cancel, approve = !!a.dataset.approve;
+    a.disabled = true;
+    try {
+      const r = await api(`/api/actions/${id}/${approve ? "approve" : "cancel"}`, { method: "POST" });
+      a.closest(".approval").innerHTML = approve ? `<strong>Done:</strong> status changed from ${esc(r.old_status)} to ${esc(r.new_status)}.` : "Cancelled. Nothing was changed.";
+    } catch (e) { toast(e.message); a.disabled = false; }
+  });
+}
+
+async function sendMessage(convId, input, msgs) {
+  const text = input.value.trim();
+  if (!text) return;
+  const btn = document.getElementById("send");
+  input.value = ""; btn.disabled = true; input.disabled = true;
+  msgs.querySelector(".empty")?.remove();
+  msgs.insertAdjacentHTML("beforeend", messageHtml({ role: "user", content: text }));
+  msgs.insertAdjacentHTML("beforeend", `<div class="msg assistant" id="pending"><span class="typing"><i></i><i></i><i></i></span><div class="status-line" id="status">Thinking…</div></div>`);
+  msgs.scrollTop = msgs.scrollHeight;
+  const status = document.getElementById("status");
+  try {
+    const res = await fetch(`/api/conversations/${convId}/messages`, {
+      method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "x-studyqa-request": "1" },
+      body: JSON.stringify({ text }),
+    });
+    if (!res.ok) { let d = null; try { d = await res.json(); } catch {} throw new ApiError(res.status, d?.error); }
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+        const line = chunk.split("\n").find((l) => l.startsWith("data: "));
+        if (!line) continue;
+        const ev = JSON.parse(line.slice(6));
+        if (ev.type === "tool_start") status.textContent = `${TOOL_LABEL[ev.name] || ev.name}…`;
+        else if (ev.type === "tool_end") status.textContent = ev.ok ? "Reading the results…" : `${TOOL_LABEL[ev.name] || ev.name} failed — handling it…`;
+        else if (ev.type === "final") document.getElementById("pending").outerHTML = messageHtml(ev.message);
+      }
+    }
+  } catch (e) {
+    document.getElementById("pending").outerHTML = `<div class="msg assistant error">Could not send the message: ${errorText(e)}</div>`;
+  } finally {
+    btn.disabled = false; input.disabled = false; input.focus(); msgs.scrollTop = msgs.scrollHeight;
+  }
+}
+
+// ------------------------------------------------------------------ programs explorer & details
+async function programsPage() {
+  $app.innerHTML = h`
+  <h1>Program explorer</h1>
+  <form class="card filters" id="ff">
+    <div><label for="field">Field</label><input id="field" name="field" placeholder="e.g. Data Science"></div>
+    <div><label for="country">Country</label><select id="country" name="country"><option value="">Any</option>
+      <option value="DE">Germany</option><option value="GB">United Kingdom</option><option value="US">United States</option></select></div>
+    <div><label for="language">Language</label><select id="language" name="language"><option value="">Any</option><option>English</option><option>German</option></select></div>
+    <div><label for="max_tuition">Max tuition</label><input id="max_tuition" name="max_tuition" inputmode="decimal" placeholder="Any"></div>
+    <div><label for="tuition_currency">Currency</label><select id="tuition_currency" name="tuition_currency"><option value="">—</option><option>EUR</option><option>USD</option><option>GBP</option></select></div>
+    <div><label for="sort_by">Sort by</label><select id="sort_by" name="sort_by"><option value="name">Name</option><option value="tuition">Tuition</option><option value="deadline">Deadline</option><option value="university">University</option></select></div>
+    <div><label><input type="checkbox" name="include_unknown_tuition" style="width:auto"> Include unknown tuition</label></div>
+    <div><button class="btn" type="submit">Search</button></div>
+  </form>
+  <div id="res" style="margin-top:16px"></div>`;
+  const f = document.getElementById("ff"), res = document.getElementById("res");
+  let offset = 0;
+  const run = async () => {
+    const v = formValues(f), filters = { limit: 24, offset, sort_by: v.sort_by || "name" };
+    if (v.field) filters.field = v.field;
+    if (v.country) filters.country = v.country;
+    if (v.language) filters.language = v.language;
+    if (v.max_tuition) { filters.max_tuition = Number(v.max_tuition); filters.tuition_currency = v.tuition_currency || ""; }
+    if (f.include_unknown_tuition.checked) filters.include_unknown_tuition = true;
+    res.innerHTML = `<div class="empty"><span class="typing"><i></i><i></i><i></i></span></div>`;
+    try {
+      const d = await api("/api/programs/search", { method: "POST", body: { filters } });
+      res.innerHTML = d.total_matches ? h`<p class="muted">${d.total_matches} programs · showing ${offset + 1}–${offset + d.returned}</p>
+        <div class="pcards">${d.programs.map((p) => programCard(p)).join("")}</div>
+        <div class="row" style="margin-top:14px">${offset ? '<button class="btn light" id="prev">Previous</button>' : ""}
+        ${offset + d.returned < d.total_matches ? '<button class="btn light" id="next">Next</button>' : ""}</div>
+        <p class="small muted">${d.notes.map(esc).join(" ")}</p>`
+        : `<div class="card empty">No programs match these filters. Try removing a filter.</div>`;
+      document.getElementById("prev")?.addEventListener("click", () => { offset = Math.max(0, offset - 24); run(); });
+      document.getElementById("next")?.addEventListener("click", () => { offset += 24; run(); });
+    } catch (e) { res.innerHTML = `<div class="card form-error">${errorText(e)}</div>`; }
+  };
+  f.addEventListener("submit", (ev) => { ev.preventDefault(); offset = 0; run(); });
+  run();
+}
+
+async function programPage(id) {
+  const d = await api(`/api/programs/${Number(id)}`);
+  const p = d.programs[0];
+  if (!p) { $app.innerHTML = `<div class="card empty">Program not found.</div>`; return; }
+  $app.innerHTML = h`
+  <a href="#/programs" class="small">← Back to programs</a>
+  <div class="card" style="margin-top:10px">
+    <h1 dir="auto">${esc(p.name)}</h1>
+    <p class="muted">${esc(p.university.name)} · ${esc(COUNTRY[p.university.country] || p.university.country || "")}${p.university.city ? " · " + esc(p.university.city) : ""}</p>
+    <div class="grid three">
+      <div><div class="muted small">Tuition</div><div class="stat" style="font-size:1.2rem">${fmtMoney(p.tuition_amount, p.tuition_currency)}</div><div class="small muted">period not recorded</div></div>
+      <div><div class="muted small">Deadline</div><div class="stat" style="font-size:1.2rem">${fmtDate(p.application_deadline)}</div><div class="small muted">${p.application_deadline ? "estimate from StudyQA — confirm officially" : ""}</div></div>
+      <div><div class="muted small">Language · Duration</div><div class="stat" style="font-size:1.2rem">${p.languages.length ? esc(p.languages.join(", ").toUpperCase()) : unknown()} · ${p.duration_months ? p.duration_months + " mo" : unknown()}</div></div>
+    </div>
+    <div class="row" style="margin:16px 0">
+      ${p.program_url ? `<a class="btn secondary small" href="${esc(p.program_url)}" target="_blank" rel="noopener">Official page</a>` : ""}
+      <button class="btn light small" data-compare="${p.program_id}">+ Compare</button>
+      <button class="btn light small" id="elig">Check my eligibility</button>
+      <button class="btn light small" id="track">Track application</button>
+    </div>
+    <div id="eligbox"></div>
+    <h3>Admission requirements</h3>${p.requirements_text ? `<pre class="req" dir="auto">${esc(p.requirements_text)}</pre>` : unknown("No requirements recorded — check the official page.")}
+    <h3>Description</h3>${p.description ? `<pre class="req" dir="auto">${esc(p.description)}</pre>` : unknown("No description recorded.")}
+    <p class="small muted">${d.notes.map(esc).join(" ")} Source: ${p.source_url ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener">StudyQA</a>` : "unknown"}</p>
+  </div>`;
+  document.getElementById("elig").addEventListener("click", async () => {
+    const box = document.getElementById("eligbox");
+    box.innerHTML = `<span class="typing"><i></i><i></i><i></i></span>`;
+    try { box.innerHTML = `<div class="card" style="margin-bottom:14px">${eligibilityHtml(await api(`/api/programs/${p.program_id}/eligibility`))}</div>`; }
+    catch (e) { box.innerHTML = `<div class="form-error">${errorText(e)}</div>`; }
+  });
+  document.getElementById("track").addEventListener("click", async () => {
+    try { await api("/api/applications", { method: "POST", body: { program_id: p.program_id } }); toast("Application tracking started"); location.hash = "#/applications"; }
+    catch (e) { toast(e.message); }
+  });
+}
+
+// ------------------------------------------------------------------ compare
+async function comparePage() {
+  const ids = compareList();
+  $app.innerHTML = h`<h1>Compare programs</h1>
+    <div class="card"><p class="muted">Selected: ${ids.length ? ids.map((i) => `<span class="chip">#${i}</span>`).join("") : "none — use “+ Compare” on program cards."}</p>
+    <div class="row"><label style="margin:0"><input type="checkbox" id="cheap" style="width:auto"> Rank lower tuition higher</label>
+      <label style="margin:0"><input type="checkbox" id="short" style="width:auto"> Rank shorter programs higher</label>
+      <button class="btn" id="go" ${ids.length < 2 ? "disabled" : ""}>Compare</button>
+      <button class="btn light" id="clear">Clear selection</button></div></div>
+    <div id="out" style="margin-top:16px"></div>`;
+  document.getElementById("clear").addEventListener("click", () => { sessionStorage.removeItem("compare"); comparePage(); });
+  document.getElementById("go").addEventListener("click", async () => {
+    const out = document.getElementById("out"), prefs = {};
+    if (document.getElementById("cheap").checked) prefs.prefer_lower_tuition = true;
+    if (document.getElementById("short").checked) prefs.prefer_shorter_duration = true;
+    out.innerHTML = `<span class="typing"><i></i><i></i><i></i></span>`;
+    try { out.innerHTML = `<div class="card">${comparisonHtml(await api("/api/programs/compare", { method: "POST", body: { program_ids: ids, preferences: Object.keys(prefs).length ? prefs : null } }))}</div>`; }
+    catch (e) { out.innerHTML = `<div class="card form-error">${errorText(e)}</div>`; }
+  });
+}
+
+// ------------------------------------------------------------------ applications
+async function applicationsPage(appId) {
+  if (appId) return applicationDetail(Number(appId));
+  const d = await api("/api/applications");
+  const cls = { verified: "ok", estimated: "warn", missing: "bad" };
+  $app.innerHTML = h`<h1>Applications</h1>
+    <p class="muted">Tracking only — StudyQA never submits anything to universities. Start tracking from a program's page.</p>
+    ${d.deadlines.length ? `<div class="grid two">${d.deadlines.map((a) => `<a class="card" href="#/applications/${a.application_id}" style="text-decoration:none">
+      <h3 dir="auto">${esc(a.program)}</h3><div class="muted">${esc(a.university)}</div>
+      <div class="row" style="margin-top:8px"><span class="chip">${esc(a.status.replace(/_/g, " "))}</span>
+      <span class="chip ${cls[a.deadline_status]}">${a.deadline ? esc(a.deadline) + " · " : ""}${esc(a.deadline_status)} deadline</span>
+      ${a.days_remaining !== null ? `<span class="small muted">${a.passed ? "passed" : a.days_remaining + " days left"}</span>` : ""}</div></a>`).join("")}</div>`
+      : `<div class="card empty">No tracked applications yet.</div>`}`;
+}
+
+async function applicationDetail(id) {
+  const a = await api(`/api/applications/${id}`);
+  $app.innerHTML = h`<a href="#/applications" class="small">← Applications</a>
+  <div class="card" style="margin-top:10px"><h1 dir="auto">${esc(a.program.name)}</h1><p class="muted">${esc(a.program.university)}</p>
+    <p>Status: <span class="chip">${esc(a.status.replace(/_/g, " "))}</span> · Deadline: ${a.deadline.deadline ? esc(a.deadline.deadline) : unknown()} <span class="chip">${esc(a.deadline.deadline_status)}</span></p>
+    <div class="row">${a.allowed_next_statuses.map((s) => `<button class="btn light small" data-status="${s.status}">${esc(s.status.replace(/_/g, " "))}${s.requires_confirmation ? " (needs approval)" : ""}</button>`).join("") || '<span class="muted">Final status — no further changes.</span>'}</div>
+    <div id="approvals"></div>
+    <h3 style="margin-top:20px">Documents</h3>
+    ${a.documents.length ? `<ul class="list">${a.documents.map((d) => `<li class="row spread"><span>${esc(d.document_type)}</span><span class="chip ${d.status === "verified" ? "ok" : d.status === "required" ? "warn" : ""}">${esc(d.status)}</span></li>`).join("")}</ul>` : unknown("No documents tracked.")}
+    <form class="row" id="docf" style="margin-top:10px"><input name="document_type" placeholder="Add required document, e.g. CV" style="max-width:300px"><button class="btn light small">Add</button></form>
+    <h3 style="margin-top:20px">History</h3>
+    <ul class="list">${a.history.map((x) => `<li class="small">${new Date(x.changed_at).toLocaleString()} — ${esc(x.old_status || "created")} → <strong>${esc(x.new_status)}</strong> <span class="muted">${esc(x.changed_by)}${x.note ? " · " + esc(x.note) : ""}</span></li>`).join("")}</ul>
+  </div>`;
+  const box = document.getElementById("approvals");
+  bindApprovals(box);
+  box.addEventListener("click", () => setTimeout(() => box.querySelector(".approval strong")?.textContent === "Done:" && applicationDetail(id), 400));
+  $app.querySelectorAll("[data-status]").forEach((b) => b.addEventListener("click", async () => {
+    try {
+      const r = await api(`/api/applications/${id}/status`, { method: "POST", body: { new_status: b.dataset.status } });
+      if (r.result === "confirmation_required") box.innerHTML = cardHtml({ type: "approval", action_id: r.action_id, summary: r.summary });
+      else applicationDetail(id);
+    } catch (e) { toast(e.message); }
+  }));
+  document.getElementById("docf").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const t = ev.target.document_type.value.trim(); if (!t) return;
+    try { await api(`/api/applications/${id}/documents`, { method: "POST", body: { operation: "add_required", document_type: t } }); applicationDetail(id); }
+    catch (e) { toast(e.message); }
+  });
+}
+
+// ------------------------------------------------------------------ profile
+async function profilePage() {
+  const p = await api("/api/profile");
+  const pr = p.profile, un = p.summary.unrestricted;
+  const inp = (n, l, val, ph = "") => `<div><label for="${n}">${l}</label><input id="${n}" name="${n}" value="${esc(val ?? "")}" placeholder="${esc(ph)}" dir="auto"></div>`;
+  $app.innerHTML = h`<h1>Your profile</h1>
+  <form class="card" id="pf" novalidate>
+    <div class="form-error" hidden></div>
+    <h3>Personal information</h3>
+    <div class="fields">${inp("name", "Full name", pr.name)}${inp("email", "Email", pr.email)}${inp("age", "Age", pr.age)}${inp("nationality", "Nationality", pr.nationality, "e.g. Egypt")}</div>
+    <h3 style="margin-top:18px">Academic information <span class="muted small">(optional)</span></h3>
+    <div class="fields">${inp("bachelor_field", "Field / major", pr.bachelor_field)}${inp("university_name", "University", pr.university_name)}
+      ${inp("bachelor_degree", "Degree title", pr.bachelor_degree)}${inp("graduation_year", "Graduation year", pr.graduation_year)}
+      ${inp("gpa", "GPA", pr.gpa)}${inp("gpa_scale", "GPA scale", pr.gpa_scale, "leave empty if unknown")}
+      ${inp("ielts_score", "IELTS", pr.ielts_score)}${inp("toefl_score", "TOEFL iBT", pr.toefl_score)}${inp("english_level", "English level (CEFR)", pr.english_level, "e.g. C1")}</div>
+    <h3 style="margin-top:18px">Preferences</h3>
+    <div class="fields">${inp("preferred_countries", "Preferred countries (comma separated)", (pr.preferred_countries || []).join(", "), "e.g. Germany, UK")}
+      ${inp("preferred_fields", "Fields of interest (comma separated)", (pr.preferred_fields || []).join(", "))}
+      ${inp("max_budget", "Max tuition budget", pr.max_budget)}${inp("preferred_currency", "Budget currency", pr.preferred_currency, "EUR, USD or GBP")}
+      ${inp("preferred_language", "Preferred language", pr.preferred_language, "e.g. English")}${inp("desired_degree", "Desired degree", pr.desired_degree, "e.g. Master")}</div>
+    <div class="row" style="margin-top:10px">${["country", "budget", "language"].map((k) => `<label style="margin:0;font-weight:400"><input type="checkbox" name="any_${k}" style="width:auto" ${un.includes(k) ? "checked" : ""}> Any ${k} is fine</label>`).join("")}</div>
+    <div class="row" style="margin-top:18px"><button class="btn" type="submit">Save changes</button><span class="muted small">Empty fields stay unknown — that's fine.</span></div>
+  </form>`;
+  const f = document.getElementById("pf");
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const v = formValues(f), values = {}, clear = [];
+    const lists = ["preferred_countries", "preferred_fields"];
+    const all = ["name", "email", "age", "nationality", "bachelor_field", "university_name", "bachelor_degree", "graduation_year", "gpa", "gpa_scale",
+      "ielts_score", "toefl_score", "english_level", "max_budget", "preferred_currency", "preferred_language", "desired_degree", ...lists];
+    for (const k of all) {
+      if (v[k] !== undefined) values[k] = lists.includes(k) ? v[k].split(",").map((s) => s.trim()).filter(Boolean) : v[k];
+      else if (pr[k] !== null && pr[k] !== undefined && !(Array.isArray(pr[k]) && !pr[k].length) && !["name", "email"].includes(k)) clear.push(k);
+    }
+    const add = [], remove = [];
+    ["country", "budget", "language"].forEach((k) => (f[`any_${k}`].checked ? add : remove).push(k));
+    try {
+      const r = await api("/api/profile", { method: "PUT", body: { values, clear, unrestricted_add: add, unrestricted_remove: remove.filter((k) => un.includes(k)) } });
+      if (!r.saved) return formErrors(f, { invalid: r.invalid_fields });
+      toast("Profile saved"); profilePage();
+    } catch (e) { formErrors(f, e); }
+  });
+}
+
+router();

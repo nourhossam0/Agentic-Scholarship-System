@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StudyQA — Admission Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar" id="topbar" hidden>
+    <a class="brand" href="#/dashboard"><span class="logo">SQ</span> StudyQA</a>
+    <nav id="nav">
+      <a href="#/dashboard">Dashboard</a>
+      <a href="#/chat">Assistant</a>
+      <a href="#/programs">Programs</a>
+      <a href="#/compare">Compare</a>
+      <a href="#/applications">Applications</a>
+      <a href="#/profile">Profile</a>
+    </nav>
+    <button class="btn ghost small" id="logout">Log out</button>
+  </header>
+  <main id="app" aria-live="polite"></main>
+  <div id="toast" role="status" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
