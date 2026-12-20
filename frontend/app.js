@@ -8,7 +8,7 @@ const state = { user: null, profile: null, summary: null };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const h = (strings, ...vals) => strings.reduce((out, s, i) => out + s + (i < vals.length ? vals[i] : ""), "");
 const unknown = (label = "not recorded") => `<span class="unknown">${label}</span>`;
-const fmtMoney = (amt, cur) => (amt === null || amt === undefined ? unknown("tuition not recorded") : `${Number(amt).toLocaleString()} ${esc(cur || "")}`);
+const fmtMoney = (amt, cur) => (amt === null || amt === undefined ? unknown("tuition not recorded") : `${esc(amt)} ${cur ? esc(cur) : unknown("currency not recorded")}`);
 const fmtDate = (d) => (d ? esc(d) : unknown("no deadline recorded"));
 const COUNTRY = { DE: "Germany", GB: "United Kingdom", US: "United States" };
 
@@ -266,6 +266,7 @@ function programCard(p, { actions = true } = {}) {
     <h4 dir="auto">${esc(p.name)}</h4>
     <div class="uni">${esc(u.name || "")}${u.country ? " · " + esc(COUNTRY[u.country] || u.country) : ""}</div>
     <dl>
+      <dt>Program ID</dt><dd>${p.program_id == null ? unknown() : esc(p.program_id)}</dd>
       <dt>Tuition</dt><dd>${fmtMoney(p.tuition_amount, p.tuition_currency)}</dd>
       <dt>Language</dt><dd>${p.languages?.length ? esc(p.languages.join(", ").toUpperCase()) : unknown()}</dd>
       <dt>Degree</dt><dd>${p.degree_level ? esc(p.degree_level) : unknown()}</dd>
