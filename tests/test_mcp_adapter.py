@@ -9,13 +9,10 @@ import psycopg
 import pytest
 
 from ai_agent.config import AgentSettings
-from ai_agent.mcp_adapter import MCPToolbox, MCPUnavailable
+from ai_agent.mcp_adapter import MCPToolbox, MCPUnavailable, model_description
 from mcp_server.config import get_settings
 
 from conftest import new_test_email, requires_db
-
-pytestmark = requires_db
-
 
 def run(coro):
     return asyncio.run(coro)
@@ -34,13 +31,15 @@ def test_discovery_and_conversion():
     async def go(tb):
         assert len(tb.tools) == 12
         exposed = tb.exposed_tools()
-        assert "confirm_application_action" not in exposed and "program_search" in exposed and len(exposed) == 11
+        assert set(exposed) == set(tb.tools) - {"confirm_application_action", "profile_extraction"}
         lc = {t.name: t for t in tb.langchain_tools()}
         assert set(lc) == set(exposed)
         for name, t in lc.items():
-            assert t.description == tb.tools[name].description and "USE" in t.description or name == "profile_extraction" or True
+            assert t.description == model_description(tb.tools[name].description)
+            assert "USE" in t.description and "ARGUMENTS:" not in t.description
             schema = t.args_schema
             assert schema["type"] == "object" and "student_id" not in schema["properties"]
+        assert "actor" not in lc["update_application_status"].args_schema["properties"]
         assert set(tb.tools["program_search"].input_schema["properties"]) == set(lc["program_search"].args_schema["properties"])
         from langchain_core.utils.function_calling import convert_to_openai_tool
         oa = convert_to_openai_tool(lc["program_search"])
@@ -48,6 +47,7 @@ def test_discovery_and_conversion():
     run(_with_toolbox(go))
 
 
+@requires_db
 def test_execution_types_and_errors():
     async def go(tb):
         r = await tb.call("program_search", {"country": "Germany", "limit": "3", "include_unknown_tuition": "true"}, None)
@@ -66,6 +66,7 @@ def test_execution_types_and_errors():
     run(_with_toolbox(go))
 
 
+@requires_db
 def test_student_injection_ignores_model_supplied_id(test_emails):
     email = new_test_email(test_emails)
     with psycopg.connect(get_settings().database_url) as conn:
@@ -79,10 +80,13 @@ def test_student_injection_ignores_model_supplied_id(test_emails):
         r = await tb.call("eligibility", {"program_id": pid}, None)
         assert not r.ok and "logged-in" in str(r.error)
         r = await tb.call("profile_extraction", {"gpa": 3, "save": True}, sid)
+        assert not r.ok and r.error["code"] == "unknown_tool"
+        r = await tb.call("profile_extraction", {"gpa": 3, "save": True}, sid, from_model=False)
         assert r.ok and r.data["action"] == "extracted_only"  # save is pinned to false
     run(_with_toolbox(go))
 
 
+@requires_db
 def test_confirmation_code_never_reaches_model(test_emails):
     email = new_test_email(test_emails)
     with psycopg.connect(get_settings().database_url) as conn:
@@ -112,6 +116,7 @@ def test_mcp_server_unavailable():
         run(MCPToolbox(bad).connect())
 
 
+@requires_db
 def test_reconnect_after_server_dies():
     async def go(tb):
         await tb._stack.aclose()          # simulate the server going away

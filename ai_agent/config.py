@@ -30,5 +30,6 @@ class AgentSettings:
     mcp_args: list[str] = field(default_factory=lambda: _split_args(os.getenv("MCP_SERVER_ARGUMENTS"), ["-m", "mcp_server.server"]))
     mcp_cwd: Path = PROJECT_ROOT
     tool_timeout_s: float = field(default_factory=lambda: float(os.getenv("MCP_TOOL_TIMEOUT_SECONDS", "30")))
+    request_timeout_s: float = field(default_factory=lambda: float(os.getenv("AGENT_REQUEST_TIMEOUT_SECONDS", "240")))
     max_tool_rounds: int = field(default_factory=lambda: int(os.getenv("AGENT_MAX_TOOL_ROUNDS", "5")))
     history_messages: int = field(default_factory=lambda: int(os.getenv("AGENT_HISTORY_MESSAGES", "16")))

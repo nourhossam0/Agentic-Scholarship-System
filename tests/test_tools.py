@@ -25,6 +25,20 @@ def test_search_filters(tx_conn):
     assert all(a <= 20000 for a in amounts)
 
 
+def test_search_country_and_field_intersection(tx_conn):
+    result = search_programs(ProgramSearchInput(countries=["Germany", "United Kingdom"], field="computer", limit=100))
+    assert result.total_matches > 0
+    assert result.applied_filters == {"countries": ["DE", "GB"], "field_contains": "computer"}
+    assert all(p.university.country in {"DE", "GB"} and
+               "computer" in ((p.field or "") + " " + p.name).lower() for p in result.programs)
+    single = search_programs(ProgramSearchInput(country="Germany", field="computer", limit=100))
+    assert single.total_matches > 0
+    assert all(p.university.country == "DE" and "computer" in ((p.field or "") + " " + p.name).lower()
+               for p in single.programs)
+    literal = search_programs(ProgramSearchInput(country="Germany", field="%", limit=100))
+    assert all("%" in ((p.field or "") + " " + p.name) for p in literal.programs)
+
+
 def test_search_unknown_tuition_and_deadline_flags(tx_conn):
     strict = search_programs(ProgramSearchInput(max_tuition=100000, tuition_currency="EUR", limit=100))
     loose = search_programs(ProgramSearchInput(max_tuition=100000, tuition_currency="EUR", include_unknown_tuition=True, limit=100))

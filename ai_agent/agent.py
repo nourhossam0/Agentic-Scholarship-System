@@ -3,7 +3,10 @@ PostgreSQL checkpointer. The web backend calls run_turn() with an AUTHENTICATED 
 from __future__ import annotations
 
 import logging
+import asyncio
+import time
 from collections.abc import AsyncIterator
+from contextlib import aclosing
 from typing import Any
 
 from langchain_core.messages import AIMessage, HumanMessage
@@ -15,7 +18,7 @@ from mcp_server.config import get_settings
 
 from . import llm as llm_mod
 from .config import AgentSettings
-from .graph import build_graph
+from .graph import build_graph, partial_response
 from .mcp_adapter import MCPToolbox, MCPUnavailable
 
 log = logging.getLogger("studyqa.agent")
@@ -69,35 +72,63 @@ class StudyQAAgent:
                    "error": {"code": "agent_unavailable"}, "tools": []}
             return
         config = {"configurable": {"thread_id": conversation_id}, "recursion_limit": 4 * self.settings.max_tool_rounds + 10}
+        deadline = time.monotonic() + self.settings.request_timeout_s
+        hard_deadline = deadline + 2  # allow the graph to checkpoint completed results and finalize
         inputs = {"messages": [HumanMessage(text)], "user_id": user_id, "student_id": student_id,
-                  "conversation_id": conversation_id}
+                  "conversation_id": conversation_id, "request_deadline": deadline}
         final: dict[str, Any] = {}
+        results, extracted = [], {}
+        error = None
         try:
-            async for update in self.graph.astream(inputs, config, stream_mode="updates"):
-                for node, data in update.items():
-                    if not data:
-                        continue
-                    if node == "agent":
-                        for m in data.get("messages", []):
-                            if isinstance(m, AIMessage) and m.tool_calls:
-                                for c in m.tool_calls:
-                                    yield {"type": "tool_start", "name": c["name"], "arguments": c.get("args")}
-                    elif node == "tools":
-                        n = len(data.get("messages", []))
-                        for r in (data.get("tool_results") or [])[-n:]:
-                            yield {"type": "tool_end", "name": r["name"], "ok": r["ok"], "error": r.get("error"),
-                                   "duration_ms": r.get("duration_ms")}
-                    elif node == "finalize":
-                        final = data
-        except Exception:
-            log.exception("agent turn failed")
-            yield {"type": "final", "content": "Something went wrong while processing your message. Nothing was changed.",
-                   "error": {"code": "agent_error"}, "tools": []}
+            async with asyncio.timeout(max(0, deadline - time.monotonic())):
+                previous = (await self.graph.aget_state(config)).values
+            if any(previous.get(k) is not None and previous[k] != inputs[k]
+                   for k in ("user_id", "student_id", "conversation_id")):
+                yield {"type": "final", "content": "This conversation is not available.",
+                       "error": {"code": "authorization_failed"}, "tools": []}
+                return
+            async with aclosing(self.graph.astream(inputs, config, stream_mode="updates")) as stream:
+                while True:
+                    try:
+                        async with asyncio.timeout(max(0, hard_deadline - time.monotonic())):
+                            update = await anext(stream)
+                    except StopAsyncIteration:
+                        break
+                    for node, data in update.items():
+                        if not data:
+                            continue
+                        if "error" in data:
+                            error = data["error"]
+                        if node == "agent":
+                            for m in data.get("messages", []):
+                                if isinstance(m, AIMessage) and m.tool_calls:
+                                    for c in m.tool_calls:
+                                        yield {"type": "tool_start", "name": c["name"], "arguments": c.get("args")}
+                        elif node == "tools":
+                            results = data.get("tool_results") or []
+                            extracted = data.get("extracted_information") or {}
+                            for r in data.get("tool_events") or []:
+                                yield {"type": "tool_end", "name": r["name"], "ok": r["ok"], "error": r.get("error"),
+                                       "duration_ms": r.get("duration_ms")}
+                        elif node == "finalize":
+                            final = data
+        except TimeoutError:
+            error = {"code": "request_timeout", "stage": "graph"}
+            log.warning("request timeout stage=graph completed_tools=%d", len(results))
+            yield {"type": "final", "content": partial_response(error, results),
+                   "error": error, "tools": results, "extracted": extracted}
             return
-        state = (await self.graph.aget_state(config)).values
-        yield {"type": "final", "content": final.get("final_response") or state.get("final_response") or "",
-               "error": state.get("error"), "tools": state.get("tool_results") or [],
-               "extracted": state.get("extracted_information") or {}}
+        except Exception as exc:
+            log.error("agent turn failed during graph execution or state retrieval type=%s", type(exc).__name__)
+            error = {"code": "agent_error"}
+            yield {"type": "final", "content": partial_response(error, results),
+                   "error": error, "tools": results, "extracted": extracted}
+            return
+        log.info("turn elapsed_ms=%d completed_tools=%d error=%s",
+                 (time.monotonic() - deadline + self.settings.request_timeout_s) * 1000,
+                 len(results), (error or {}).get("code"))
+        yield {"type": "final", "content": final.get("final_response") or "",
+               "error": error, "tools": results, "extracted": extracted}
 
     async def approve_action(self, student_id: int, action_id: str) -> dict:
         """Student pressed Approve in the UI: execute the prepared change with the server-held code."""

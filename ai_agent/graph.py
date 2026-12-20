@@ -4,8 +4,7 @@ r"""LangGraph workflow.
                                  \----(answer / error)----------------> finalize
 
 * load_context: reads the student's profile, preferences and recent searches from PostgreSQL.
-* agent:        Qwen3 (Ollama) with every discovered MCP tool + save_student_information bound.
-                The model alone decides which tools to call (no keyword routing).
+* agent:        Deterministic read-only plans or Qwen3 with intent-selected tools.
 * tools:        validates arguments against the original schemas, injects the authenticated
                 student, executes through the MCP client (or the backend for profile saves),
                 and returns compact results to the model.
@@ -16,83 +15,310 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import time
+import uuid
 from typing import Any
 
+import httpx
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.utils.function_calling import convert_to_openai_tool
 from langgraph.graph import END, START, StateGraph
 
-from backend.services import conversation_service, student_service
+from backend.services import student_service
+from mcp_server.tools.program_search import ProgramSearchInput
+from pydantic import ValidationError
 
-from . import local_tools, prompts
+from . import intent, local_tools, prompts
 from .config import AgentSettings
 from .llm import clean
 from .mcp_adapter import MCPToolbox, ToolCallResult
 from .state import StudentState
+from .tool_validation import validate_arguments
 
 log = logging.getLogger("studyqa.agent")
 
 ERROR_TEXT = {
+    "request_timeout": "The request time limit was reached. Some requested operations may be incomplete.",
+    "tool_timeout": "An academic tool did not respond in time.",
+    "tool_error": "An academic tool could not complete the requested operation.",
+    "agent_error": "Something went wrong while processing your message.",
     "llm_unavailable": ("The AI model is not available right now (Ollama is not running or the model is not loaded). "
                         "Please try again in a moment."),
     "llm_timeout": "The AI model took too long to answer. Please try again, maybe with a shorter question.",
     "llm_error": "The AI model returned an error, so I could not complete your request.",
     "max_rounds": "I needed too many steps to answer this. Here is what I found so far.",
 }
+MAX_ELIGIBILITY_CHECKS = 5
+
+
+def _remaining(state: StudentState) -> float:
+    return max(0, state["request_deadline"] - time.monotonic())
 
 
 def _trim_history(messages: list[BaseMessage], keep: int) -> list[BaseMessage]:
-    """Last `keep` messages, starting at a human turn so no tool result is orphaned; older tool
-    results are shortened (the current turn's results are kept whole)."""
-    if len(messages) > keep:
-        start = len(messages) - keep
-        while start < len(messages) and not isinstance(messages[start], HumanMessage):
-            start += 1
-        messages = messages[start:]
-    last_human = max((i for i, m in enumerate(messages) if isinstance(m, HumanMessage)), default=0)
-    out = []
-    for i, m in enumerate(messages):
-        if isinstance(m, ToolMessage) and i < last_human and len(str(m.content)) > 900:
-            m = ToolMessage(content=str(m.content)[:900] + " ...(older result shortened)", tool_call_id=m.tool_call_id, name=m.name)
-        out.append(m)
-    return out
+    """Always keep the active turn and a bounded summary of recent completed turns."""
+    starts = [i for i, m in enumerate(messages) if isinstance(m, HumanMessage)]
+    if not starts:
+        return messages
+    if keep <= 0:
+        return messages[starts[-1]:]
+    previous = []
+    budget = 4200
+    for start, end in reversed(list(zip(starts, starts[1:]))[-min(2, max(1, keep // 4)):]):
+        turn = messages[start:end]
+        excerpts = []
+        had_search = any(isinstance(m, ToolMessage) and m.name == "program_search" for m in turn)
+        for m in turn[1:]:
+            if isinstance(m, ToolMessage):
+                content = str(m.content)
+                if m.name == "program_search":
+                    try:
+                        data = json.loads(content).get("result", {})
+                        programs = data.get("programs", [])
+                        preview = {"filters": data.get("applied_filters"), "total": data.get("total_matches"),
+                                   "programs": [{"program_id": p["program_id"], "name": p["name"]} for p in programs[:10]],
+                                   "other_ids": [p["program_id"] for p in programs[10:]] + data.get("remaining_program_ids", [])}
+                        content = json.dumps(preview, ensure_ascii=False, separators=(",", ":"))
+                    except (ValueError, TypeError, KeyError, AttributeError):
+                        pass
+                excerpts.append(f"{m.name}: {content[:1500]}")
+            elif isinstance(m, AIMessage) and m.content and not had_search:
+                excerpts.append(str(m.content)[:1000])
+        text = "\n".join(excerpts)
+        human = str(turn[0].content)[:1000]
+        remaining = max(0, budget - len(human))
+        if remaining == 0:
+            break
+        previous[0:0] = [HumanMessage(human), AIMessage("Earlier turn:\n" + text[:remaining])]
+        budget -= len(human) + min(len(text), remaining)
+    return previous + messages[starts[-1]:]
+
+
+def _request(state: StudentState) -> str:
+    return str(next(m.content for m in reversed(state["messages"]) if isinstance(m, HumanMessage)))
+
+
+def _search_summary(data: dict) -> str:
+    total = data.get("total_matches", 0)
+    programs = data.get("programs", [])
+    lines = [f"Found {total} matching program(s)."]
+    filters = data.get("applied_filters") or {}
+    if filters:
+        lines.append("Applied filters: " + ", ".join(
+            f"{key.replace('_contains', '').replace('_', ' ')}={', '.join(map(str, value)) if isinstance(value, list) else value}"
+            for key, value in filters.items()))
+    if programs:
+        lines.append(f"The program cards contain {len(programs)} returned results, with recorded tuition in its original currency "
+                     "and estimated deadlines. Missing values remain unknown. Confirm fees and deadlines on official program pages.")
+    else:
+        lines.append("No programs were returned for this search. You can change a filter or page and try again.")
+    return "\n".join(lines)
+
+
+def _result_lines(results: list[dict]) -> list[str]:
+    completed = [r for r in results if r["ok"]]
+    lines = []
+    for result in completed:
+        data = result.get("data") or {}
+        name = result["name"]
+        if name == "program_search":
+            lines.append(_search_summary(data))
+        elif name == "eligibility":
+            program = data.get("program") or {}
+            pid = result["arguments"].get("program_id")
+            label = program.get("name") or f"Program {pid}"
+            overall = data.get("overall", "unknown").replace("_", " ")
+            missing = data.get("missing_information") or []
+            line = f"- {label} (ID {pid}): {overall}."
+            if missing:
+                line += " Missing information: " + ", ".join(missing) + "."
+            lines.append(line)
+        elif name == "program_comparison":
+            ranking = data.get("ranking")
+            criteria = data.get("ranking_criteria") or []
+            lines.append("Comparison results are in the table." +
+                         (f" Ranked program IDs: {', '.join(map(str, ranking))}." if ranking else "") +
+                         (f" Ranking criteria: {', '.join(criteria)}." if criteria else ""))
+        elif name == "update_application_status":
+            if data.get("result") == "confirmation_required":
+                lines.append("A status change is awaiting your approval. Press Approve in the app to execute it.")
+            elif data.get("result") == "updated":
+                lines.append(f"Application {data['application_id']} is now {data['new_status']}.")
+        elif name in {"create_application", "get_application_status"}:
+            lines.append(f"Application {data['application_id']} ({data['program']['name']}): {data['status']}.")
+        elif name == "get_application_deadlines":
+            lines.append("Application deadlines:\n" + ("\n".join(
+                f"- {item['program']}: {item.get('deadline') or 'not recorded'} ({item['deadline_status']})"
+                for item in data.get("deadlines", [])) or "No matching applications."))
+        elif name == "manage_application_documents":
+            lines.append("Tracked documents:\n" + ("\n".join(
+                f"- {doc['document_type']}: {doc['status']}" for doc in data.get("documents", [])) or "None."))
+            if data.get("note"):
+                lines.append(data["note"])
+        elif name == "cancel_application_action":
+            lines.append("The prepared action was cancelled.")
+        elif name == local_tools.SAVE_TOOL_NAME:
+            if data.get("saved"):
+                lines.append("Saved profile fields: " + ", ".join(data["saved"]))
+            if data.get("needs_confirmation"):
+                lines.append("Some profile changes are awaiting your confirmation.")
+            if data.get("invalid"):
+                lines.append("Some profile values could not be saved.")
+        elif name == "get_program_details":
+            for p in data.get("programs", []):
+                requirement = p.get("requirements_text") or "Requirements not recorded."
+                excerpt = requirement[:500] + (" ...(excerpt)" if len(requirement) > 500 else "")
+                lines.append(f"{p['name']} (ID {p['program_id']}): {excerpt}")
+            lines.append("Confirm requirements on the official program pages.")
+        else:
+            lines.append(f"Completed: {name.replace('_', ' ')}. See the available results.")
+    return lines
+
+
+def partial_response(error: dict, results: list[dict]) -> str:
+    text = ERROR_TEXT.get(error["code"], ERROR_TEXT["tool_error"])
+    lines = _result_lines(results)
+    if lines:
+        return "\n\n".join([text, "The following tool results were retrieved. Further reasoning or requested steps may be incomplete.", *lines])
+    return text
+
+
+def _search_rows(state: StudentState) -> list[dict]:
+    for result in state.get("tool_results") or []:
+        if result["name"] == "program_search" and result["ok"]:
+            return result["data"].get("programs") or []
+    return []
+
+
+def _planned_response(state: StudentState) -> str:
+    results = state.get("tool_results") or []
+    lines = _result_lines(results)
+    plan = state["search_plan"]
+    if not lines:
+        return "The requested program search was not completed."
+    scope = plan["eligibility_count"]
+    if scope is not None:
+        rows = _search_rows(state)
+        checked = {r["arguments"].get("program_id") for r in results if r["name"] == "eligibility" and r["ok"]}
+        target = min(scope or len(rows), len(rows))
+        lines.append(f"Eligibility evaluated for {len(checked)} of {len(rows)} returned programs. "
+                     "Programs without an evaluation have unknown eligibility.")
+        if len(checked) < target:
+            lines.append(f"The requested eligibility checks are incomplete ({len(checked)} of {target}); "
+                         f"at most {MAX_ELIGIBILITY_CHECKS} are checked per request.")
+        if scope and scope > len(rows):
+            lines.append(f"Only {len(rows)} programs were returned, fewer than the {scope} requested.")
+    return "\n\n".join(lines)
 
 
 def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=None):
     tools = toolbox.langchain_tools() + [local_tools.langchain_tool()]
-    llm_with_tools = llm.bind_tools(tools)
     tool_names = {t.name for t in tools}
+    schemas = {t.name: len(json.dumps(convert_to_openai_tool(t), ensure_ascii=False, default=str).encode("utf-8")) for t in tools}
+    bound = {}
+
+    def model_for(names: set[str]):
+        if not names:
+            return llm
+        key = frozenset(names)
+        if key not in bound:
+            bound[key] = llm.bind_tools([t for t in tools if t.name in names])
+        return bound[key]
 
     async def load_context(state: StudentState) -> dict:
         student_id = state["student_id"]
-        profile = await asyncio.to_thread(student_service.get_profile, student_id)
+        deadline = state.get("request_deadline", time.monotonic() + settings.request_timeout_s)
+        owner = {k: state.get(k) for k in ("user_id", "student_id", "conversation_id")}
+        previous = state.get("last_search") or {}
+        previous_args = previous.get("arguments") if previous.get("owner") == owner else None
+        plan = intent.search_plan(_request(state), previous_args if previous.get("active", True) else None)
+        if plan is not None:
+            required = {"program_search"}
+            if plan["eligibility_count"] is not None:
+                required.add("eligibility")
+            if not required <= tool_names or not all(toolbox.is_read_only(name) for name in required):
+                plan = None
+            else:
+                try:
+                    ProgramSearchInput.model_validate(plan["arguments"])
+                    if not toolbox.prepare("program_search", plan["arguments"], student_id).ok:
+                        plan = None
+                except ValidationError:
+                    plan = None
+        remembered = (previous | {"active": False}) if previous_args is not None else None
+        reset = {"request_deadline": deadline, "search_plan": plan, "last_search": remembered,
+                 "missing_required_fields": [], "tool_results": [], "tool_rounds": 0, "final_response": None,
+                 "error": None, "extracted_information": {}, "current_goal": None, "tool_events": []}
+        if plan is not None:
+            log.info("deterministic search planned eligibility_count=%s", plan["eligibility_count"])
+            return reset | {"profile": {}, "preferences": {}, "recent_searches": []}
+        try:
+            async with asyncio.timeout(max(0, deadline - time.monotonic())):
+                profile = await asyncio.to_thread(student_service.get_profile, student_id)
+        except TimeoutError:
+            return reset | {"profile": {}, "preferences": {}, "recent_searches": [],
+                            "error": {"code": "request_timeout", "stage": "load_context"}}
         summary = student_service.profile_summary(profile)
-        recent = await asyncio.to_thread(conversation_service.recent_searches, state["user_id"], 3, state.get("conversation_id"))
+        recent = [{"filters": previous_args}] if previous_args is not None else []
         prefs = {k: profile.get(k) for k in student_service.PREFERENCE_FIELDS}
-        return {"profile": profile, "preferences": prefs | {"unrestricted": summary["unrestricted"]}, "recent_searches": recent,
-                "missing_required_fields": [], "tool_results": [], "tool_rounds": 0, "final_response": None, "error": None,
-                "extracted_information": {}, "current_goal": None}
+        return reset | {"profile": profile, "preferences": prefs | {"unrestricted": summary["unrestricted"]}, "recent_searches": recent}
 
     async def agent(state: StudentState) -> dict:
+        if state.get("error"):
+            return {}
+        round_no = state.get("tool_rounds", 0)
+        if _remaining(state) <= 0:
+            return {"error": {"code": "request_timeout", "stage": "initial" if not round_no else "after_tools"}}
+        plan = state.get("search_plan")
+        if plan is not None:
+            if round_no >= settings.max_tool_rounds:
+                return {"error": {"code": "max_rounds"}}
+            if not round_no:
+                calls = [("program_search", plan["arguments"])]
+            else:
+                rows = _search_rows(state)
+                count = min(plan["eligibility_count"] or len(rows), len(rows), MAX_ELIGIBILITY_CHECKS)
+                calls = [("eligibility", {"program_id": p["program_id"]}) for p in rows[:count]]
+            return {"messages": [AIMessage(content="", tool_calls=[
+                {"name": name, "args": args, "id": uuid.uuid4().hex} for name, args in calls
+            ])]}
         profile = state["profile"]
-        context = prompts.context_block(profile, student_service.profile_summary(profile), state.get("recent_searches") or [])
         history = _trim_history(list(state["messages"]), settings.history_messages)
-        last_round = state.get("tool_rounds", 0) >= settings.max_tool_rounds
-        model = llm if last_round else llm_with_tools
-        # static prefix first (cacheable), then the per-student context, then the conversation
-        msgs: list[BaseMessage] = [SystemMessage(prompts.static_system()), SystemMessage(context)] + history
+        last_round = round_no >= settings.max_tool_rounds
+        names = set() if last_round else (
+            intent.subsequent_tools(_request(state), tool_names, state.get("tool_results") or [])
+            if round_no else intent.initial_tools(_request(state), tool_names))
+        model = model_for(names)
+        fields = set(student_service.PREFERENCE_FIELDS) if names == {"program_search"} else None
+        context = prompts.context_block(profile, student_service.profile_summary(profile), state.get("recent_searches") or [], fields)
+        system = prompts.static_system() + "\n\n" + context
         if last_round:
-            msgs.append(SystemMessage("Tool budget used up: answer now from the tool results above, and say if something is incomplete."))
+            system += "\nTool budget used up: answer from the results and say if something is incomplete."
+        msgs: list[BaseMessage] = [SystemMessage(system)] + history
+        message_bytes = len(json.dumps([m.model_dump() for m in msgs], ensure_ascii=False, default=str).encode("utf-8"))
+        started = time.monotonic()
+        stage = "initial" if not round_no else "after_tools"
         try:
-            reply = await asyncio.wait_for(model.ainvoke(msgs), timeout=settings.llm_timeout_s)
-        except asyncio.TimeoutError:
-            return {"error": {"code": "llm_timeout"}}
+            reply = await asyncio.wait_for(model.ainvoke(msgs), timeout=min(settings.llm_timeout_s, _remaining(state)))
+        except (asyncio.TimeoutError, httpx.TimeoutException):
+            log.warning("inference timeout stage=%s round=%d elapsed_ms=%d messages_bytes=%d schemas_bytes=%d",
+                        stage, round_no, (time.monotonic() - started) * 1000, message_bytes, sum(schemas[n] for n in names))
+            return {"error": {"code": "request_timeout" if _remaining(state) <= 0 else "llm_timeout", "stage": stage}}
         except Exception as exc:
             text = str(exc).lower()
             code = "llm_unavailable" if any(s in text for s in ("connect", "refused", "not found", "pull", "11434")) else "llm_error"
-            log.warning("LLM call failed: %s", type(exc).__name__)
-            return {"error": {"code": code, "detail": type(exc).__name__}}
+            log.warning("inference failed stage=%s round=%d elapsed_ms=%d type=%s messages_bytes=%d schemas_bytes=%d",
+                        stage, round_no, (time.monotonic() - started) * 1000, type(exc).__name__,
+                        message_bytes, sum(schemas[n] for n in names))
+            return {"error": {"code": code, "detail": type(exc).__name__, "stage": stage}}
         if not isinstance(reply, AIMessage):
             reply = AIMessage(content=str(getattr(reply, "content", "")))
+        usage = reply.usage_metadata or {}
+        metadata = reply.response_metadata or {}
+        log.info("inference stage=%s round=%d elapsed_ms=%d tools=%d messages_bytes=%d schemas_bytes=%d input_tokens=%s output_tokens=%s",
+                 stage, round_no, (time.monotonic() - started) * 1000, len(names), message_bytes,
+                 sum(schemas[n] for n in names), usage.get("input_tokens", metadata.get("prompt_eval_count")),
+                 usage.get("output_tokens", metadata.get("eval_count")))
         reply.content = clean(reply.content if isinstance(reply.content, str) else json.dumps(reply.content))
         return {"messages": [reply]}
 
@@ -106,37 +332,132 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
 
     async def run_tools(state: StudentState) -> dict:
         last: AIMessage = state["messages"][-1]
-        results, messages = list(state.get("tool_results") or []), []
+        results, messages, events = list(state.get("tool_results") or []), [], []
         extracted = dict(state.get("extracted_information") or {})
+        request_error = None
         for call in last.tool_calls:
             name, args = call["name"], call.get("args") or {}
+            started = time.monotonic()
+            read_only = toolbox.is_read_only(name)
+            prepared = None
+            defaults = {}
             if name == local_tools.SAVE_TOOL_NAME:
-                ok, data, error, repairs, clean_args = await local_tools.save_student_information(state["student_id"], args)
-                res = ToolCallResult(name, clean_args, ok, data=data, error=error, repairs=repairs)
-                if ok and data:
-                    extracted.update(data.get("saved") or {})
-            elif name in tool_names:
-                res = await toolbox.call(name, args, state["student_id"])
-            else:
-                res = ToolCallResult(name, args if isinstance(args, dict) else {}, False,
-                                     error={"code": "unknown_tool", "message": f"No tool named '{name}'."})
+                prepared = validate_arguments(args, local_tools.schema())
+            elif name in toolbox.tools and name in tool_names:
+                prepared = toolbox.prepare(name, args, state["student_id"])
+                defaults = {k: v["default"] for k, v in toolbox.tools[name].input_schema.get("properties", {}).items()
+                            if "default" in v}
+            prior = None
+            for entry in reversed(results):
+                if read_only and not toolbox.is_read_only(entry["name"]):
+                    break  # reads after a possible write must observe fresh data
+                same_args = entry.get("raw_arguments") == args or (
+                    prepared is not None and prepared.ok and entry["ok"]
+                    and (defaults | entry["arguments"]) == (defaults | prepared.arguments))
+                if entry["name"] == name and same_args:
+                    if entry["ok"] or not read_only or (entry.get("error") or {}).get("code") in {"invalid_arguments", "invalid_input"}:
+                        prior = entry
+                        break
+            if prior:
+                res = ToolCallResult(**{k: prior[k] for k in ("name", "arguments", "ok", "data", "error", "repairs")})
+                messages.append(ToolMessage(content="Repeated call; use the earlier result.\n" +
+                                            json.dumps({"ok": res.ok, "error": res.error}, ensure_ascii=False),
+                                            tool_call_id=call.get("id") or name, name=name))
+                events.append({"name": name, "ok": res.ok, "error": res.error, "duration_ms": 0})
+                log.info("tool %s reused result", name)
+                continue
+            try:
+                if _remaining(state) <= 0:
+                    raise TimeoutError
+                async with asyncio.timeout(min(settings.tool_timeout_s, _remaining(state))):
+                    if name == local_tools.SAVE_TOOL_NAME:
+                        ok, data, error, repairs, clean_args = await local_tools.save_student_information(state["student_id"], args)
+                        res = ToolCallResult(name, clean_args, ok, data=data, error=error, repairs=repairs)
+                        if ok and data:
+                            extracted.update(data.get("saved") or {})
+                    elif name in tool_names:
+                        res = await toolbox.call(name, args, state["student_id"])
+                    else:
+                        res = ToolCallResult(name, args if isinstance(args, dict) else {}, False,
+                                             error={"code": "unknown_tool", "message": f"No tool named '{name}'."})
+            except TimeoutError:
+                code = "request_timeout" if _remaining(state) <= 0 else "tool_timeout"
+                if code == "request_timeout":
+                    request_error = {"code": code, "stage": "tools"}
+                message = "The tool did not complete within the time budget."
+                if not read_only:
+                    message += " Check the current status before retrying a change."
+                res = ToolCallResult(name, args, False, error={"code": code, "message": message})
+            except Exception as exc:
+                log.warning("tool %s failed type=%s", name, type(exc).__name__)
+                res = ToolCallResult(name, args, False, error={"code": "tool_error", "message": "Tool execution failed."})
+            if state.get("search_plan") is not None and name == "eligibility" and res.ok:
+                data = res.data or {}
+                if (data.get("student_id") != state["student_id"]
+                        or (data.get("program") or {}).get("program_id") != args["program_id"]):
+                    res = ToolCallResult(name, res.arguments, False,
+                                         error={"code": "invalid_tool_result", "message": "Eligibility result identity did not match the requested check."})
+            res.duration_ms = int((time.monotonic() - started) * 1000)
             entry = res.to_dict() | {"raw_arguments": args}
             results.append(entry)
-            messages.append(ToolMessage(content=res.for_llm(), tool_call_id=call.get("id") or name, name=name))
-            log.info("tool %s ok=%s %dms repairs=%d", name, res.ok, res.duration_ms, len(res.repairs))
-        return {"messages": messages, "tool_results": results, "tool_rounds": state.get("tool_rounds", 0) + 1,
-                "extracted_information": extracted}
+            events.append({k: entry[k] for k in ("name", "ok", "error", "duration_ms")})
+            content = res.for_llm()
+            messages.append(ToolMessage(content=content, tool_call_id=call.get("id") or name, name=name))
+            log.info("tool %s ok=%s elapsed_ms=%d full_bytes=%d model_bytes=%d error=%s repairs=%d",
+                     name, res.ok, res.duration_ms, len(json.dumps(res.data, default=str, ensure_ascii=False).encode("utf-8")),
+                     len(content.encode("utf-8")), (res.error or {}).get("code"), len(res.repairs))
+        searches = [r for r in results if r["name"] == "program_search" and r["ok"]]
+        last_search = state.get("last_search") if not searches else None
+        if len(searches) == 1:
+            last_search = {"owner": {k: state.get(k) for k in ("user_id", "student_id", "conversation_id")},
+                           "arguments": searches[0]["arguments"], "active": True}
+        update = {"messages": messages, "tool_results": results, "tool_rounds": state.get("tool_rounds", 0) + 1,
+                  "extracted_information": extracted, "tool_events": events, "last_search": last_search}
+        if request_error:
+            update["error"] = request_error
+        return update
+
+    def after_tools(state: StudentState) -> str:
+        if state.get("error"):
+            return "finalize"
+        plan = state.get("search_plan")
+        if plan is None:
+            return "agent"
+        if state["tool_rounds"] == 1 and plan["eligibility_count"] is not None and _search_rows(state):
+            return "agent"
+        return "finalize"
 
     async def finalize(state: StudentState) -> dict:
         err = state.get("error")
+        results = state.get("tool_results") or []
+        if state.get("search_plan") is not None:
+            text = _planned_response(state)
+            if err:
+                text = ERROR_TEXT.get(err["code"], ERROR_TEXT["tool_error"]) + "\n\n" + text
+            elif any(not r["ok"] for r in results):
+                err = {"code": "tool_error", "stage": "tools"}
+                text = ERROR_TEXT["tool_error"] + "\n\n" + text
+            return {"final_response": text, "error": err, "messages": [AIMessage(text)]}
         if err:
-            return {"final_response": ERROR_TEXT.get(err["code"], ERROR_TEXT["llm_error"])}
+            text = partial_response(err, results)
+            return {"final_response": text, "messages": [AIMessage(text)]}
         last = state["messages"][-1]
+        if any(r["name"] == "program_search" and r["ok"] for r in results):
+            text = "\n\n".join(_result_lines(results))
+            text += "\n\nResults above are from the completed tools. Any additional requested analysis may be incomplete."
+            if isinstance(last, AIMessage) and last.tool_calls:
+                return {"final_response": text, "error": {"code": "max_rounds"},
+                        "messages": [AIMessage(content=text, id=last.id)]}
+            return {"final_response": text, "messages": [AIMessage(content=text, id=last.id)]}
         text = last.content if isinstance(last, AIMessage) else ""
         if isinstance(last, AIMessage) and last.tool_calls:  # stopped by the round limit
-            text = (text + "\n\n" if text else "") + ERROR_TEXT["max_rounds"]
+            error = {"code": "max_rounds"}
+            text = (text + "\n\n" if text else "") + partial_response(error, state.get("tool_results") or [])
+            return {"final_response": text, "error": error, "messages": [AIMessage(content=text, id=last.id)]}
         if not text.strip():
-            text = "I could not produce an answer this time. Please rephrase your question."
+            error = {"code": "llm_error", "stage": "after_tools" if state.get("tool_results") else "initial"}
+            text = partial_response(error, state.get("tool_results") or [])
+            return {"final_response": text, "error": error, "messages": [AIMessage(content=text, id=last.id)]}
         return {"final_response": text}
 
     g = StateGraph(StudentState)
@@ -147,6 +468,6 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
     g.add_edge(START, "load_context")
     g.add_edge("load_context", "agent")
     g.add_conditional_edges("agent", route, {"tools": "tools", "finalize": "finalize"})
-    g.add_edge("tools", "agent")
+    g.add_conditional_edges("tools", after_tools, {"agent": "agent", "finalize": "finalize"})
     g.add_edge("finalize", END)
     return g.compile(checkpointer=checkpointer)

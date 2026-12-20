@@ -40,11 +40,7 @@ _FIELDS = {
     "preferred_language": ("string", "Preferred language of instruction, e.g. English"),
 }
 
-DESCRIPTION = """Save information the logged-in student just told you about themselves or their preferences (GPA, GPA scale, major, university, degree, graduation year, test scores, age, nationality, preferred countries/fields/language, budget).
-USE whenever the student states new personal/academic facts or preferences, even inside a search request.
-DO NOT use for guesses: send only values the student actually said. If they don't know a value (e.g. GPA scale), leave it out.
-ARGUMENTS: any subset of the fields. unrestricted: list of preferences the student explicitly left open, from: country, budget, language, field, university, deadline. is_correction: true only when the student corrects a value they gave before.
-RETURNS: saved (stored values), needs_confirmation (existing values that would change: ask the student to confirm, then call again with is_correction=true), invalid (value + reason: tell the student), unrestricted."""
+DESCRIPTION = """Save personal/academic facts or preferences explicitly stated by the logged-in student, including within a search. Omit guesses and unknown values. If needs_confirmation is returned, ask the student to confirm before setting is_correction=true. Explain any invalid values."""
 
 
 def schema() -> dict:

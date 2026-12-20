@@ -68,7 +68,7 @@ def _cards(tools: list[dict]) -> list[dict]:
         d, name = t["data"], t["name"]
         if name == "program_search":
             cards.append({"type": "programs", "total": d.get("total_matches"), "filters": d.get("applied_filters"),
-                          "programs": d.get("programs", [])[:10]})
+                          "programs": d.get("programs", [])})
         elif name == "get_program_details":
             cards.append({"type": "program_details", "programs": d.get("programs", [])})
         elif name == "program_comparison":

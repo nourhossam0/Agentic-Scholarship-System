@@ -4,7 +4,7 @@
   about the catalogue except the security policy below).
 * Converts each MCP tool into a LangChain StructuredTool whose JSON schema is a flattened view of
   the original MCP schema (Ollama drops anyOf/$ref); calls are validated against the ORIGINAL schema.
-* Executes calls through the MCP client with a timeout and one reconnect attempt.
+* Executes calls through the MCP client with a timeout and one reconnect attempt for reads.
 
 Security policy (what the model may not control):
 * student_id is never chosen by the model: it is removed from the model's view and always set
@@ -20,6 +20,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 import time
 from contextlib import AsyncExitStack
 from dataclasses import dataclass, field
@@ -69,7 +70,10 @@ def model_description(text: str) -> str:
     out, skipping = [], False
     for line in text.splitlines():
         head = line.lstrip()
-        if head.startswith(("ARGUMENTS:", "RETURNS:")):
+        prefix = re.split(r"\b(?:ARGUMENTS|RETURNS):", line, maxsplit=1)
+        if len(prefix) == 2:
+            if prefix[0].strip():
+                out.append(prefix[0].rstrip())
             skipping = True
             continue
         if skipping and (head.startswith("- ") or not head):
@@ -96,8 +100,9 @@ class ToolCallResult:
     def for_llm(self) -> str:
         """Compact JSON for the model (URLs and bookkeeping fields removed to save context)."""
         if not self.ok:
-            return json.dumps({"ok": False, "error": self.error}, ensure_ascii=False)
-        return json.dumps({"ok": True, "result": compact(self.data)}, ensure_ascii=False, default=str)
+            return json.dumps({"ok": False, "error": self.error}, ensure_ascii=False, separators=(",", ":"))
+        data = compact_search(self.data) if self.name == "program_search" and isinstance(self.data, dict) else compact(self.data)
+        return json.dumps({"ok": True, "result": data}, ensure_ascii=False, default=str, separators=(",", ":"))
 
     def to_dict(self) -> dict:
         return {"name": self.name, "arguments": self.arguments, "ok": self.ok, "data": self.data,
@@ -109,13 +114,30 @@ _DROP_KEYS = {"program_url", "source_url", "website", "last_verified_at", "langu
               "document_id", "verified_at", "submitted_at"}
 
 
-def compact(obj: Any, depth: int = 0) -> Any:
+def compact_search(data: dict) -> dict:
+    programs = data.get("programs", [])
+    fields = ("program_id", "name", "field", "degree_level", "languages", "duration_months",
+              "tuition_amount", "tuition_currency", "application_deadline")
+    rows = [
+        compact({**{k: p.get(k) for k in fields}, "university": {
+            k: p.get("university", {}).get(k) for k in ("name", "country", "city")}})
+        for p in programs[:10]
+    ]
+    result = {k: v for k, v in data.items() if k != "programs"}
+    result["programs"] = rows
+    if len(programs) > len(rows):
+        result["remaining_program_ids"] = [p["program_id"] for p in programs[len(rows):]]
+        result["note"] = "Only the first 10 rows are shown to the model; use details for other IDs."
+    return result
+
+
+def compact(obj: Any) -> Any:
     if isinstance(obj, dict):
-        return {k: compact(v, depth + 1) for k, v in obj.items() if k not in _DROP_KEYS and v not in (None, [], {})}
+        return {k: compact(v) for k, v in obj.items() if k not in _DROP_KEYS and v not in (None, [], {})}
     if isinstance(obj, list):
-        return [compact(v, depth + 1) for v in obj]
+        return [compact(v) for v in obj]
     if isinstance(obj, str) and len(obj) > 1500:
-        return obj[:1500] + " ..."
+        return obj[:1500] + " ...(shortened)"
     return obj
 
 
@@ -160,6 +182,9 @@ class MCPToolbox:
             try:
                 client = await asyncio.wait_for(stack.enter_async_context(Client(params)), timeout=30)
                 listed = await asyncio.wait_for(client.list_tools(), timeout=30)
+            except asyncio.CancelledError:
+                await stack.aclose()
+                raise
             except Exception as exc:
                 await stack.aclose()
                 raise MCPUnavailable(f"Could not start or reach the MCP server ({type(exc).__name__}).") from None
@@ -190,6 +215,10 @@ class MCPToolbox:
 
     def exposed_tools(self) -> list[str]:
         return [n for n in self.tools if self.policy(n).exposed]
+
+    def is_read_only(self, name: str) -> bool:
+        annotations = getattr(self.tools.get(name), "annotations", None)
+        return bool(annotations and annotations.read_only_hint)
 
     def model_schema(self, name: str) -> dict:
         return llm_view(self.tools[name].input_schema, set(self.policy(name).hidden))
@@ -255,11 +284,17 @@ class MCPToolbox:
             try:
                 r = await asyncio.wait_for(self._client.call_tool(name, args), timeout=self.settings.tool_timeout_s)
             except asyncio.TimeoutError:
+                message = f"The tool did not answer within {self.settings.tool_timeout_s:g}s."
+                if not self.is_read_only(name):
+                    message += " Check the status before retrying the change."
                 return ToolCallResult(name, args, False, error={"code": "tool_timeout",
-                                                                 "message": f"The tool did not answer within {self.settings.tool_timeout_s:g}s."})
+                                                                 "message": message})
             except Exception as exc:  # broken pipe / server died: reconnect once
                 log.warning("MCP call %s failed (%s), attempt %d", name, type(exc).__name__, attempt)
                 await self.close()
+                if not self.is_read_only(name):
+                    return ToolCallResult(name, args, False, error={"code": "mcp_unavailable",
+                                                                     "message": "The connection was lost. Check the status before retrying the change."})
                 if attempt == 2:
                     return ToolCallResult(name, args, False, error={"code": "mcp_unavailable",
                                                                      "message": "The academic tools server is not reachable."})

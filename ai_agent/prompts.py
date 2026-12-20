@@ -1,4 +1,4 @@
-"""Builds the system message: base prompt + few-shot examples + the student's context."""
+"""Builds the system message from common rules and relevant saved context."""
 from __future__ import annotations
 
 import json
@@ -11,7 +11,7 @@ PROMPTS = Path(__file__).resolve().parents[1] / "prompts"
 
 @lru_cache(maxsize=1)
 def base_prompt() -> str:
-    return (PROMPTS / "studyqa_system_prompt.txt").read_text(encoding="utf-8").strip()
+    return (PROMPTS / "studyqa_system_prompt.txt").read_text(encoding="utf-8-sig").strip()
 
 
 @lru_cache(maxsize=1)
@@ -25,22 +25,19 @@ def examples_block() -> str:
     return "\n".join(lines)
 
 
-def context_block(profile: dict, summary: dict, recent: list[dict]) -> str:
-    known = {k: v for k, v in summary["known"].items() if k != "email"}
-    lines = ["# STUDENT CONTEXT (from the student's saved account; today is " + date.today().isoformat() + ")",
-             "Known: " + (json.dumps(known, ensure_ascii=False) if known else "nothing yet"),
-             "Unknown (do not guess; ask only if an operation truly needs it): " + (", ".join(summary["unknown"]) or "none"),
-             "Explicitly unrestricted preferences (do NOT filter on these): " + (", ".join(summary["unrestricted"]) or "none")]
+def context_block(profile: dict, summary: dict, recent: list[dict], fields: set[str] | None = None) -> str:
+    known = {k: v for k, v in summary["known"].items() if k not in {"email", "name"} and (fields is None or k in fields)}
+    lines = ["Saved student context, " + date.today().isoformat(),
+             "Known: " + json.dumps(known, ensure_ascii=False, separators=(",", ":")),
+             "Unrestricted preferences: " + ", ".join(summary["unrestricted"])]
     if recent:
-        lines.append("RECENT SEARCHES in earlier conversations: " + json.dumps(recent, ensure_ascii=False, default=str))
+        lines.append("Previous search in this conversation: " + json.dumps(recent, ensure_ascii=False, default=str))
     return "\n".join(lines)
 
 
 def static_system() -> str:
-    """Rules + few-shot examples: identical for every student and turn. Sent as the FIRST system
-    message so that, together with the tool definitions the chat template appends to it, it forms
-    a stable prefix that Ollama's prompt cache reuses (the big win on CPU-only machines)."""
-    return "\n\n".join([base_prompt(), examples_block()])
+    """Shared rules; the tool schemas supply usage and argument examples."""
+    return base_prompt()
 
 
 def system_message(profile: dict, summary: dict, recent: list[dict]) -> str:

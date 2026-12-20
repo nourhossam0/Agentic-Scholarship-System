@@ -23,6 +23,10 @@ class StudentState(TypedDict, total=False):
     current_goal: str | None
     extracted_information: dict[str, Any]
     tool_results: list[dict]
+    tool_events: list[dict]
     tool_rounds: int
     final_response: str | None
     error: dict | None
+    request_deadline: float
+    search_plan: dict | None
+    last_search: dict | None

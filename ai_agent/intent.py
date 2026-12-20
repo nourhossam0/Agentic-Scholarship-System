@@ -1,0 +1,171 @@
+"""Conservative, local tool selection. The catalogue remains the execution authority."""
+from __future__ import annotations
+
+import re
+
+from mcp_server.normalization import normalize_country, normalize_degree_level, normalize_language
+
+from .local_tools import SAVE_TOOL_NAME
+
+TOOL_CATEGORIES = {
+    "database_search": {"program_search", "get_program_details"},
+    "eligibility": {"eligibility"},
+    "comparison": {"program_comparison"},
+    "application_management": {"create_application", "get_application_status", "update_application_status",
+                               "cancel_application_action", "manage_application_documents", "get_application_deadlines"},
+    "profile": {SAVE_TOOL_NAME},
+}
+
+# Only unambiguous, standalone list requests qualify for deterministic execution.
+_LIST = re.compile(
+    r"(?:please )?(?:find|search(?: for)?|show(?: me)?|list) "
+    r"(?:(?P<degree>master(?:'s|s)?|msc|bachelor(?:'s|s)?|phd) )?"
+    r"(?:(?P<field_before>[a-z][a-z -]{0,60}?) )?programs?"
+    r"(?:(?: in (?P<field_after>[a-z][a-z -]{0,60}?))? in (?P<country>[a-z .]+))?"
+    r"(?: please)?[.!?]?", re.I,
+)
+_COMPLEX = re.compile(
+    r"\b(and|or|also|then|with|without|best|top|cheap\w*|afford\w*|rank\w*|"
+    r"scholarship\w*|fund\w*|eligib\w*|suit\w*|recommend\w*|compar\w*|"
+    r"requirements?|deadline\w*|online|part.time|full.time|english|german|free|more|"
+    r"my|mine|first|last|same|those|these|them|tuition|budget|near|except|"
+    r"university|universities|college|colleges|prestigious|accredited|international|"
+    r"available|online|distance|hybrid|popular|good|no|not)\b", re.I,
+)
+
+
+def simple_search(text: str) -> dict | None:
+    text = " ".join(text.replace("’", "'").split()).rstrip(".!?")
+    text = re.sub(r" please$", "", text, flags=re.I)
+    match = _LIST.fullmatch(text)
+    if not match or _COMPLEX.search(text):
+        return None
+    parts = match.groupdict()
+    country = None
+    if parts["country"]:
+        country = normalize_country(re.sub(r"^the ", "", parts["country"].strip(" ."), flags=re.I))
+        if not country:
+            return None
+    if parts["field_before"] and parts["field_after"]:
+        return None
+    filters = {"country": country} if country else {}
+    if field := parts["field_before"] or parts["field_after"]:
+        if field.casefold() in {"public", "private", "research", "taught", "local"} or _country(field):
+            return None
+        subject = field.casefold()
+        filters["field_contains"] = {"cs": "computer science", "ai": "artificial intelligence",
+                                     "ml": "machine learning"}.get(subject, subject)
+    if parts["degree"]:
+        filters["degree_level"] = normalize_degree_level(parts["degree"])
+    return filters
+
+
+def _country(value: str) -> str | None:
+    return normalize_country(re.sub(r"^the\s+", "", value.strip(" ."), flags=re.I))
+
+
+def search_plan(text: str, previous: dict | None) -> dict | None:
+    """Parse a complete read-only instruction, or a single explicit filter change.
+
+    Eligibility scope 0 means every returned row, subject to the graph's batch cap.
+    """
+    text = " ".join(text.replace("\u2019", "'").split()).rstrip(".!?")
+    eligibility_count = None
+    combined = re.fullmatch(
+        r"(.+?)\s+(?:and|then)\s+(?:check|assess|evaluate)\s+"
+        r"(?:my eligibility|eligibility|(?:whether|if) I(?: am|'m) eligible)"
+        r"(?: for (?:the )?(first(?: one| program| two| three| four| five| \d+(?: programs?)?)?"
+        r"|all(?: of them| programs)?|each(?: one| program)?|them|these programs))?",
+        text, re.I,
+    )
+    if combined:
+        text, scope = combined.groups()
+        eligibility_count = 0
+        if scope and scope.lower().startswith("first"):
+            number = re.search(r"\d+", scope)
+            words = {"two": 2, "three": 3, "four": 4, "five": 5}
+            eligibility_count = int(number.group()) if number else words.get(scope.lower().split()[-1], 1)
+            if eligibility_count < 1:
+                return None
+
+    # Support explicit result counts and degree following a subject.
+    count = re.match(r"((?:please )?(?:find|search(?: for)?|show(?: me)?|list) )(\d+) (.+)", text, re.I)
+    limit = 10
+    if count:
+        limit = int(count[2])
+        if not 1 <= limit <= 100:
+            return None
+        text = count[1] + count[3]
+    text = re.sub(r"^((?:please )?(?:find|search(?: for)?|show(?: me)?|list) )"
+                  r"(?:a |some )?(master(?:'s|s)?|msc|bachelor(?:'s|s)?|phd)(?: degrees?)? (?=in )",
+                  r"\1\2 programs ", text, flags=re.I)
+    text = re.sub(r"^((?:please )?(?:find|search(?: for)?|show(?: me)?|list) )"
+                  r"([a-z][a-z -]+?) (master(?:'s|s)?|msc|bachelor(?:'s|s)?|phd) (programs?\b)",
+                  r"\1\3 \2 \4", text, flags=re.I)
+    filters = simple_search(text)
+    if filters is not None:
+        arguments = {("field" if k == "field_contains" else k): v for k, v in filters.items()}
+        return {"arguments": arguments | {"limit": limit}, "eligibility_count": eligibility_count}
+    if previous is None or count:
+        return None
+
+    # Follow-ups replace one filter only, retaining all other validated search arguments.
+    replacement = re.fullmatch(r"(?:(?:what|how) about|try|switch to|change country to|in) (?:in )?(.+?)(?: instead)?", text, re.I)
+    changes = {}
+    if replacement and (country := _country(replacement[1])):
+        changes = {"country": country}
+    elif match := re.fullmatch(r"(?:change|switch) (?:the )?field to ([a-z][a-z -]{0,60})", text, re.I):
+        if not _COMPLEX.search(match[1]):
+            changes = {"field": match[1]}
+    elif match := re.fullmatch(r"(?:only|in|taught in|change language to) ([a-z]+)(?: only)?", text, re.I):
+        if language := normalize_language(match[1]):
+            changes = {"language": language}
+    elif match := re.fullmatch(r"(?:under|below|(?:change )?budget(?: to)?|max tuition) (\d+(?:\.\d+)?) (EUR|USD|GBP)", text, re.I):
+        if float(match[1]) > 0:
+            changes = {"max_tuition": float(match[1]), "tuition_currency": match[2].upper()}
+    elif match := re.fullmatch(r"(?:change degree to|only) (master(?:'s|s)?|msc|bachelor(?:'s|s)?|phd)", text, re.I):
+        changes = {"degree_level": normalize_degree_level(match[1])}
+    if not changes:
+        return None
+    arguments = dict(previous)
+    if "country" in changes:
+        arguments.pop("countries", None)
+    arguments.update(changes, offset=0)
+    return {"arguments": arguments, "eligibility_count": eligibility_count}
+
+
+def _categories(text: str) -> set[str]:
+    categories = set()
+    for category, pattern in {
+        "database_search": r"\b(find|search|list|show|requirements?|details?|i want a master'?s?)\b|(?:ابحث|دور|اعرض|برامج|ماجستير)",
+        "eligibility": r"\b(eligib\w*|qualify|chances|fit|suit\w*|can i apply|get into|international students)\b|(?:مؤهل|أهلية|فرص القبول|ينفع أقدم)",
+        "comparison": r"\b(compar\w*|rank\w*|better|versus|recommend\w*|choose|best|pros and cons)\b|(?:قارن|مقارنة|أفضل)",
+        "application_management": r"\b(application\w*|track\w*|withdraw\w*|submit\w*|documents?)\b|(?:طلب التقديم|طلبات|انسحاب|مستندات)",
+        "profile": r"\b(gpa|ielts|toefl|i studied|i graduated|i prefer|i want|my budget|any country|any budget|save|corrected)\b|(?:معدلي|آيلتس|ايلتس|تخرجت|عايز|عاوز|أريد|اريد|درست|أفضل)",
+    }.items():
+        if re.search(pattern, text, re.I):
+            categories.add(category)
+    return categories
+
+
+def initial_tools(text: str, available: set[str]) -> set[str]:
+    if simple_search(text) is not None and "program_search" in available:
+        return {"program_search"}
+    categories = _categories(text)
+    if not categories:
+        return available
+    categories.add("database_search")
+    if "database_search" in categories and re.search(r"\b(I|my|me)\b", text, re.I):
+        categories.add("profile")
+    return available & set().union(*(TOOL_CATEGORIES[c] for c in categories))
+
+
+def subsequent_tools(text: str, available: set[str], results: list[dict]) -> set[str]:
+    """Expand from the requested intent and tools actually used, never the full catalogue by default."""
+    used = {entry["name"] for entry in results} & available
+    categories = _categories(text)
+    categories.update(category for category, names in TOOL_CATEGORIES.items() if names & used)
+    if categories & {"eligibility", "comparison", "application_management"}:
+        categories.add("database_search")
+    selected = used | set().union(*(TOOL_CATEGORIES[c] for c in categories))
+    return available & selected

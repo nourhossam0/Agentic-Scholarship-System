@@ -95,6 +95,11 @@ def _num(v: Decimal | None) -> float | None:
     return float(v) if v is not None else None
 
 
+def _contains(value: str) -> str:
+    # User-provided subjects and university names are literal substrings, including LIKE metacharacters.
+    return "%" + value.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%"
+
+
 def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
     if params.study_mode:
         raise UnsupportedFilter("study_mode cannot be filtered: the programs table has no study-mode column.",
@@ -121,12 +126,12 @@ def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
         where.append("u.country = ANY(%(countries)s)")
         args["countries"] = applied["countries"] = codes
     if params.university:
-        where.append("u.name ILIKE %(university)s")
-        args["university"] = f"%{params.university}%"
+        where.append("u.name ILIKE %(university)s ESCAPE '!'")
+        args["university"] = _contains(params.university)
         applied["university_contains"] = params.university
     if params.field:
-        where.append("(p.field ILIKE %(field)s OR p.name ILIKE %(field)s)")
-        args["field"] = f"%{params.field}%"
+        where.append("(p.field ILIKE %(field)s ESCAPE '!' OR p.name ILIKE %(field)s ESCAPE '!')")
+        args["field"] = _contains(params.field)
         applied["field_contains"] = params.field
         notes.append("Field is matched against programs.field and the program name, because programs.field is empty for many programs.")
     if params.degree_level:
