@@ -2,11 +2,14 @@ psycopg[binary]>=3.2,<4
 requests>=2.32,<3
 python-dotenv>=1.0,<2
 
-# MCP server (Master Admission System)
-mcp>=2.4,<3
+# Shared HTTP transport and validation
+httpx>=0.28.1,<0.29
 pydantic>=2.11,<3
 
-# tests and documentation
+# MCP server (Master Admission System)
+mcp>=2.4,<3
+
+# Tests and documentation
 pytest>=8,<10
 reportlab>=4.2,<6
 
@@ -20,4 +23,9 @@ psycopg-pool>=3.2,<4
 fastapi>=0.168,<1
 uvicorn[standard]>=0.58,<1
 argon2-cffi>=25.1,<26
-httpx>=0.28,<1
+
+# University Research Engine
+beautifulsoup4>=4.13,<5
+markdownify>=1.2,<2
+playwright>=1.51,<2
+PyMuPDF>=1.25,<2

@@ -1,17 +1,23 @@
-﻿# Environment variables and secrets
-.env
-.env.*
+# Environment variables and credentials
+.env*
 !.env.example
+credentials*
+secrets*
 *.pem
 *.key
-secrets/
+*.pfx
+.aws/
 
-# Python virtual environments
+# Python virtual environments and caches
 .venv/
 venv/
 env/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.coverage*
+htmlcov/
+test-results/
 
 # Local databases and backups
 backups/
@@ -19,8 +25,14 @@ backups/
 *.sqlite
 *.sqlite3
 
-# Generated reports
+# Generated reports, research outputs and logs
 reports/
+outputs/
+*.log
+logs/
+downloads/
+tmp/
+*.part
 
 # AI models and caches
 models/
