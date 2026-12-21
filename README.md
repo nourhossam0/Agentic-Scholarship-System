@@ -719,5 +719,181 @@ describes the bounded traversal only. It cannot certify comprehensive
 coverage. The session cache and reports contain full source bodies and
 link inventories, so keep page budgets small.
 
-Structured LLM extraction and persistence are future tools for the single
-central agent.
+Structured extraction runs independently of the single central agent. Database
+persistence and MCP integration remain future work.
+
+### Phase 9 — evidence-grounded structured extraction
+
+Phase 9 adds a standalone extraction API. It consumes a saved or in-memory
+`ResearchResult` and extracts **one selected program** without another network
+retrieval. The provider receives only bounded evidence and cannot call tools,
+modify PostgreSQL, or invoke the admissions agent.
+
+```python
+from pathlib import Path
+from research_engine import ResearchResult, ExtractionLimits, OllamaProvider, extract_program
+
+research = ResearchResult.model_validate_json(
+    Path("outputs/research/research.json").read_text(encoding="utf-8")
+)
+result = extract_program(research, program=0, provider=OllamaProvider(),
+                         limits=ExtractionLimits())
+print(result.extraction_status, result.program.name)
+Path("outputs/extraction/example.json").parent.mkdir(parents=True, exist_ok=True)
+Path("outputs/extraction/example.json").write_text(
+    result.model_dump_json(indent=2), encoding="utf-8")
+```
+
+Use an exact collected program URL or a zero-based index. Custom providers implement
+`extract(request, *, timeout) -> ProviderReply`; tests supply JSON from synthetic
+fixtures. The default Ollama provider uses the configured `OLLAMA_BASE_URL`,
+`OLLAMA_MODEL` and `OLLAMA_NUM_CTX` conventions. The manual command loads the local
+environment through python-dotenv. Extraction settings are independent of the
+central agent settings. No live Ollama result is required for tests.
+
+#### Schema and evidence
+
+Schema version `1.0` contains the target, university identity, program identity,
+study options, financial records, academic, language and professional requirements,
+documents, deadlines and application procedures. Repeated records retain distinct
+applicant categories, years, modes, intakes and pathways. Funding can be a retrieved
+topic or a scholarship deadline; full scholarship records are outside this phase.
+
+Each typed factual field has a `provenance` entry with an information status;
+accepted values have candidates containing source ID, chunk ID, exact evidence
+excerpt and normalization method. Source records retain original/final URLs,
+content-text hashes, retrieval time, authority hints and program applicability.
+Chunks retain original headings, table headers, line ranges and PDF page numbers.
+Empty values and empty record lists mean unknown information. They do not establish
+zero tuition, no requirements, or rolling admission. Explicit absence and
+conditional values have separate statuses.
+
+Evidence preparation uses the selected program's page and its associated documents,
+excludes known other program pages and off-origin content, and requires explicit
+applicability for shared policies. Whole paragraphs and table rows are retained;
+identical units have duplicate links in the chunk catalog. Oversized units are
+reported as omitted. Each citation must refer to a supplied chunk and a literal
+excerpt in that exact retrieved document. Validators check individual fields and
+record scope, including fee categories and periods, named-test scores, grading
+scales, partial dates and document counts. A missing or ambiguous component can
+withhold correlated values rather than make an unqualified claim.
+
+For repeated records, compatible supported fields merge with their evidence.
+Incompatible values for the same recorded scope leave the field unset and retain
+conflicting candidates. Distinct documented categories or academic years are
+retained individually. Supersession is accepted only when a supported statement
+explicitly names the superseded source; otherwise conflicts remain unresolved.
+Only original quantities with unambiguous years/months conversion produce derived
+months. No automatic grade, currency, semester-length or date-year conversion.
+
+#### Execution limits
+
+The default extraction runs four topic batches (identity/study, finance/deadlines,
+academic/language/professional, documents/application). It uses an 8,192-token
+context by default (or the configured Ollama context), reserves up to 1,536 output
+tokens, and estimates input using UTF-8 bytes/3 plus chat/schema overhead. Defaults
+are 6,000 estimated input tokens, 9,000 evidence characters and 12 chunks per call,
+2,400 characters per whole evidence unit, five calls total, one retry per batch,
+120 seconds per call and 300 seconds overall. Configured context size and
+model-reported token counts are separate from those estimates.
+The total budget is cooperative: it prevents scheduling extra work at the
+deadline, HTTP timeouts bound provider operations, and blocking calls or parsing
+can overrun their nominal deadline. Earlier validated records survive failed,
+truncated or timed-out batches. Output reports all considered, included and
+omitted chunks, omissions by topic, provider diagnostics and coverage.
+
+#### Manual extraction and verification
+
+From an existing saved research result (select one program):
+
+```powershell
+python manual_extract.py --research outputs/research/research.json --program 0
+```
+
+Or, after supplying and verifying an official public university/program URL,
+run the existing bounded research workflow and then extract one program:
+
+```powershell
+python manual_extract.py --university "Example University" --url https://example.org/ --max-programs 2 --max-pages 8 --program 0
+```
+
+Use `--help` for timeout, context, output and evidence limits. Browser rendering
+is opt-in through an exact operator-approved `--approve-browser` URL, with the
+existing retrieval restrictions. The example.org URL is illustrative.
+
+Outputs in ignored `outputs/extraction/` are `extraction.json`, `diagnostics.json`
+and `verification.md`. Fresh research also saves `research.json` for replay.
+The report shows fields, values, statuses, exact excerpts, source locations,
+conditions, conflicts, unknown fields and rejected claims. Treat it as untrusted
+source text and compare critical facts against the cited official evidence.
+
+#### Evaluation
+
+The synthetic Germany, UK and US fixtures in `tests/fixtures/extraction_cases.json`
+contain manually labelled claims. Germany has exhaustive labels for its mocked
+pipeline; the UK and US examples label selected fields. They are not real
+university admission requirements or evidence of Qwen model accuracy.
+Run the offline extraction tests with
+
+```powershell
+python -m pytest tests/test_extraction.py -q
+python -m pytest -m "not llm" -q
+```
+
+For real-world evaluation, first save official research evidence, then manually
+author an exhaustive truth JSON for the selected program. Example structure
+(replace all illustrative values with manually checked facts):
+
+```json
+{
+  "target_program_url": "https://example.org/program",
+  "claims": [
+    {"kind": "fee", "scope": {"fee_type": "tuition", "applicant_category": "international"},
+     "field": "amount", "value": 1500, "critical": true,
+     "source_keys": ["https://example.org/program"], "excerpt": "International tuition EUR 1500"}
+  ],
+  "missing": [{"kind": "program", "field": "description", "status": "unknown"}],
+  "conflicts": [{"kind": "language", "scope": {"test": "ielts_academic"},
+                 "field": "overall_score", "values": [6.5, 7.0]}]
+}
+```
+
+```powershell
+python -m research_engine.extraction_evaluation --case outputs/research/research.json outputs/extraction/truth.json outputs/extraction/extraction.json
+```
+
+Repeat `--case RESEARCH_JSON TRUTH_JSON EXTRACTION_JSON` for aggregate counts and
+metrics. Precision is matched labelled facts divided by accepted predicted facts;
+recall is matched facts divided by all expected facts; F1 is their harmonic mean.
+Value accuracy uses attempted expected field/scope slots. Unmatched predictions
+are counted against the labelled truth (incomplete labels can penalize valid
+facts). Evidence reference validity counts matching source/chunk/excerpt references
+over all candidate references; expected evidence match counts matched human-labelled
+source/excerpt expectations. Condition preservation, conflict recall/precision
+and unknown handling use the corresponding labelled counts. Correctly absent
+information is not a predicted fact. Review critical-field errors separately.
+No real-world model accuracy is claimed from this offline evaluation.
+
+#### Storage compatibility and limitations
+
+Existing `universities` columns can accept an independently verified name, country,
+city and website. Existing `programs` columns can represent a single verified name,
+field, degree, language, duration in months, description, program URL, tuition
+amount/currency and one deadline. They cannot represent category-specific fee
+schedules, partial dates, conditional/alternative admissions criteria, document
+stages, conflict candidates or field-level provenance without future schema
+design. Any future mapping must select only explicitly applicable, verified
+values. Phase 9 performs no database writes, migrations or MCP integration.
+
+Evidence matching and field-specific validation reduce unsupported claims but
+do not prove semantic truth, institutional authority, completeness or current
+validity. Retrieval time is not publication time. Some unusual tables, legal
+conditions, multilingual wording, grading rules and dates require manual review;
+uncertain statements may be omitted. Directly linked supporting documents still
+need human applicability checks. The provider can be influenced by hostile
+content, so explicit citation, scope and type checks remain mandatory.
+The local Ollama provider is implemented but real extraction quality and latency
+must be measured on saved, manually verified university evidence before
+production use.
+
+Deterministic extraction is the default. Pass `mode="hybrid"` to `extract_program` or `--mode hybrid` to `manual_extract.py` to enable targeted model calls. Pass `mode="llm"` for the legacy model-only path. Provenance statuses, diagnostics, research gaps and source processing status identify supported, unresolved, conflicting and incomplete information.

@@ -1,0 +1,76 @@
+[
+  {
+    "country": "Germany",
+    "university": "Example German Technical University",
+    "program": "Data Engineering MSc",
+    "content": "# Data Engineering MSc\n\nExample German Technical University. Country: Germany. City: Example City.\n\n## Program overview\n\nMaster of Science in Data Engineering. Teaching language: English.\n\nFull-time program duration: 2 years.\n\n## Tuition fees\n\n| Applicant category | Tuition (EUR) | Payment period | Academic year |\n| --- | --- | --- | --- |\n| International | EUR 1500 | per semester | 2026/27 |\n| Domestic | EUR 0 | per semester | 2026/27 |\n\nMandatory semester contribution EUR 300 per semester.\n\nApplication fee EUR 50 one-time.\n\n## Academic requirements\n\nApplicants must hold a Bachelor's degree in computer science.\n\nMinimum German grade 2.5; lower numbers are better. German grading scale.\n\nApplicants must complete 30 ECTS credits in mathematics.\n\n## Language requirements\n\nIELTS Academic 6.5 or TOEFL iBT 90 required.\n\n## Application documents\n\nApplicants must submit two recommendation letters at application stage.\n\nCertified translation of academic transcripts is required if documents are not in English.\n\n## Application deadlines\n\nInternational applicants: applications open 1 March 2027 and close 1 June 2027.\n\nEU applicants: application deadline 15 July.\n\nScholarship deadline 1 May 2027.",
+    "support": "All Master's applicants must supply academic transcripts.",
+    "truth": [
+      {"kind":"program","field":"name","value":"Data Engineering MSc","critical":true,"source_keys":["https://example.org/program"],"excerpt":"# Data Engineering MSc"},
+      {"kind":"program","field":"degree_level","value":"master","critical":true},
+      {"kind":"study","scope":{"attendance":"full_time"},"field":"attendance","value":"full_time"},
+      {"kind":"study","scope":{"attendance":"full_time"},"field":"duration","value":2.0},
+      {"kind":"study","scope":{"attendance":"full_time"},"field":"duration_unit","value":"years"},
+      {"kind":"study","scope":{"attendance":"full_time"},"field":"duration_months","value":24.0},
+      {"kind":"fee","scope":{"fee_type":"tuition","applicant_category":"international"},"field":"fee_type","value":"tuition"},
+      {"kind":"fee","scope":{"fee_type":"tuition","applicant_category":"international"},"field":"applicant_category","value":"international"},
+      {"kind":"fee","scope":{"fee_type":"tuition","applicant_category":"international"},"field":"academic_year","value":"2026/27"},
+      {"kind":"fee","scope":{"fee_type":"tuition","applicant_category":"international"},"field":"amount","value":1500.0,"critical":true},
+      {"kind":"fee","scope":{"fee_type":"tuition","applicant_category":"international"},"field":"currency","value":"EUR","critical":true},
+      {"kind":"fee","scope":{"fee_type":"tuition","applicant_category":"international"},"field":"period","value":"semester","critical":true},
+      {"kind":"academic","scope":{"kind":"grade"},"field":"grade","value":2.5,"critical":true},
+      {"kind":"academic","scope":{"kind":"grade"},"field":"grading_direction","value":"lower_is_better"},
+      {"kind":"academic","scope":{"kind":"grade"},"field":"kind","value":"grade"},
+      {"kind":"academic","scope":{"kind":"grade"},"field":"requirement_status","value":"mandatory"},
+      {"kind":"language","scope":{"test":"ielts_academic"},"field":"overall_score","value":6.5,"critical":true},
+      {"kind":"language","scope":{"test":"ielts_academic"},"field":"test","value":"ielts_academic"},
+      {"kind":"language","scope":{"test":"ielts_academic"},"field":"relationship","value":"alternative"},
+      {"kind":"language","scope":{"test":"ielts_academic"},"field":"requirement_status","value":"mandatory"},
+      {"kind":"language","scope":{"test":"toefl_ibt"},"field":"overall_score","value":90.0,"critical":true},
+      {"kind":"language","scope":{"test":"toefl_ibt"},"field":"test","value":"toefl_ibt"},
+      {"kind":"language","scope":{"test":"toefl_ibt"},"field":"relationship","value":"alternative"},
+      {"kind":"language","scope":{"test":"toefl_ibt"},"field":"requirement_status","value":"mandatory"},
+      {"kind":"document","scope":{"document":"recommendation letters"},"field":"count","value":2},
+      {"kind":"document","scope":{"document":"recommendation letters"},"field":"document","value":"recommendation letters"},
+      {"kind":"document","scope":{"document":"recommendation letters"},"field":"submission_stage","value":"application"},
+      {"kind":"document","scope":{"document":"recommendation letters"},"field":"requirement_status","value":"mandatory"},
+      {"kind":"deadline","scope":{"kind":"application","applicant_category":"international"},"field":"kind","value":"application"},
+      {"kind":"deadline","scope":{"kind":"application","applicant_category":"international"},"field":"applicant_category","value":"international"},
+      {"kind":"deadline","scope":{"kind":"application","applicant_category":"international"},"field":"closing_date","value":{"year":2027,"month":6,"day":1,"precision":"exact"},"critical":true}
+    ]
+  },
+  {
+    "country": "United Kingdom",
+    "university": "Example British University",
+    "program": "Robotics MSc",
+    "content": "# Robotics MSc\n\nExample British University. Country: United Kingdom.\n\nMaster of Science in Robotics.\n\n## Fees\n\nInternational students: annual tuition GBP 20000 for academic year 2027/28.\n\nHome students: annual tuition GBP 10000 for academic year 2027/28.\n\n## Entry requirements\n\nMinimum UK degree classification 2:1.\n\nAverage admitted GPA 3.7.\n\n## English language\n\nIELTS Academic overall 7.0 and each component 6.0 required.\n\nLanguage test not required if previous degree taught in English.\n\n## Dates\n\nApplication deadline 12 June every year.\n\nEnrollment deadline 20 September 2027.\n\n## Documents\n\nPassport required at enrollment.",
+    "support": "All Master's applicants must provide a degree certificate. Certified copies are required at enrollment.",
+    "truth": [
+      {"kind":"program","field":"name","value":"Robotics MSc","critical":true},
+      {"kind":"academic","scope":{"kind":"classification"},"field":"degree_classification","value":"2:1","critical":true},
+      {"kind":"academic","scope":{"kind":"grade"},"field":"requirement_status","value":"statistic"},
+      {"kind":"language","scope":{"test":"ielts_academic"},"field":"each_component","value":6.0,"critical":true},
+      {"kind":"fee","scope":{"fee_type":"tuition","applicant_category":"international"},"field":"amount","value":20000.0,"critical":true},
+      {"kind":"fee","scope":{"fee_type":"tuition","applicant_category":"domestic"},"field":"amount","value":10000.0,"critical":true},
+      {"kind":"deadline","scope":{"kind":"application"},"field":"closing_date","value":{"year":null,"month":6,"day":12,"precision":"recurring"}}
+    ]
+  },
+  {
+    "country": "United States",
+    "university": "Example American University",
+    "program": "Computer Science MS",
+    "content": "# Computer Science MS\n\nExample American University. Country: United States.\n\nMaster of Science in Computer Science.\n\n## Admissions\n\nMinimum GPA 3.0 on a 4.0 grading scale; higher scores are better.\n\nGRE recommended.\n\nTOEFL iBT 90 or IELTS Academic 6.5 required.\n\n## Work experience\n\nApplicants must have 2 years of work experience.\n\n## Tuition\n\nTuition USD 1000 to USD 1500 per credit.\n\nMandatory deposit USD 500 one-time.\n\n## Deadlines\n\nFall intake priority application deadline 1 December 2026.\n\nFall intake final application deadline 15 January 2027.\n\n## Application documents\n\nThree recommendation letters required at application stage.",
+    "support": "All graduate applicants must provide academic transcripts.",
+    "truth": [
+      {"kind":"program","field":"name","value":"Computer Science MS","critical":true},
+      {"kind":"academic","scope":{"kind":"grade"},"field":"grade","value":3.0,"critical":true},
+      {"kind":"academic","scope":{"kind":"grade"},"field":"grading_scale","value":"4.0 grading scale"},
+      {"kind":"academic","scope":{"kind":"grade"},"field":"grading_direction","value":"higher_is_better"},
+      {"kind":"professional","field":"experience_months","value":24.0},
+      {"kind":"fee","scope":{"fee_type":"tuition"},"field":"minimum_amount","value":1000.0},
+      {"kind":"fee","scope":{"fee_type":"tuition"},"field":"maximum_amount","value":1500.0},
+      {"kind":"fee","scope":{"fee_type":"tuition"},"field":"period","value":"per_credit"},
+      {"kind":"document","scope":{"document":"recommendation letters"},"field":"count","value":3}
+    ]
+  }
+]
