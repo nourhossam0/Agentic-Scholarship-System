@@ -144,7 +144,7 @@ def metadata(soup, result):
         soup.select_one('input[type=password], #challenge-form, [data-sitekey], '
                         '.g-recaptcha, .h-captcha, #paywall, .paywall, iframe[src*="captcha"]')
         or re.search(r"access denied|forbidden|captcha|just a moment|sign in|log in|"
-                     r"verify you are human|too many requests|authentication required",
+                     r"verify you are human|making sure you.re not a bot|too many requests|authentication required",
                      result.title or "", re.I))
     result.dynamic_shell = bool(
         soup.select_one("#root:empty, #app:empty, #__next:empty")

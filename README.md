@@ -897,3 +897,285 @@ must be measured on saved, manually verified university evidence before
 production use.
 
 Deterministic extraction is the default. Pass `mode="hybrid"` to `extract_program` or `--mode hybrid` to `manual_extract.py` to enable targeted model calls. Pass `mode="llm"` for the legacy model-only path. Provenance statuses, diagnostics, research gaps and source processing status identify supported, unresolved, conflicting and incomplete information.
+
+When a program page has a generic heading, deterministic extraction can treat
+it as contextual if a single explicit nested “Master of … in …” heading is
+present. It retains the generic heading as the discovered target and URL
+evidence, and extracts the specific name, subject and degree. This does not
+establish a catalogue match or override the need for a human identity review.
+Ambiguous or related-program headings are not used. A shared admissions
+statement is considered only when that statement itself explicitly names the
+same degree and subject and the selected program page directly links to it.
+The statement, degree heading and link are retained as separate citations;
+the latter two support scope, not the requirement itself. This structural
+association is marked for human review and does not establish applicability
+for other statements on the page. Explicit scoped optional
+GRE wording and clean nested term deadline lists are handled conservatively;
+mixed scopes, unbound list continuations and unsupported dates remain for
+review. A missing deadline year is never supplied by the extractor.
+
+### Research candidate store
+
+Migration `004_research_candidates.sql` adds an isolated candidate store. It must
+be applied through the existing migration workflow after review. Candidate
+imports do not update `programs`, `universities`, `scholarships`, student data or
+the existing search, eligibility and application tools. Candidates are not
+available through those tools until a later integration is implemented.
+
+The API accepts an `ExtractionResult` and a caller-owned psycopg connection
+with `dict_row`. The caller is responsible for authentication, connection
+selection and authorization. Use `preview_program` first and inspect the
+returned candidate ID, match status, reason and possible program IDs. Matching
+requires a unique exact program URL, program name and institution name, a
+program-page identity citation and compatible known degree levels. Name matches
+alone remain unresolved. URL matching normalizes scheme, host and default port,
+while retaining path, query and fragment. Reviewed URL aliases are not yet
+implemented. An existing match is a suggestion, not independent verification.
+
+```python
+from pathlib import Path
+import psycopg
+from psycopg.rows import dict_row
+from research_engine import ExtractionResult
+from research_engine.candidate_store import preview_program, import_candidate, get_candidate
+
+result = ExtractionResult.model_validate_json(
+    Path("outputs/extraction/extraction.json").read_text(encoding="utf-8")
+)
+# Supply a connection to the intended database through the application's normal
+# configuration. No catalogue row is created or changed by these calls.
+with psycopg.connect(database_url, row_factory=dict_row) as conn:
+    preview = preview_program(conn, result)
+    print(preview)
+    stored = import_candidate(conn, result)
+    restored, linkage = get_candidate(conn, stored.candidate_id)
+    print(restored.extraction_status, linkage)
+```
+
+Import is explicit. It stores the complete versioned extraction result as JSONB,
+including each repeated record, field state, original and normalized candidates,
+condition expressions, conflict candidates, evidence excerpts, source metadata,
+chunk metadata, research gaps and diagnostics. It stores excerpts and metadata,
+not the full retrieved documents. Internal candidate references must point to
+known source and chunk metadata. Full source text is not available in an
+`ExtractionResult`, so storage cannot reverify literal excerpts, applicability,
+semantic support or freshness. These remain candidate data requiring review.
+
+A SHA-256 digest of the canonical, complete snapshot, including its extraction
+timestamp, is the primary key. The same result imports once, including under
+concurrent retries. A new extraction with a new timestamp remains a separate
+observation. Existing candidates and reviews are not changed by a repeated
+import. The importer uses `conn.transaction()`: in an already open transaction
+it creates a savepoint and the caller owns the outer commit or rollback; on an
+idle connection it opens and commits its own transaction on success. Start an
+outer transaction first when import must be rolled back with other work. The
+program foreign key restricts deleting a linked catalogue program until its
+candidate links are handled.
+
+#### Local field review (Phase 10.2)
+
+`research_engine.candidate_review.inspect_candidate` returns the stored snapshot,
+stored and current match suggestions, and review rows. `review_selection` selects
+a field and optional zero-based candidate index in that exact snapshot.
+`record_review(conn, candidate_id, section, index, field, candidate_index,
+decision, reviewer, notes)` inserts a local decision. The connection must use
+`dict_row` and have autocommit disabled. For example, a call selecting
+`financial`, record `0`, field `amount`, candidate `0`, and `accepted` concerns
+only that amount candidate. It does not accept its currency, year, condition,
+other candidates, or other fields. `needs_review` can be recorded without a
+candidate, including for unknown fields; `accepted` and `rejected` require an
+explicit candidate. Extraction-rejected candidates cannot be accepted. A choice
+within a conflicting field does not automatically resolve the conflict.
+
+Each new row identifies the snapshot and field path. Its `applicability` JSON
+has `review_contract: field_value_v1`, the record index, field state and all
+competing candidates, selected candidate and entire record as **context**, not
+as approved facts. The separate `evidence` JSON contains only that candidate's
+supporting references. The stored snapshot retains the source and chunk metadata;
+neither those references nor this decision independently verify evidence,
+authority, applicability or freshness. Decisions can be repeated and can
+disagree; there is no automatic current-decision or conflict-resolution rule.
+Old whole-record review rows, if any, do not satisfy this new contract and must
+not be interpreted as field approvals.
+
+The caller owns the transaction and must commit or roll back the review; the
+function never commits. It locks the candidate row until that transaction ends
+and checks the snapshot against its identifier before recording the decision.
+The database schema does not enforce immutable snapshots or append-only reviews,
+and the supplied reviewer name is not authenticated. Restrict database access;
+do not expose review to students or models as an authorized audit process.
+The local promotion operation described below rechecks these decisions; no
+student-facing promotion or review endpoints are implemented.
+
+`record_local_attestation` adds an explicit local operator statement for one
+candidate value using the existing review table; migration 004 is unchanged.
+It records the operator-supplied name, selected value and full record context,
+selected evidence and source metadata, scope notes, notes, explicit assertions
+about official relevance and whether the fact is unconditional, and the
+operator-supplied source-check timestamp. The call asserts that the operator
+actually checked every cited source and excerpt for that exact value. It does
+not authenticate the name, independently establish authority, or prevent later
+edits to database rows. A false assertion is recorded but cannot make a value
+eligible. Never create an attestation on behalf of a person who has not checked
+the sources. Choose a timestamp from the actual check, including its timezone;
+the call rejects future times and times before retrieval.
+
+After inspecting `inspect_candidate` and personally checking the sources, a
+trusted local operator can use the following pattern (the timestamp must be
+supplied from the actual check, not guessed):
+
+```python
+from research_engine.candidate_review import record_local_attestation
+
+record_local_attestation(
+    conn, candidate_id, 'program', None, 'field', 0,
+    operator=operator_name, source_checked_at=actual_checked_at,
+    official_and_relevant=True, unconditional=True,
+    scope_notes='No scope or conditions found for this field.',
+    notes='Compared the value and cited excerpt with the source.',
+)
+conn.commit()  # or conn.rollback(); caller owns the transaction
+```
+
+`actual_checked_at` is a timezone-aware Python `datetime` entered for that
+check. Use `False` when an assertion cannot be made; a conditional or uncertain
+value stays blocked. This attestation accepts only the selected field value;
+other values, conditions, currencies and records are not accepted. The whole
+record, including conflicts, is retained as context, not approved by association.
+
+The focused candidate tests can use a disposable PostgreSQL cluster only when
+`CANDIDATE_TEST_DATABASE_URL` points to a test database whose database name,
+port and data directory match the test fixture's explicit allowlist. They apply
+migration 004 and write test rows there. Do not point the fixture at the
+application database. Without such a cluster, database tests are skipped.
+
+#### Read-only promotion preview
+
+`research_engine.promotion_preview.preview_promotion(conn, candidate_id)` is a
+local preview for an existing program. Supply an idle non-autocommit psycopg
+connection with `dict_row`. It opens a repeatable-read, read-only transaction,
+checks the snapshot identifier, compares the stored and current match, and reads
+the current catalogue row and review decisions. It does not create or update
+catalogue records, candidates or reviews. A missing candidate or an invalid
+snapshot raises an error. Ambiguous, missing or changed matches are blocked.
+
+Only `program.field` to `programs.field` has a provisional mapping. The result
+shows current and proposed values, exact review rows, source metadata, evidence,
+status and reasons. `mapping_representable` describes the shape of a value, not
+permission to publish it. Conflicting values, incomplete or disagreeing reviews,
+missing evidence, and scoped evidence are blocked. Financial, deadline,
+requirement, study and application records remain intact in the snapshot and
+`unmapped_records`; they are not mapped to legacy columns. Unknown information
+is not treated as an absence of conditions.
+
+The project default is a maximum age of 90 days for retrieval, attestation and
+the actual source check, all timezone-aware and not in the future; missing or
+invalid dates are unknown. Pass `max_age_days` to `preview_promotion` to select
+a different positive policy (up to 3650 days). This is a project assumption,
+not a guarantee of current information. Retrieval time is not publication or
+verification time. Only an explicit, exact local attestation that the cited
+source is official, relevant and unconditional can make the single supported
+mapping `eligible_for_confirmation`; unresolved conflicts, incomplete evidence,
+contradictory decisions and uncertain scope remain blocked. Source authority
+labels are hints, not proof. `can_promote` remains false: the preview neither
+confirms nor performs a write. The eligible status relies on operator testimony;
+it does not mean the operator was authenticated or authority independently checked.
+
+The result contains the complete snapshot, current matching and catalogue
+state, review rows and a `state_fingerprint` for detecting changed inputs. That
+fingerprint is not an authorization token: time passes and underlying rows are
+not protected from later edits. Any future write must rerun all checks and
+freshness policy, compare the reviewed state and lock or conditionally update
+atomically, with explicit local operator confirmation and an appropriate audit.
+Stronger authentication and enforced audit controls are necessary before use
+outside a trusted local-operator setting. The preview itself does not provide
+confirmation or an agent/API endpoint.
+
+#### Confirmed local promotion of one existing program field
+
+Migration `005_local_promotion.sql` adds separate preview receipts and promotion
+audit tables. It does not change migration 004. Review migration status and
+schema before applying either through `db/migrate.py`; neither migration is
+applied automatically by the operations below. Treat the database and local
+operator as trusted. These tables do not enforce append-only audit or prove the
+operator's identity, source authority or source freshness.
+
+For a reviewed candidate, a trusted operator can use an idle non-autocommit
+`dict_row` connection and call `prepare_local_promotion(conn, candidate_id)`.
+It recomputes eligibility and commits a preview receipt; it does not change the
+catalogue. The result contains the complete preview, receipt ID, expiration and
+the exact `confirmation` object. Show the operator the old and new values,
+program identity, evidence and attestation before asking for confirmation.
+After the operator explicitly approves that exact change, pass the returned
+object unchanged to `confirm_local_promotion(conn, receipt['preview_id'],
+confirmation=receipt['confirmation'], confirmed=True, operator=operator_name)`.
+Both functions own and commit their own transactions; use a fresh idle
+connection and do not assume an outer rollback can undo a successful call.
+
+The receipt expires after 15 minutes. Confirmation takes database locks,
+rechecks eligibility, snapshot, match, reviews, evidence, freshness and the
+preview fingerprint, then updates only `programs.field` and inserts its audit
+record in the same transaction. A changed or expired preview blocks the write.
+The audit keeps previous and new values, the local operator name, confirmation,
+complete candidate snapshot, selected source evidence, review and attestation.
+A repeated identical confirmation returns the original audit without another
+update. A changed operator or confirmation is not an identical retry. No change
+is attempted when the catalogue already has the proposed value. Tuition,
+deadlines, requirements, and creating catalogue records remain unsupported.
+
+The operation takes short table-level locks on catalogue identity, candidates
+and reviews to prevent concurrent changes and ambiguous new matches. This can
+temporarily block other application writes; it is a local workflow, not a
+multi-user production design. The receipt and audit tables are not protected
+from direct database modification. The program detail endpoint and page show a
+promoted field's source and source-check time, identifying the local operator
+attestation and its lack of independent identity and authority verification.
+The reader uses only the newest field-promotion audit and displays attribution
+only while the promoted value matches the current field. If migration 005 or
+an audit is absent, the normal detail remains available without attribution.
+The source is a local operator's claim, not proof that it remains authoritative.
+
+#### Published research observations
+
+Migration 006 links an existing program to an entire candidate snapshot without
+changing any legacy field. `python scripts/publish_research.py EXTRACTION.json`
+performs a read-only identity preview. After reviewing the exact target and
+authorizing a write, add `--publish` to import the candidate and publish the
+observation transactionally. The matcher rechecks exact identity; unresolved or
+changed matches are refused. A match is a machine suggestion, not a human review.
+
+The existing program detail tool and page show published records for study
+options, fees, deadlines and requirements, retaining values, field statuses,
+conditions, competing candidates and source excerpts. They are labeled
+automatically extracted and unreviewed. Exact local field decisions are shown
+separately, with no implication that the full record or reviewer is verified.
+Missing records mean unknown, not absence. No published observation overwrites a
+legacy catalogue field or another observation. Source applicability and
+freshness still require a person to check the cited official pages. Results are
+not yet connected to the central agent's compact tool output.
+
+The deployed legacy schema has university and program bigint primary keys with
+no automatic generator. Scholarships have an identity-generated bigint primary
+key and nullable individual university and program foreign keys. The existing
+scholarship row cannot express many-to-many applicability, multiple coverage
+periods or conditional eligibility. `ExtractionResult` has scholarship deadlines
+but no scholarship opportunity records, so this implementation does not save
+scholarship candidates. A later scholarship-specific candidate type and
+many-to-many applicability associations should retain provider, scope, review
+and research state independently of student eligibility. No known opportunity
+is not evidence that none exists.
+
+The candidate schema uses one JSON snapshot per extraction rather than separate
+indexed fact tables. This retains the current model without lossy translation,
+but querying individual fees, sources or review fields across candidates will
+require dedicated indexes or a later normalized projection. The provisional
+Phase 9 reviews cover only two programs and do not establish production accuracy.
+
+A future scholarship research result should record its searched source scope
+and one of these states: not researched; searched with no applicable opportunity
+found within that scope; possible opportunities with applicability unknown; or
+opportunities with conditions needing review. These are research outcomes, not
+student eligibility decisions. Program-scholarship associations must carry their
+own evidence and applicability and support many programs and institutions. The
+candidate JSON store and existing scholarship rows do not yet implement these
+states or associations.

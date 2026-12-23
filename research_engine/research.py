@@ -73,7 +73,8 @@ def _identity(page):
 def research_university(university: str, university_url: str | None = None, *,
                         limits: ResearchLimits | None = None,
                         program_urls: list[str] | None = None,
-                        approved_browser_urls: set[str] | None = None) -> ResearchResult:
+                        approved_browser_urls: set[str] | None = None,
+                        cached_pages: dict[str, ContentResult] | None = None) -> ResearchResult:
     """Collect evidence without interpreting linked policies as eligibility facts."""
     cfg = limits or ResearchLimits()
     result = ResearchResult(university=university, university_url=university_url, limits=cfg)
@@ -144,7 +145,13 @@ def research_university(university: str, university_url: str | None = None, *,
                 continue
             result.visited_urls.append(url)
             mode = "browser" if url in browser.approved_urls else "http"
-            page = retrieve_content(url, mode=mode, browser=browser)
+            page = (cached_pages or {}).get(url)
+            if page is None:
+                page = retrieve_content(url, mode=mode, browser=browser)
+            elif url == university_url and page.success and page.final_url:
+                final = parse_url(page.final_url)
+                if root.scheme == 'http' and final.scheme == 'https' and root.host == final.host:
+                    browser.http.allowed_origin = (final.scheme, final.netloc)
             result.sources[source] = page
             if page.final_url:
                 final = key(page.final_url)

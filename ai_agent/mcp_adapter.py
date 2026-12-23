@@ -102,6 +102,22 @@ class ToolCallResult:
         if not self.ok:
             return json.dumps({"ok": False, "error": self.error}, ensure_ascii=False, separators=(",", ":"))
         data = compact_search(self.data) if self.name == "program_search" and isinstance(self.data, dict) else compact(self.data)
+        if self.name == 'get_program_details' and isinstance(data, dict):
+            for original, program in zip(self.data.get('programs', []), data.get('programs', [])):
+                # Keep structured values, uncertainty and citations while bounding model context.
+                observations = []
+                for observation in original.get('research_observations', [])[:2]:
+                    records = []
+                    for record in observation.get('records', [])[:12]:
+                        fields = {}
+                        for field, state in record['fields'].items():
+                            sources = [e['url'] for c in state['candidates'] for e in c['evidence'] if e.get('url')]
+                            fields[field] = {'value': state['value'], 'status': state['status'], 'sources': list(dict.fromkeys(sources))[:3]}
+                        records.append({'section': record['section'], 'fields': fields})
+                    observations.append({'verification_status': observation['verification_status'], 'research_status': observation['research_status'],
+                                         'extracted_at': observation['extracted_at'], 'records': records})
+                if observations:
+                    program['research_observations'] = compact(observations)
         return json.dumps({"ok": True, "result": data}, ensure_ascii=False, default=str, separators=(",", ":"))
 
     def to_dict(self) -> dict:
@@ -109,7 +125,7 @@ class ToolCallResult:
                 "error": self.error, "repairs": self.repairs, "duration_ms": self.duration_ms}
 
 
-_DROP_KEYS = {"program_url", "source_url", "website", "last_verified_at", "language_raw", "tuition_period",
+_DROP_KEYS = {"program_url", "source_url", "website", "last_verified_at", "language_raw", "tuition_period", "research_observations",
               "created_at", "updated_at", "university_id", "confirmation_code", "confirmation_code_note",
               "document_id", "verified_at", "submitted_at"}
 
@@ -117,7 +133,7 @@ _DROP_KEYS = {"program_url", "source_url", "website", "last_verified_at", "langu
 def compact_search(data: dict) -> dict:
     programs = data.get("programs", [])
     fields = ("program_id", "name", "field", "degree_level", "languages", "duration_months",
-              "tuition_amount", "tuition_currency", "application_deadline")
+              "tuition_amount", "tuition_currency", "application_deadline", "research_available", "availability_status")
     rows = [
         compact({**{k: p.get(k) for k in fields}, "university": {
             k: p.get("university", {}).get(k) for k in ("name", "country", "city")}})

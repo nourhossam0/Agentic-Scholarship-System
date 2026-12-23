@@ -2,6 +2,9 @@
 requirements and description text that program_search does not return."""
 from __future__ import annotations
 
+from urllib.parse import urlsplit
+from decimal import Decimal
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from ..db import get_connection
@@ -28,12 +31,97 @@ def _cut(text: str | None, n: int) -> tuple[str | None, bool]:
     return (text, False) if len(text) <= n else (text[:n].rstrip() + " ...", True)
 
 
+def _public_source_url(value: object) -> str | None:
+    if not isinstance(value, str) or not value or any(c.isspace() or ord(c) < 32 for c in value) or "\\" in value:
+        return None
+    try:
+        url = urlsplit(value)
+        if url.scheme.lower() not in {"http", "https"} or not url.hostname or url.username is not None or url.password is not None:
+            return None
+        _ = url.port
+        return value
+    except ValueError:
+        return None
+
+
+def _field_source(audit: dict, current_value: str | None) -> dict | None:
+    """Return only public provenance for the latest matching promotion."""
+    if current_value is None or audit.get("new_value") != current_value:
+        return None
+    saved = audit.get("evidence_snapshot")
+    if not isinstance(saved, dict):
+        return None
+    choice = saved.get("choice")
+    if (not isinstance(choice, dict) or choice.get("proposed_value") != current_value
+            or choice.get("status") != "eligible_for_confirmation"):
+        return None
+    attestation = choice.get("local_attestation")
+    if not isinstance(attestation, dict) or attestation.get("decision") != "accepted":
+        return None
+    checked_at = attestation.get("freshness_checked_at")
+    supporting = choice.get("supporting_sources")
+    payload = attestation.get("applicability")
+    statement = payload.get("attestation") if isinstance(payload, dict) else None
+    if (not isinstance(checked_at, str) or not isinstance(supporting, list)
+            or not isinstance(statement, dict) or statement.get("official_and_relevant") is not True
+            or statement.get("unconditional") is not True):
+        return None
+    checked_sources = [{"source": item.get("source"), "evidence": item.get("evidence")}
+                       for item in supporting if isinstance(item, dict)]
+    if len(checked_sources) != len(supporting) or checked_sources != statement.get("checked_sources"):
+        return None
+    sources = []
+    for item in supporting:
+        if not isinstance(item, dict) or not isinstance(item.get("source"), dict):
+            continue
+        source = item["source"]
+        url = _public_source_url(source.get("final_url"))
+        if url:
+            title = source.get("title")
+            sources.append({"url": url, "title": title if isinstance(title, str) else None})
+    if not sources:
+        return None
+    return {"sources": sources, "source_checked_at": checked_at,
+            "review_type": "local_operator_attestation", "identity_authenticated": False,
+            "authority_independently_verified": False}
+
+
 def get_program_details(p: ProgramDetailsInput) -> dict:
     with get_connection() as conn:
         rows = conn.execute(
             """SELECT p.*, u.name AS university_name, u.country, u.city, u.website, u.description AS university_description
                FROM programs p JOIN universities u USING (university_id) WHERE p.program_id = ANY(%s)""",
             (p.program_ids,)).fetchall()
+        # Migration 005 is optional for legacy catalogues. Only the newest audit
+        # can describe the current value; never fall back to an older matching row.
+        exists = conn.execute("SELECT to_regclass('public.research_promotion_audit') IS NOT NULL AS present").fetchone()["present"]
+        audits = (conn.execute(
+            """SELECT DISTINCT ON (program_id) program_id, new_value, evidence_snapshot
+               FROM public.research_promotion_audit WHERE field_name = 'field' AND program_id = ANY(%s)
+               ORDER BY program_id, promoted_at DESC, audit_id DESC""", (p.program_ids,)).fetchall()
+                  if exists else [])
+        from ..research_observations import read_observations
+        observations = read_observations(conn, p.program_ids)
+        from research_engine.program_availability import read_availability
+        availability = read_availability(conn,p.program_ids)
+        scholarship_exists = conn.execute("SELECT to_regclass('public.research_scholarship_evidence') IS NOT NULL AS present").fetchone()['present']
+        scholarships = conn.execute('''SELECT s.scholarship_id,s.university_id,s.program_id,s.name,s.provider,s.coverage,
+            s.eligibility,s.source_url,e.retrieved_at,e.verification_status FROM scholarships s
+            JOIN research_scholarship_evidence e USING(scholarship_id)
+            WHERE s.university_id=ANY(%s) OR s.program_id=ANY(%s) ORDER BY s.name''',
+            (list({r['university_id'] for r in rows}),p.program_ids)).fetchall() if scholarship_exists else []
+        regulations = {}
+        if scholarships and conn.execute("SELECT to_regclass('public.research_scholarship_regulation_audit') IS NOT NULL AS present").fetchone()['present']:
+            for item in conn.execute('''SELECT DISTINCT ON (scholarship_id) scholarship_id,source_url,retrieved_at,verification_status
+                FROM research_scholarship_regulation_audit WHERE scholarship_id=ANY(%s) ORDER BY scholarship_id,regulation_id DESC''',
+                ([s['scholarship_id'] for s in scholarships],)):
+                regulations[item['scholarship_id']] = {**item,'retrieved_at':item['retrieved_at'].isoformat()}
+        enrichment_exists = conn.execute("SELECT to_regclass('public.research_enrichment_audit') IS NOT NULL AS present").fetchone()['present']
+        enrichment = conn.execute("""SELECT DISTINCT ON (program_id, field_name) program_id,
+            field_name, new_value, evidence, verification_status, changed_at
+            FROM research_enrichment_audit WHERE program_id = ANY(%s)
+            ORDER BY program_id, field_name, audit_id DESC""", (p.program_ids,)).fetchall() if enrichment_exists else []
+    audit_by_program = {r["program_id"]: r for r in audits}
     found = {r["program_id"]: r for r in rows}
     missing = [i for i in p.program_ids if i not in found]
     if missing and not rows:
@@ -45,8 +133,30 @@ def get_program_details(p: ProgramDetailsInput) -> dict:
             continue
         req, req_cut = _cut(r["requirements"], p.max_text_chars)
         desc, desc_cut = _cut(r["description"], p.max_text_chars)
+        provenance = []
+        for entry in enrichment:
+            name = entry['field_name']
+            if entry['program_id'] != pid:
+                continue
+            current = r.get(name)
+            if current is None or (Decimal(entry['new_value']) != Decimal(current) if name == 'duration_months'
+                                   else entry['new_value'] != current):
+                continue
+            sources = [{"url": _public_source_url(item['source']['final_url']),
+                        "title": item['source']['title'], "retrieved_at": item['source']['retrieved_at'],
+                        "excerpt": item['reference']['excerpt']} for item in entry['evidence']]
+            provenance.append({'field': name, 'verification_status': entry['verification_status'],
+                               'sources': sources, 'changed_at': entry['changed_at'].isoformat()})
         programs.append({
             "program_id": r["program_id"], "name": r["name"], "field": r["field"], "degree_level": r["degree_level"],
+            "field_source": _field_source(audit_by_program[pid], r["field"]) if pid in audit_by_program else None,
+            "research_observations": observations.get(pid, []),
+            "availability_evidence": availability.get(pid),
+            "scholarship_opportunities": [{**item,'retrieved_at':item['retrieved_at'].isoformat(),
+                'regulation':regulations.get(item['scholarship_id']),
+                'applicability':'program_linked' if item['program_id']==pid else 'university_opportunity_check_eligibility'}
+                for item in scholarships if item['program_id']==pid or (item['program_id'] is None and item['university_id']==r['university_id'])],
+            "enrichment_provenance": provenance,
             "languages": languages_in(r["language"]), "language_raw": r["language"],
             "duration_months": float(r["duration_months"]) if r["duration_months"] is not None else None,
             "tuition_amount": float(r["tuition_amount"]) if r["tuition_amount"] is not None else None,
@@ -64,7 +174,7 @@ def get_program_details(p: ProgramDetailsInput) -> dict:
                                                 "duration": r["duration_months"], "requirements": r["requirements"],
                                                 "language": r["language"]}.items() if v is None],
         })
-    notes = ["Data comes from StudyQA (an aggregator); requirements, tuition and deadlines must be confirmed on the official program page."]
+    notes = ["Catalogue data may come from StudyQA (an aggregator); requirements, tuition and deadlines must be confirmed on the official program page."]
     if missing:
         notes.append(f"Programs not found: {missing}")
     return {"programs": programs, "not_found": missing, "notes": notes}

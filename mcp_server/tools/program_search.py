@@ -80,6 +80,8 @@ class ProgramSummary(BaseModel):
     source_url: str | None
     last_verified_at: str | None
     university: UniversityInfo
+    research_available: bool = False
+    availability_status: str | None = None
 
 
 class ProgramSearchResult(BaseModel):
@@ -199,6 +201,12 @@ def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
         total = rows[0]["total_matches"] if rows else conn.execute(
             f"SELECT count(*) AS n FROM programs p JOIN universities u ON u.university_id = p.university_id {where_sql}",
             args).fetchone()["n"]
+        from ..research_observations import available_programs
+        researched = available_programs(conn, [r['program_id'] for r in rows])
+        from research_engine.program_availability import read_availability
+        availability = read_availability(conn,[r['program_id'] for r in rows])
+    if researched:
+        notes.append('Structured research is available through program details; filters use legacy catalogue values.')
     if not rows:
         notes.append("No programs match these filters." if total == 0 else "No programs on this page; reduce offset.")
     return ProgramSearchResult(
@@ -209,6 +217,8 @@ def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
             tuition_amount=_num(r["tuition_amount"]), tuition_currency=r["tuition_currency"],
             application_deadline=r["application_deadline"], program_url=r["program_url"], source_url=r["source_url"],
             last_verified_at=r["last_verified_at"].isoformat() if r["last_verified_at"] else None,
+            research_available=r['program_id'] in researched,
+            availability_status=availability.get(r['program_id'],{}).get('status'),
             university=UniversityInfo(university_id=r["university_id"], name=r["university_name"], country=r["country"],
                                       city=r["city"], website=r["website"]))
             for r in rows])

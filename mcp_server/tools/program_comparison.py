@@ -78,6 +78,8 @@ class ProgramColumn(BaseModel):
     unavailable_data: list[str]
     score: float | None = None
     score_breakdown: list[str] = Field(default_factory=list)
+    research_observations: list[dict] = Field(default_factory=list)
+    availability_evidence: dict | None = None
 
 
 class ComparisonResult(BaseModel):
@@ -94,6 +96,10 @@ def compare_programs(params: ComparisonInput) -> ComparisonResult:
                       p.tuition_currency, p.application_deadline, u.name AS university, u.country
                FROM programs p JOIN universities u USING (university_id) WHERE p.program_id = ANY(%s)""",
             (params.program_ids,)).fetchall()
+        from ..research_observations import read_observations
+        observations = read_observations(conn, params.program_ids)
+        from research_engine.program_availability import read_availability
+        availability = read_availability(conn,params.program_ids)
     found = {r["program_id"]: r for r in rows}
     missing_ids = [i for i in params.program_ids if i not in found]
     if missing_ids:
@@ -108,6 +114,13 @@ def compare_programs(params: ComparisonInput) -> ComparisonResult:
             elig[p["program_id"]] = check_eligibility(EligibilityInput(program_id=p["program_id"], student_id=params.student_id)).overall
 
     cols = {p["program_id"]: _column(p, elig.get(p["program_id"])) for p in progs}
+    for pid, column in cols.items():
+        column.research_observations = observations.get(pid, [])
+        column.availability_evidence = availability.get(pid)
+        if column.availability_evidence:
+            column.disadvantages.append('Official closure notice; check availability before applying.')
+    if observations:
+        notes.append('Structured research is shown separately; rankings use legacy catalogue values and require review of conditional facts.')
     _relative(progs, cols, notes)
 
     pref = params.preferences
@@ -115,7 +128,9 @@ def compare_programs(params: ComparisonInput) -> ComparisonResult:
     ranking = None
     if pref and _has_prefs(pref, params.student_id):
         criteria_used = _score(progs, cols, pref, bool(params.student_id), notes)
-        ranking = sorted(cols, key=lambda pid: (-(cols[pid].score or 0), params.program_ids.index(pid)))
+        ranking = sorted((pid for pid in cols if pid not in availability), key=lambda pid: (-(cols[pid].score or 0), params.program_ids.index(pid)))
+        if availability:
+            notes.append('Programs with an official closure notice are omitted from the ranking.')
         by_score: dict[float, list[int]] = {}
         for pid in ranking:
             by_score.setdefault(cols[pid].score or 0.0, []).append(pid)

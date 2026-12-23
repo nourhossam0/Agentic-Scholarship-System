@@ -10,7 +10,8 @@ from typing import Any
 
 from pydantic import TypeAdapter, ValidationError
 
-from .evidence import EvidenceIndex, canonical, digest, source_applicable, target_mentioned
+from .evidence import (EvidenceIndex, canonical, digest, explicit_shared_program_scope,
+                       qualified_program_heading, source_applicable, target_mentioned)
 from .extraction_conditions import derive_condition_expression
 from .extraction_models import (Candidate, DateValue, Diagnostic, EvidenceReference, FieldState,
                                 GroundedRecord, RECORD_MODELS)
@@ -21,7 +22,7 @@ from .exceptions import FetchError
 FEE_LABELS = {
     "tuition": r"\btuition(?: fees?)?\b", "application_fee": r"\bapplication fees?\b",
     "semester_contribution": r"\bsemester contributions?\b", "administrative_fee": r"\b(?:administrative|administration) fees?\b",
-    "deposit": r"\b(?:mandatory |enrolment |enrollment )?deposits?\b", "other": r"\bother (?:mandatory )?(?:fees|charges)\b",
+    "deposit": r"\b(?:mandatory |enrolment |enrollment )?deposits?\b", "other": r"\b(?:other (?:mandatory )?(?:fees|charges)|course fees?)\b",
 }
 PERIODS = {
     "annual": r"\b(?:annual(?:ly)?|per (?:academic )?year|each year|a year)\b",
@@ -43,7 +44,7 @@ TESTS = {
 }
 DEGREES = {
     "integrated_master": r"\b(?:integrated master'?s?|undergraduate master'?s?)\b",
-    "master": r"\b(?:master(?:'s|s)?(?: of (?:science|arts|engineering))?|m\.?sc\.?|m\.?eng\.?|m\.?a\.?|ms|mba|llm|mres)\b",
+    "master": r"\b(?:master(?:'s|s)?(?: of (?:science|arts|engineering))?|m\.?\s*sc\.?|m\.?\s*s\.?|m\.?\s*eng\.?|m\.?\s*a\.?|mba|llm|mres)\b",
     "bachelor": r"\b(?:bachelor(?:'s|s)?|b\.?sc\.?|b\.?a\.?|undergraduate degree)\b",
     "doctoral": r"\b(?:ph\.?d\.?|doctoral|doctorate)\b",
     "certificate": r"\bcertificate(?: program(?:me)?)?\b",
@@ -86,7 +87,7 @@ STATUS = {
     "mandatory": r"\b(?:must|required|requirement|minimum|at least|compulsory|no worse than)\b",
 }
 CONDITION = re.compile(r"\b(?:if|unless|subject to|provided that|exception|except|excluding|conditional|only for|depending on|"
-                       r"(?:applicants?|students?|citizens?|nationals?|residents?) (?:from|of))\b", re.I)
+                       r"(?:applicants?|students?|citizens?|nationals?|residents?) (?:from|of|who))\b", re.I)
 CATEGORIES = {
     "non-EU": r"\b(?:non[ -]?EU|outside (?:the )?EU|non.European Union)\b", "EU": r"\bEU\b",
     "international": r"\binternational(?: students?| applicants?)?\b",
@@ -245,7 +246,7 @@ def _label(field: str, kind: str) -> str:
         "notes": r"\b(?:fees?|tuition|contributions?|charge|deposit)\b",
     }
     if field == "requirement":
-        return {"academic": r"\b(?:admissions?|requirement|eligible|degree|grade|GPA|prerequisite|exam)\w*\b",
+        return {"academic": r"\b(?:admissions?|requirement|eligible|degree|grade|GPA|prerequisite|exam|GRE|GMAT)\w*\b",
                 "language": r"\b(?:language|IELTS|TOEFL|English|certificate|test)\b",
                 "professional": r"\b(?:work|experience|professional|internship|license)\b",
                 "document": anchors["document"]}.get(kind, r"\brequirements?\b")
@@ -296,12 +297,14 @@ def _dates(text: str):
 
 
 def _date_support(value: DateValue, field: str, excerpt: str, context: str) -> bool:
+    if _has(r'\b(?:test|exam|assessment) date\b', excerpt):
+        return False
     roles = {"opening_date": r"\b(?:opens?|opening|starts?|from)\b",
              "closing_date": r"\b(?:closes?|closing|deadlines?|due|until|by)\b",
              "deadline": r"\b(?:deadlines?|due|submit by)\b"}
     wanted = roles[field]
     dates = list(_dates(excerpt))
-    if field in {"opening_date", "closing_date"} and len(dates) == 2 and _has(r"\b(?:application period|application window)\b", excerpt + "\n" + context):
+    if field in {"opening_date", "closing_date"} and len(dates) == 2 and _has(r"\b(?:application periods?|application windows?)\b", excerpt + "\n" + context):
         dates.sort(key=lambda item: item[1])
         if _has(r"[–—-]|\bto\b", excerpt[dates[0][2]:dates[1][1]]):
             return dates[0 if field == "opening_date" else 1][0] == value
@@ -319,9 +322,14 @@ def _date_support(value: DateValue, field: str, excerpt: str, context: str) -> b
 
 
 def _category(text: str) -> str | None:
+    if _has(r'\bEU\s+(?:and|&)\s+international students\b',text) and set(_matches(CATEGORIES,text))=={'EU','international'}:
+        return 'EU and international students'
     specific = re.search(r"\binternational (?:students?|applicants?) from third countries\b", text, re.I)
     if specific and not _has(CATEGORIES["domestic"], text):
         return specific[0].casefold()
+    us_group = re.search(r"\b(?:US|United States) citizens and permanent residents\b", text, re.I)
+    if us_group and not _matches(CATEGORIES, text):
+        return canonical(us_group[0])
     categories = _matches(CATEGORIES, text)
     return categories[0] if len(categories) == 1 else None
 
@@ -358,6 +366,8 @@ def _status(text: str) -> str | None:
         return "not_required"
     if any(status in hits for status in ("statistic", "recommended", "typical")) and "mandatory" in hits:
         return None
+    if "optional" in hits and "recommended" in hits and _has(r"\bGRE\b", text):
+        return "optional"
     return next((key for key in STATUS if key in hits), None)
 
 
@@ -391,6 +401,34 @@ def _language_options(text: str) -> list[tuple[str, float]]:
         if number is not None and _test_score(float(number), "overall_score", test, text):
             result.append((test, float(number)))
     return list(dict.fromkeys(result))
+
+
+def teaching_language_values(excerpt: str, context: str) -> list[str]:
+    """Read a complete explicit teaching-language label or fact section."""
+    languages = r'English|German|French|Spanish|Italian|Dutch|Portuguese|Arabic|Chinese|Japanese'
+    pattern = rf'(?:{languages})(?:\s*(?:,|and)\s*(?:{languages}))*'
+    text = canonical(excerpt.replace('**', '')).strip('- ')
+    if _has(r'\b(?:admissions?|requirements?|prerequisites?|previous|prior|proficiency)\b', context):
+        return []
+    label = re.fullmatch(rf'(?:teaching language|language of instruction|instruction language|language of teaching|language)\s*:\s*:?\s*({pattern})\.?', text, re.I)
+    if label:
+        text = label[1]
+    elif not (_has(r'\b(?:teaching language|language of instruction|instruction language|language of teaching)\b', context)
+              and re.fullmatch(pattern, text, re.I)):
+        return []
+    return re.findall(languages, text, re.I)
+
+
+def alternative_teaching_languages(excerpt: str, context: str) -> list[str]:
+    if not _has(r'\blanguage of instruction\b|\bteaching language\b', context):
+        return []
+    match = re.fullmatch(r'(English|German|French|Spanish|Italian)\s+(?:and/or|or)\s+(English|German|French|Spanish|Italian)', canonical(excerpt), re.I)
+    return list(match.groups()) if match else []
+
+
+def labelled_free_tuition(excerpt: str, context: str) -> bool:
+    return bool(_matches(FEE_LABELS, context) == ['tuition'] and re.fullmatch(
+        r'none\s*\(only\s+(?:\[semester fee\]\(https?://[^\s)]+\)|semester fee)\)', canonical(excerpt), re.I))
 
 
 def _test_score(value: float, field: str, test: str, text: str) -> bool:
@@ -431,6 +469,8 @@ def _test_score(value: float, field: str, test: str, text: str) -> bool:
 def _fee_amount(value: float, field: str, fee_type: str, excerpt: str, context: str) -> bool:
     if fee_type not in FEE_LABELS:
         return False
+    if fee_type == 'tuition' and field == 'amount' and value == 0 and labelled_free_tuition(excerpt, context):
+        return True
     labels = _matches(FEE_LABELS, excerpt)
     if not labels:
         labels = _matches(FEE_LABELS, context)
@@ -482,7 +522,15 @@ def _supports(kind: str, field: str, value: Any, values: dict, excerpt: str,
         expected = index.target.university if kind == "university" else index.target.program_name
         equivalent = (_literal(expected, value) and _literal(value, expected)) if expected and kind == "university" else (
             expected and target_mentioned(value, expected) and target_mentioned(expected, value))
-        return "literal_identity" if _literal(value, excerpt) and equivalent else None
+        if _literal(value, excerpt) and equivalent:
+            return "literal_identity"
+        if kind == "program":
+            for chunk in index.chunks.values():
+                if chunk.source_id == source_id and canonical(chunk.text) == canonical(excerpt):
+                    heading = qualified_program_heading(index, chunk)
+                    if heading and value == heading[0]:
+                        return "literal_qualified_heading"
+        return None
     if kind == "university" and field in {"city", "country", "campus"}:
         return "literal_university_location" if _literal(value, excerpt) and (
             _literal(index.target.university, excerpt) or _has(r"\buniversity (?:city|country|campus|location)\b", excerpt)) else None
@@ -496,11 +544,25 @@ def _supports(kind: str, field: str, value: Any, values: dict, excerpt: str,
     if kind == "program" and field == "field":
         anchored = _has(r"\b(?:academic field|field of study|subject area|discipline)\b", excerpt)
         name = index.target.program_name or ""
-        return "literal_academic_field" if _literal(value, excerpt) and (anchored or _literal(value, name)) else None
+        if _literal(value, excerpt) and (anchored or _literal(value, name)):
+            return "literal_academic_field"
+        for chunk in index.chunks.values():
+            if chunk.source_id == source_id and canonical(chunk.text) == canonical(excerpt):
+                heading = qualified_program_heading(index, chunk)
+                if heading and value == heading[1]:
+                    return "literal_degree_heading_subject"
+        return None
     if kind == "program" and field == "description":
         return "literal_program_description" if (_literal(value, excerpt)
             and _has(r"\b(?:overview|description|about the program|about the course|curriculum|course content)\b", local)
             and not _matches(FEE_LABELS, excerpt) and not _matches(DEADLINE_KINDS, excerpt)) else None
+    if kind == 'program' and field == 'teaching_languages':
+        explicit = teaching_language_values(excerpt, context) or alternative_teaching_languages(excerpt, context)
+        if explicit and isinstance(value, list) and [x.casefold() for x in explicit] == [x.casefold() for x in value]:
+            return 'explicit_teaching_language_list'
+    if kind == 'deadline' and field == 'pathway' and isinstance(value,str):
+        if re.search(r'\(' + re.escape(value) + r'\)\s*$', excerpt, re.I) and _has(r'\bapplication period\b', context):
+            return 'explicit_application_method'
     if field == "requirement_status":
         return "explicit_requirement_status" if _status_for(excerpt, context) == value else None
     if field == "relationship":
@@ -534,6 +596,8 @@ def _supports(kind: str, field: str, value: Any, values: dict, excerpt: str,
         return "literal_condition" if _literal(value, excerpt) and CONDITION.search(excerpt) else None
     if kind == "fee":
         if field == "fee_type":
+            if value in ('tuition','semester_contribution') and labelled_free_tuition(excerpt, context):
+                return 'explicit_separate_fee_label'
             return "explicit_fee_type" if _matches(FEE_LABELS, excerpt) == [value] or (
                 not _matches(FEE_LABELS, excerpt) and _matches(FEE_LABELS, context) == [value]) else None
         if field in {"amount", "minimum_amount", "maximum_amount"}:
@@ -590,7 +654,12 @@ def _supports(kind: str, field: str, value: Any, values: dict, excerpt: str,
             return None
         if field == "experience" and _has(r"\b(?:STEM.OPT|can extend|extension eligible|optional practical training)\b", local):
             return None
-        if units and _has(anchor, local) and _quantity(value, excerpt, rf"{units.rstrip('s')}s?"):
+        amount_text = excerpt
+        if field == 'duration' and _has(r'\bstandard period of study\b', context):
+            labelled = re.fullmatch(r'\s*(\d+\s+semesters?)\s+Possible for Bachelor programmes with \d+ (?:or|oder) \d+ semesters\s*\(see course of study\)\s*', excerpt, re.I)
+            if labelled:
+                amount_text = labelled[1]
+        if units and _has(anchor, local) and _quantity(value, amount_text, rf"{units.rstrip('s')}s?"):
             return "numeric_original_units"
         return None
     if field in {"duration_months", "experience_months"}:
@@ -632,6 +701,8 @@ def _supports(kind: str, field: str, value: Any, values: dict, excerpt: str,
                     "after_admission": r"\b(?:after admission|after acceptance|upon admission)\b"}
         return "explicit_submission_stage" if _has(patterns[value], local) else None
     if field in {"study_mode", "attendance"}:
+        if kind == 'fee' and field == 'study_mode' and value == 'full_time' and _has(r'These tuition fees apply to students starting their course on a full-time basis',context):
+            return 'explicit_fee_footnote_scope'
         return "literal_mode" if _has(r"\b" + value.replace("_", r"[- ]?") + r"\b", excerpt) else None
     if isinstance(value, str):
         return "literal" if _literal(value, excerpt) and _has(_label(field, kind), local) else None
@@ -664,6 +735,7 @@ def _verify_refs(proposal: RecordProposal, index: EvidenceIndex, supplied: set[s
         # introduces applicability conditions or validity periods.
         unit = chunk.text
         expanded = unit if (chunk.table_header or CONDITION.search(unit) or NEGATED.search(unit)
+                            or explicit_shared_program_scope(index, chunk)
                             or _category(unit) or _periods(unit) or len(_matches(STATUS, unit)) > 1) else citation.excerpt
         ref = EvidenceReference(source_id=chunk.source_id, chunk_id=chunk.chunk_id, excerpt=expanded,
                                 quoted_excerpt=citation.excerpt if expanded != citation.excerpt else None,
@@ -753,6 +825,8 @@ def validate_record(proposal: RecordProposal, index: EvidenceIndex, supplied: se
             intakes = list(dict.fromkeys(m[0] for m in re.finditer(r"\b(?:fall|spring|winter|summer|autumn)(?: semester| intake| term)?\b", local, re.I)))
             if len({v.casefold().split()[0] for v in intakes}) == 1:
                 inferred["intake"] = max(intakes, key=len)
+        if proposal.kind == 'fee' and _has(r'These tuition fees apply to students starting their course on a full-time basis',context):
+            inferred['study_mode'] = 'full_time'
         if proposal.kind == "document":
             if _has(r"\b(?:required for (?:the |online |the online )?application|applicants? must submit|application stage)\b", local):
                 inferred["submission_stage"] = "application"
@@ -870,7 +944,7 @@ def validate_record(proposal: RecordProposal, index: EvidenceIndex, supplied: se
     correlated = {"fee": {"fee_type", "currency", "period", "applicant_category", "academic_year", "validity_period", "condition", "study_mode"},
                   "academic": {"kind", "requirement_status", "grading_scale", "grading_direction", "applicant_category", "condition"},
                   "language": {"test", "requirement_status", "relationship", "applicant_category", "condition"},
-                  "deadline": {"kind", "academic_year", "intake", "applicant_category", "round", "condition"},
+                  "deadline": {"kind", "academic_year", "intake", "applicant_category", "round", "condition", "pathway"},
                   "document": {"document", "requirement_status", "submission_stage", "applicant_category", "condition"},
                   "professional": {"experience_unit", "requirement_status", "condition"},
                   "study": {"attendance", "study_mode", "duration_unit"}}
@@ -879,7 +953,7 @@ def validate_record(proposal: RecordProposal, index: EvidenceIndex, supplied: se
                       for name in correlated.get(proposal.kind, set()))
     if proposal.kind in anchors and anchors[proposal.kind] in values and anchors[proposal.kind] not in accepted:
         bad_binding = True
-    if primary and proposal.kind in {"fee", "deadline", "academic", "language", "document"} and len(_matches(CATEGORIES, excerpt + "\n" + context)) > 1:
+    if primary and proposal.kind in {"fee", "deadline", "academic", "language", "document"} and len(_matches(CATEGORIES, excerpt + "\n" + context)) > 1 and not (proposal.kind=='fee' and _category(excerpt+'\n'+context)=='EU and international students'):
         bad_binding = True
     if primary and proposal.kind in correlated and len(_periods(excerpt + "\n" + context)) > 1:
         bad_binding = True
@@ -893,6 +967,12 @@ def validate_record(proposal: RecordProposal, index: EvidenceIndex, supplied: se
         statuses = _matches(STATUS, excerpt)
         if "mandatory" in statuses and ("statistic" in statuses or "recommended" in statuses or "typical" in statuses):
             bad_binding = True
+    if (primary and proposal.kind == "academic"
+            and _has(r"\bGRE\b.*\boptional\b.*\bbut\b.*\b(?:recommended|encouraged)\b.*\bfor (?:international|domestic) (?:applicants?|students?)\b", excerpt)
+            and not _has(r"^\s*for (?:international|domestic) (?:applicants?|students?)\b", excerpt)):
+        # The trailing category can qualify the recommendation alone. Do not
+        # attach it to the separate optionality claim without human review.
+        bad_binding = True
     if bad_binding:
         for name in list(accepted):
             state = provenance[name]
@@ -946,6 +1026,23 @@ def validate_record(proposal: RecordProposal, index: EvidenceIndex, supplied: se
         if isinstance(closing, DateValue) and closing.precision == "exact" and date(closing.year, closing.month, closing.day) < date.today():
             diagnostics.append(Diagnostic(code="historical_deadline", message="This exact closing date is in the past.",
                                           record_kind=proposal.kind, field="closing_date", evidence=[primary]))
+    if primary:
+        scope_anchors = explicit_shared_program_scope(index, index.chunks[primary.chunk_id])
+        if scope_anchors:
+            scope_refs = [EvidenceReference(source_id=c.source_id, chunk_id=c.chunk_id, excerpt=c.text,
+                                            headings=c.headings, table_header=c.table_header,
+                                            page_number=c.page_number) for c in scope_anchors]
+            for state in provenance.values():
+                if not state.candidates:
+                    continue
+                state.reason = ((state.reason + ' ') if state.reason else '') + (
+                    'Program applicability is inferred from an explicit statement, linked page and degree heading; human review required. '
+                    'The additional heading and link citations support scope, not the factual value.')
+                for candidate in state.candidates:
+                    candidate.evidence.extend(scope_refs)
+            diagnostics.append(Diagnostic(code="program_scope_review", record_kind=proposal.kind,
+                                          message="Program applicability has structural supporting citations but requires human review.",
+                                          evidence=[primary, *scope_refs]))
     try:
         return model.model_validate(accepted | {"provenance": provenance}), diagnostics
     except ValidationError:

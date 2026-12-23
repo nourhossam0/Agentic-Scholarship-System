@@ -57,6 +57,8 @@ class EligibilityResult(BaseModel):
     criteria: list[Criterion]
     missing_information: list[str]
     caveats: list[str]
+    research_observations: list[dict] = Field(default_factory=list)
+    availability_evidence: dict | None = None
 
 
 def _evidence(text: str, m: re.Match) -> str:
@@ -103,7 +105,21 @@ def check_eligibility(params: EligibilityInput) -> EligibilityResult:
         else:
             student, notes = _student_from_profile(params.profile or {})
             caveats.extend(notes)
-    return _evaluate(prog, dict(student), params.student_id, caveats)
+        from ..research_observations import read_observations
+        observations = read_observations(conn, [params.program_id]).get(params.program_id, [])
+        from research_engine.program_availability import read_availability
+        availability = read_availability(conn,[params.program_id]).get(params.program_id)
+    result = _evaluate(prog, dict(student), params.student_id, caveats)
+    result.research_observations = observations
+    if availability:
+        result.availability_evidence = availability
+        result.overall = 'needs_review'
+        result.caveats.append('An official programme closure notice was retrieved; check availability before applying.')
+    if observations:
+        result.caveats.append('Automated structured research may contain additional conditional requirements; review before making an eligibility decision.')
+        if result.overall == 'eligible':
+            result.overall = 'needs_review'
+    return result
 
 
 def _evaluate(prog: dict, s: dict, student_id: int | None, caveats: list[str]) -> EligibilityResult:

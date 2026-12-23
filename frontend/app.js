@@ -260,9 +260,72 @@ async function dashboard() {
 }
 
 // ------------------------------------------------------------------ program rendering (shared)
+function programFieldHtml(p) {
+  const source = p.field_source;
+  const links = (source?.sources || []).map((item) => {
+    try {
+      const url = new URL(item.url);
+      if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) return "";
+      return `<a href="${esc(url.href)}" target="_blank" rel="noopener">${esc(item.title || "Source")}</a>`;
+    } catch { return ""; }
+  }).filter(Boolean);
+  return `<h3>Field of study</h3><p dir="auto">${p.field ? esc(p.field) : unknown()}</p>` +
+    (links.length ? `<p class="small muted">${links.join(" · ")} · Checked ${esc(source.source_checked_at)}. ` +
+      `Source identified as official and relevant by a local operator; operator identity and source authority are not independently verified.</p>` : "");
+}
+
+function enrichmentProvenanceHtml(p) {
+  const entries = p.enrichment_provenance || [];
+  if (!entries.length) return '';
+  return `<h3>Database enrichment sources</h3>${entries.map(entry => `<p class="small muted">${esc(entry.field.replaceAll('_', ' '))}: automatically extracted, awaiting review. ${entry.sources.map(source => {
+    try {
+      const url = new URL(source.url);
+      if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return '';
+      return `<a href="${esc(url.href)}" target="_blank" rel="noopener">${esc(source.title || 'Official source')}</a> · ${esc(source.retrieved_at)}`;
+    } catch { return ''; }
+  }).join(' · ')}</p>`).join('')}`;
+}
+
+function researchObservationsHtml(p) {
+  const items = p.research_observations || [];
+  if (!items.length) return '';
+  const names = {program: 'Teaching language options', study_options: 'Study options', financial: 'Fees', deadlines: 'Deadlines', academic: 'Academic requirements',
+    language: 'Language requirements', professional: 'Professional requirements', documents: 'Documents', application: 'Application process'};
+  const value = (v) => typeof v === 'string' ? v : JSON.stringify(v);
+  const source = (e) => {
+    let link = '';
+    try {
+      const url = new URL(e.url);
+      if (['https:', 'http:'].includes(url.protocol) && !url.username && !url.password)
+        link = `<a href="${esc(url.href)}" target="_blank" rel="noopener">${esc(e.title || 'Source')}</a>`;
+    } catch { /* leave evidence without a link */ }
+    return `<div class="small muted">${link || 'Source unavailable'} · ${esc(e.source_completeness || 'unknown completeness')}` +
+      `${e.headings?.length ? `<div>${esc(e.headings.join(' / '))}</div>` : ''}${e.excerpt ? `<blockquote dir="auto">${esc(e.excerpt)}</blockquote>` : ''}</div>`;
+  };
+  return `<h3>Researched information</h3>${items.map((obs) => {
+    const sections = Object.keys(names).map((section) => {
+      const records = obs.records.filter((r) => r.section === section);
+      return `<h4>${esc(names[section])}</h4>` + (records.length ? records.map((r) => `<div class="card">` +
+        Object.entries(r.fields).map(([key, f]) => `<p><strong>${esc(key.replaceAll('_', ' '))}</strong>: ` +
+          `${f.value === null ? unknown('unresolved') : esc(value(f.value))} <span class="chip warn">${esc(f.status)}</span>` +
+          `${f.reason ? `<br><span class="small muted">${esc(f.reason)}</span>` : ''}</p>` +
+          f.candidates.map((c) => `<details><summary class="small">Candidate: ${esc(value(c.value))}${c.rejected_reason ? ' (rejected)' : ''}</summary>` +
+            c.evidence.map(source).join('') + `</details>`).join('')).join('') + `</div>`).join('')
+        : `<p class="small muted">No extracted record; information is unknown.</p>`);
+    }).join('');
+    const reviews = obs.field_reviews.length ? `<p class="small">Local field decisions: ` +
+      obs.field_reviews.map((r) => `${esc(r.field_path)}: ${esc(r.decision)} (${esc(r.review_type.replaceAll('_', ' '))}${r.source_checked_at ? `, checked ${esc(r.source_checked_at)}` : ''}${r.review_type === 'local_attestation' ? `, official/relevant asserted: ${r.official_and_relevant_asserted === true ? 'yes' : 'no'}, unconditional asserted: ${r.unconditional_asserted === true ? 'yes' : 'no'}` : ''})`).join('; ') + `.</p>` : '';
+    return `<details class="card"><summary>Automatically researched — not independently verified · ${esc(obs.extracted_at)}</summary>` +
+      `<p class="small muted">Research: ${esc(obs.research_status)}; extraction: ${esc(obs.extraction_status)}. ` +
+      `Source authority and local reviewer identity are not independently authenticated. A field decision does not review the whole record.</p>` +
+      `${reviews}${sections}</details>`;
+  }).join('')}`;
+}
+
 function programCard(p, { actions = true } = {}) {
   const u = p.university || {};
   return h`<div class="pcard">
+    ${p.availability_status === 'closure_announced' ? '<p class="small muted">Official closure notice · verify availability</p>' : ''}
     <h4 dir="auto">${esc(p.name)}</h4>
     <div class="uni">${esc(u.name || "")}${u.country ? " · " + esc(COUNTRY[u.country] || u.country) : ""}</div>
     <dl>
@@ -506,9 +569,14 @@ async function programPage(id) {
       <button class="btn light small" id="track">Track application</button>
     </div>
     <div id="eligbox"></div>
+    ${programFieldHtml(p)}
+    ${p.availability_evidence ? `<div class="card"><strong>Official closure notice</strong><p>${esc(p.availability_evidence.excerpt)}</p><a href="${esc(p.availability_evidence.source_url)}" target="_blank" rel="noopener">Official source</a></div>` : ''}
+    ${enrichmentProvenanceHtml(p)}
+    ${researchObservationsHtml(p)}
+    ${(p.scholarship_opportunities || []).length ? `<h3>Scholarship opportunities</h3>${p.scholarship_opportunities.map(s => `<details class="card"><summary>${esc(s.name)}${s.coverage ? ' · '+esc(s.coverage) : ''}</summary><p style="white-space:pre-wrap">${esc(s.eligibility || '')}</p><p class="small muted">University opportunity; check program eligibility and current availability. Automatically extracted, awaiting review.</p><a href="${esc(s.source_url)}" target="_blank" rel="noopener">Official source</a>${s.regulation ? ` · <a href="${esc(s.regulation.source_url)}" target="_blank" rel="noopener">Official regulation</a>` : ''}</details>`).join('')}` : ''}
     <h3>Admission requirements</h3>${p.requirements_text ? `<pre class="req" dir="auto">${esc(p.requirements_text)}</pre>` : unknown("No requirements recorded — check the official page.")}
     <h3>Description</h3>${p.description ? `<pre class="req" dir="auto">${esc(p.description)}</pre>` : unknown("No description recorded.")}
-    <p class="small muted">${d.notes.map(esc).join(" ")} Source: ${p.source_url ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener">StudyQA</a>` : "unknown"}</p>
+    <p class="small muted">${d.notes.map(esc).join(" ")} Catalogue source: ${p.source_url ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener">StudyQA</a>` : "unknown"}</p>
   </div>`;
   document.getElementById("elig").addEventListener("click", async () => {
     const box = document.getElementById("eligbox");

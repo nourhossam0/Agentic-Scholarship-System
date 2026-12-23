@@ -105,6 +105,7 @@ def _units(text: str):
         if following < len(lines) and len(lines[pos]) <= 120 and (
                 lines[pos].rstrip().endswith(":") or re.search(r"(?i)\b(?:amounts to|as follows|the following)\s*:?$", lines[pos])
                 or re.fullmatch(r"(?i)(?:fall|spring|winter|summer|autumn)(?: semester)?", lines[pos].strip())
+                or re.fullmatch(r"(?i)(?:US|United States) citizens and permanent residents", lines[pos].strip())
         ) and (_LIST_ITEM.match(lines[following]) or "|" in lines[following]):
             pending_label = lines[pos].strip()
             yield pos + 1, pos + 1, lines[pos], [h[1] for h in headings], None
@@ -125,6 +126,21 @@ def _units(text: str):
             pending_label = None
             continue
         if _LIST_ITEM.match(lines[pos]):
+            # Some cleaned pages render a two-level term list as "- - Spring"
+            # followed by "  - Fall". Split only this explicit form, retaining
+            # the shared applicant label on each individual evidence unit.
+            term = r"(?:spring|fall|winter|summer|autumn)\s+(?:term|semester)\b"
+            if re.match(r"(?i)^-\s+-\s+" + term, lines[pos]):
+                end = pos + 1
+                while end < len(lines) and lines[end].strip() and not _HEADING.match(lines[end]) and not _LIST_ITEM.match(lines[end]):
+                    end += 1
+                if end > pos + 1 and all(re.match(r"(?i)^\s{2,}-\s+" + term, line)
+                                         for line in lines[pos + 1:end]):
+                    while pos < end:
+                        yield pos + 1, pos + 1, lines[pos], context, None
+                        pos += 1
+                    pending_label = None
+                    continue
             # Do not attach an exception on one list item to a different item.
             start = pos
             pos += 1
@@ -142,7 +158,42 @@ def _units(text: str):
             if pos + 1 < len(lines) and "|" in lines[pos] and _TABLE_DIVIDER.fullmatch(lines[pos + 1]):
                 break
             pos += 1
-        yield start + 1, pos, "\n".join(lines[start:pos]), context, None
+        block = "\n".join(lines[start:pos])
+        if re.search(r'(?i)tuition fee per year',block) and r'\*' in block:
+            for line in lines[pos:pos+12]:
+                if _HEADING.match(line):
+                    break
+                if re.match(r'(?i)^\\\*\s+and\s+\\\*\\\*\s+These tuition fees apply\b',line):
+                    context = context + [line]
+                    break
+        # Fully labelled intake/category ranges can be separated without losing
+        # their enclosing heading. Reject mixed or partially parsed prose.
+        period = re.fullmatch(r'(?is)\s*\*\*Application period:\*\*\s*(.+)', block)
+        date = r'(?:\d{1,2}\s+[A-Za-z]+|[A-Za-z]+\s+\d{1,2})(?:\s+20\d{2})?'
+        category = rf'(?P<category>(?:Non-)?EU[- ]Citizens):\s*(?P<range>{date}\s*[-–]\s*{date})'
+        terms = list(re.finditer(r'(?i)(Winter|Summer|Fall|Spring|Autumn) Semester,\s*', period[1])) if period else []
+        parts = []
+        if terms and terms[0].start() == 0:
+            for n, term in enumerate(terms):
+                segment = period[1][term.end():terms[n+1].start() if n+1 < len(terms) else len(period[1])]
+                matches = list(re.finditer(category, segment, re.I))
+                if not matches or re.sub(category, '', segment, flags=re.I).strip(' ,\n\t'):
+                    parts = []
+                    break
+                parts.extend((m[0], context + ['Application period', term[1] + ' Semester']) for m in matches)
+        if not parts and any(re.fullmatch(r'(?i)application periods?', h.strip('*: ')) for h in context):
+            term_line = rf'(?i)\s*(?:Winter|Summer|Fall|Spring|Autumn) semester:\s*{date}\s*[-–]\s*{date}\s*'
+            if all(re.fullmatch(term_line,line) for line in block.splitlines()):
+                parts = [(line,context) for line in block.splitlines()]
+        if not parts and len(block.splitlines())>1:
+            independent = rf'(?i)\s*(?:Our |The )?application deadline is {date} for (?:the following )?(?:fall|spring|winter|summer|autumn) semester\.\s*'
+            if all(re.fullmatch(independent,line) for line in block.splitlines()):
+                parts = [(line,context) for line in block.splitlines()]
+        if parts:
+            for part, scope in parts:
+                yield start + 1, pos, part, scope, None
+        else:
+            yield start + 1, pos, block, context, None
         pending_label = None
 
 
@@ -180,6 +231,11 @@ def prepare_evidence(research: ResearchResult, program: int | str = 0, *,
                                       if p.page != selected.page and p.name and p.name != selected.name)
     other_pages = {p.page for p in research.programs if p.page != selected.page}
     root = _origin(research.university_url)
+    upgraded_root = None
+    if target_page and target_page.success and root and _origin(target_page.requested_url) == root:
+        final = _origin(target_page.final_url)
+        if final and root[0] == 'http' and final[0] == 'https' and root[1] == final[1]:
+            upgraded_root = final
     associated = {selected.page: (False, set(["identity"]))}
     for ref in selected.evidence:
         shared, topics = associated.setdefault(ref.source, (False, set()))
@@ -200,7 +256,11 @@ def prepare_evidence(research: ResearchResult, program: int | str = 0, *,
         topics = sorted(topics_set)
         content_hash = digest(page.content + "\n" + "\n".join(p.text for p in page.pages))
         source_id = "s-" + digest(key + "\n" + content_hash)[:24]
-        official = bool(root and root == _origin(page.requested_url) == _origin(page.final_url))
+        requested_origin = _origin(page.requested_url)
+        final_origin = _origin(page.final_url)
+        # A successful same-host HTTP-to-HTTPS upgrade retains source identity.
+        official = bool(root and final_origin and ((root == requested_origin and final_origin in (root, upgraded_root))
+                                   or (upgraded_root and requested_origin == final_origin == upgraded_root)))
         unrelated = key in other_pages or (key != selected.page and any(
             page.final_url and page.final_url == research.sources[p].final_url
             for p in other_pages if p in research.sources))
@@ -255,6 +315,68 @@ def target_mentioned(text: str, name: str | None) -> bool:
     return bool(normalized and f" {normalized} " in haystack)
 
 
+_GENERIC_PROGRAM_HEADING = re.compile(
+    r"^(?:m\.?s\.?|m\.?sc\.?|master(?:'s)?|graduate)\s+(?:degree\s+)?program(?:me)?$", re.I)
+_QUALIFIED_DEGREE_HEADING = re.compile(
+    r"^#{1,4}\s+(?P<title>Master of (?:Science|Arts|Engineering)"
+    r"(?:\s*\(M\.?[SAE](?:ng|c)?\.?\))?\s+in\s+"
+    r"(?P<subject>[A-Za-z][A-Za-z0-9 &'\-]{1,100}))\s*$", re.I)
+
+
+def qualified_program_heading(index: EvidenceIndex, chunk: EvidenceChunk) -> tuple[str, str] | None:
+    """Return a unique explicit degree-and-subject heading, not an identity match."""
+    name = index.target.program_name or ""
+    if not _GENERIC_PROGRAM_HEADING.fullmatch(name.strip()):
+        return None
+    source = index.sources[chunk.source_id]
+    if source.applicability != "program_specific" or not _QUALIFIED_DEGREE_HEADING.fullmatch(chunk.text.strip()):
+        return None
+    matches = []
+    for item in index.chunks.values():
+        if item.source_id != chunk.source_id or not source_applicable(index, item):
+            continue
+        match = _QUALIFIED_DEGREE_HEADING.fullmatch(item.text.strip())
+        if not match or not any(canonical(h).casefold() == canonical(name).casefold() for h in item.headings[:-1]):
+            continue
+        if any(re.search(r"\b(?:other|similar|related)\s+(?:degree|program(?:me)?|courses?)", h, re.I)
+               for h in item.headings[:-1]):
+            continue
+        matches.append((item.chunk_id, match['title'], match['subject']))
+    if len(matches) != 1 or matches[0][0] != chunk.chunk_id:
+        return None
+    return matches[0][1], matches[0][2]
+
+
+def explicit_shared_program_scope(index: EvidenceIndex, chunk: EvidenceChunk) -> tuple[EvidenceChunk, EvidenceChunk] | None:
+    """Find both identity and direct-link evidence for one explicitly named statement.
+
+    This does not classify the whole shared page as program-specific. Neither a
+    same-origin URL nor the link alone is sufficient to establish applicability.
+    """
+    source = index.sources[chunk.source_id]
+    if source.applicability not in {"general", "program_linked"} or not re.search(
+            r"(?i)(?<!\w)(?:m\.?s\.?|m\.?sc\.?|master of science)\s+in\s+", chunk.text):
+        return None
+    anchors = [(c, qualified_program_heading(index, c)) for c in index.chunks.values()
+               if index.sources[c.source_id].applicability == "program_specific"]
+    anchors = [(c, h) for c, h in anchors if h]
+    if len(anchors) != 1 or not anchors[0][1][0].casefold().startswith('master of science'):
+        return None
+    identity, (_, subject) = anchors[0]
+    degree_refs = re.findall(r"(?i)(?<!\w)(?:m\.?s\.?|m\.?sc\.?|m\.?a\.?|m\.?eng\.?|master of (?:science|arts|engineering))\s+in\s+", chunk.text)
+    pattern = (r"(?i)(?<!\w)(?:m\.?s\.?|m\.?sc\.?|master of science)\s+in\s+"
+               + re.escape(subject) + r"\s+program(?:me)?\b")
+    if len(degree_refs) != 1 or not re.search(pattern, chunk.text):
+        return None
+    if re.search(r"(?i)\b(?:not applicable|does not apply|except|excluding|other programs?)\b", chunk.text):
+        return None
+    url = source.final_url or source.requested_url
+    link_pattern = r"(?i)\[[^\]\n]*(?:admission|entry requirements)[^\]\n]*\]\(" + re.escape(url) + r"\)"
+    links = [c for c in index.chunks.values() if c.source_id == identity.source_id
+             and re.search(link_pattern, c.text) and source_applicable(index, c)]
+    return (identity, links[0]) if len(links) == 1 else None
+
+
 def source_applicable(index: EvidenceIndex, chunk: EvidenceChunk) -> bool:
     source = index.sources[chunk.source_id]
     local = "\n".join(chunk.headings + [chunk.table_header or "", chunk.text])
@@ -274,12 +396,19 @@ def source_applicable(index: EvidenceIndex, chunk: EvidenceChunk) -> bool:
     if other_degree.search(headings) and not target_mentioned(chunk.headings[-1] if chunk.headings else "", index.target.program_name):
         return False
     if source.applicability == "program_specific":
+        if re.search(r'(?im)^Course options$', headings):
+            return False  # generic option cards can refer to distinct degree variants
         if re.search(r"\b(?:related|other|similar) (?:degree |study )?program(?:me)?s\b", headings, re.I):
             return False
         return index.target_present
-    if target_mentioned(local, index.target.program_name):
+    generic_target = bool(_GENERIC_PROGRAM_HEADING.fullmatch((index.target.program_name or '').strip()))
+    if not generic_target and target_mentioned(local, index.target.program_name):
+        return True
+    if source.applicability in {"general", "program_linked"} and explicit_shared_program_scope(index, chunk):
         return True
     if source.applicability == "program_linked":
+        if generic_target:
+            return False
         if re.search(r"\b(?:undergraduate admissions|bachelor'?s programmes?|doctoral admissions|general university deadlines)\b",
                      "\n".join([source.title or "", *chunk.headings]), re.I):
             return False
