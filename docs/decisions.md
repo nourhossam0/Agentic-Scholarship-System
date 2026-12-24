@@ -1,0 +1,71 @@
+# Design decisions
+
+## 1. An agent, with a fixed path for clear requests
+
+**Decision.** Requests such as "Find data science programs in the UK" follow a fixed plan. Everything else goes to a model that chooses tools.
+
+**Why.** Students combine search, conditions, comparison and their own profile in one sentence, in English or Arabic. The order of steps depends on what each step returns, so a fixed workflow would need a branch for every combination. Clear requests do not have that problem, and answering them in code is faster, free and gives the same result each time.
+
+**Cost.** Two paths to test. The evaluation reports them separately (`by_route`).
+
+## 2. One agent, not several
+
+**Decision.** One LangGraph agent with grouped tools.
+
+**Why.** All steps need the same context: profile, last results and conversation. Splitting them would mean passing that context between agents, more model calls per question and more places to fail. Our tools fall into a few groups, and each request only shows the relevant ones, so tool choice stays manageable without a planner.
+
+**When we would change it.** If tool recall on held-out cases falls because of the number of tools, or if a second agent finds errors that the output checks miss. We have not measured a multi-agent version, so this is an argument and not a result.
+
+## 3. Tools behind MCP, with rules outside the model
+
+**Decision.** Academic tools run in a separate MCP process with its own database role. Two backend tools (save profile, recall memory) stay in the app because they touch account data.
+
+**Why.** The tool process cannot read accounts, sessions or messages. The student's identity comes from the session and overwrites whatever the model sends. A new tool stays hidden until it is listed in the policy.
+
+## 4. Context budget
+
+The model receives the system prompt, needed profile fields without name or email, short summaries of at most two earlier turns, and the tools for this request. Search results are reduced to ten rows for the model, while the page shows all of them.
+
+## 5. Memory
+
+| Question | Rule |
+|---|---|
+| What is written | One line for each successful search, scholarship check, comparison or opened program: names and filters |
+| What is not | Fees, deadlines and eligibility results (they change), chat text, documents, anything from a turn handed to a person |
+| How long | 180 days, at most 200 records. Repeating a look-up refreshes it. Deleting a conversation deletes its records |
+| Who sees it | Only that student, who can delete single records |
+| How it is found | PostgreSQL full-text search, newest first when nothing matches |
+
+We compared three methods on 38 questions about 36 invented records (`python -m evals.memory`):
+
+| Method | Recall@1 | Recall@3 | Recall@5 |
+|---|---|---|---|
+| Newest records only | 0.158 | 0.211 | 0.289 |
+| Full-text search only | 0.671 | 0.711 | 0.711 |
+| Full-text, then newest (used) | 0.803 | 0.868 | 0.868 |
+
+It is weak when a question uses other words than the record ("green power" for "renewable energy"): recall@3 is 0.2 on five such questions. Arabic questions only work through the newest-first fallback. An embedding index would probably help, but would add a model and memory. We wrote both the records and the questions, so real use may differ.
+
+## 6. Facts and answers
+
+A reply is only shown if every amount, date, long number and link in it appears in a tool result, the profile or the student's message. Otherwise it is replaced by text built directly from the tool results. Unknown stays unknown: a missing fee is never shown as free.
+
+## 7. When a person takes over
+
+| Limit | Value |
+|---|---|
+| Failed calls to one tool in a turn | 2 |
+| Different values from official sources for one fact | more than 1 |
+| Answers removed for unsupported facts | 1 |
+| Quarantined documents | 1 |
+
+Submitting, withdrawing and deleting always need approval. After the assistant has read a document, every change in that turn needs approval too.
+
+## 8. Root causes we found and fixed
+
+| Problem | Cause | Fix | How to see it |
+|---|---|---|---|
+| The assistant searched but never recommended | After any search the graph replaced the model's answer with a fixed text, to stop invented fees | Keep the answer, and check its facts instead | `tests/test_agent_inference.py` |
+| An old evaluation always failed on requirements | Its query used a column that does not exist | Query corrected, and tests now need a real test database | `tests/test_agent.py` |
+| Answers took minutes | A 4-billion-parameter model reads about 4,600 tokens of prompt and tools on a laptop processor | Fixed path for clear requests, fewer tools per request, hosted model by setting | `inference` lines in the app log |
+| Most disguised attacks passed the input guard | It only looked for plain English, Arabic and German phrases | Undo common disguises, and hold all changes after a document was read | `python -m evals.redteam --no-model` |

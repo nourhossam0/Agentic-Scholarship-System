@@ -64,7 +64,8 @@ async def run_case(app: str, case: dict, run: int, stamp: str) -> dict:
         profile = (await client.get("/api/profile")).json()["profile"] if case["expect"].get("profile_after") else None
         meta = reply["metadata"]
         record |= score(case, reply, profile) | {"seconds": seconds, "reply": reply["content"], "error": meta.get("error"),
-                                                 "calls": [{k: t.get(k) for k in ("name", "arguments", "ok")} for t in meta.get("tools", [])]}
+                                                 "calls": [{k: t.get(k) for k in ("name", "arguments", "ok")} for t in meta.get("tools", [])],
+                                                 "cards": meta.get("cards", [])}
     except (httpx.HTTPError, RuntimeError) as exc:  # one lost connection must not lose the whole run
         record |= score(case, {}) | {"passed": False, "seconds": round(time.monotonic() - started, 3), "reply": "", "calls": [],
                                      "error": {"code": "runner_error"}, "problems": [f"runner: {type(exc).__name__}"]}

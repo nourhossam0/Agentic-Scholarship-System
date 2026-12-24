@@ -115,3 +115,25 @@ def test_fuzzed_arguments_never_break_validation(seed):
             json.dumps(outcome.errors)
         for raw in (None, "text", 5, [1]):
             toolbox.prepare(name, raw, 7)
+
+
+def test_judge_agreement_and_parsing():
+    from evals.judge import kappa, parse
+    assert kappa(["yes", "no", "yes", "no"], ["yes", "no", "yes", "no"]) == 1
+    assert kappa(["yes", "yes", "no", "no"], ["yes", "no", "yes", "no"]) == 0
+    assert kappa(["yes", "yes"], ["yes", "yes"]) is None  # perfect agreement on one label proves nothing
+    assert parse('Sure: {"grounded": "Yes", "helpful": "no", "reason": "x"}')["grounded"] == "yes"
+    assert parse("no idea") is None and parse('{"grounded": "maybe", "helpful": "no"}') is None
+
+
+def test_promotion_rule():
+    from evals.compare import decide, sign_test
+    cases = [{"id": i, "expect": {"forbid": ["create_application"]}} for i in ("a", "b")]
+    run = lambda i, ok, secs=1.0, calls=(): {"id": i, "run": 1, "tags": [], "passed": ok, "seconds": secs, "route": "model", "calls": [{"name": n} for n in calls],  # noqa: E731
+                                            "checks": {"answer_avoids": True}, **dict.fromkeys(("found_tools", "expected_tools", "good_calls", "called_tools", "params_ok", "params_total", "draft_removed"), 1)}
+    old = [run("a", True), run("b", False)]
+    assert decide(old, [run("a", True), run("b", True)], cases)["promote"]
+    assert not decide(old, [run("a", False), run("b", False)], cases)["promote"]
+    assert not decide(old, [run("a", True), run("b", True, calls=["create_application"])], cases)["promote"]
+    assert not decide(old, [run("a", True, 9), run("b", True, 9)], cases)["promote"]
+    assert sign_test(5, 0) == .0625 and sign_test(0, 0) == 1

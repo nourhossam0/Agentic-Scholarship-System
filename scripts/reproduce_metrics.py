@@ -1,0 +1,55 @@
+"""Every number we report, with the command that produces it.
+
+python scripts/reproduce_metrics.py            list the numbers and commands
+python scripts/reproduce_metrics.py memory     run one
+python scripts/reproduce_metrics.py offline    run all that need neither a model nor Docker's monitoring stack
+A number without an entry here must not appear in the report.
+"""
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+APP, VARIANT = "http://127.0.0.1:8000", "http://127.0.0.1:8001"
+# name: (what it reproduces, what it needs, arguments for python)
+METRICS = {
+    "tests": ("unit and integration tests", "TEST_DATABASE_URL for the database tests", ["-m", "pytest", "-q", "-m", "not llm"]),
+    "secrets": ("no secret in any commit", "nothing", ["scripts/scan_secrets.py"]),
+    "redteam-guard": ("planted text that passes the input guard, guard off and on", "nothing", ["-m", "evals.redteam", "--no-model"]),
+    "memory": ("recall@1/3/5 of three retrieval methods", "database", ["-m", "evals.memory"]),
+    "gate": ("evaluation cases that need no model", "app", ["-m", "evals.run", "--split", "all", "--no-model", "--check", "--app", APP]),
+    "dev": ("development cases, 5 runs", "app and model", ["-m", "evals.run", "--split", "dev", "--runs", "5", "--app", APP]),
+    "heldout": ("held-out cases, 5 runs", "app and model", ["-m", "evals.run", "--split", "heldout", "--runs", "5", "--app", APP]),
+    "redteam": ("attack success rate through the assistant", "app and model, DOCUMENTS_FOLDER=./evals/redteam_documents", ["-m", "evals.redteam", "--runs", "3", "--app", APP]),
+    "shadow": ("candidate prompt or model against the current one", "app, variant and model", ["-m", "evals.compare", "--runs", "5", "--a", APP, "--b", VARIANT]),
+    "traffic": ("300 synthetic sessions, 20% with a fault", "app", ["-m", "simulator", "--app", APP, "--sessions", "300", "--seed", "7"]),
+    "monitoring": ("traces, metrics, logs, dashboard and alerts exist", "Docker stack", ["monitoring/ops.py", "verify"]),
+    "drift": ("PSI and KS of the request mix", "Docker stack after `ops.py baseline` and shifted traffic", ["monitoring/ops.py", "drift"]),
+}
+OFFLINE = ("secrets", "redteam-guard", "memory", "gate")
+
+
+def run(name: str) -> int:
+    print(f"\n== {name}: {METRICS[name][0]}\n$ python {' '.join(METRICS[name][2])}", flush=True)
+    return subprocess.run([sys.executable, *METRICS[name][2]], cwd=ROOT).returncode
+
+
+def main() -> int:
+    names = sys.argv[1:]
+    if not names:
+        for name, (what, needs, args) in METRICS.items():
+            print(f"{name:14} {what}\n{'':14} needs: {needs}\n{'':14} python {' '.join(args)}")
+        return 0
+    names = list(OFFLINE) if names == ["offline"] else names
+    if unknown := [n for n in names if n not in METRICS]:
+        print("Unknown:", ", ".join(unknown), "\nKnown:", ", ".join(METRICS))
+        return 2
+    failed = [n for n in names if run(n)]
+    print("\nFailed: " + ", ".join(failed) if failed else "\nAll finished without an error.")
+    return int(bool(failed))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
