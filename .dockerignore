@@ -1,5 +1,6 @@
 *
 !requirements.txt
+!requirements.lock
 !ai_agent
 !backend
 !db

@@ -109,6 +109,12 @@ def jobs_for(app: str, cases: list[dict], runs: int, store: Store, first: int = 
     return [job(c, n) for n in range(first, first + runs) for c in cases if not store.has(id=c["id"], run=n, case=fingerprint(c), **extra)]
 
 
+def commit() -> str:
+    """From Git, or from the VERSION file that scripts/make_package.py puts into a copy without Git."""
+    packaged = HERE / "VERSION"
+    return git("rev-parse", "--short", "HEAD") or (packaged.read_text().strip() if packaged.is_file() else "")
+
+
 def git(*args: str) -> str:
     try:
         return subprocess.run(["git", *args], capture_output=True, text=True, cwd=HERE, timeout=10).stdout.strip()
@@ -134,6 +140,7 @@ async def main() -> int:
     p.add_argument("--inbox", action="store_true")
     p.add_argument("--no-model", action="store_true", help="only cases that never reach a language model")
     p.add_argument("--only", help="comma-separated case ids")
+    p.add_argument("--limit", type=int, help="only the first N cases that need a model, to estimate the time")
     p.add_argument("--runs", type=int, default=1)
     p.add_argument("--concurrency", type=int, help="default: 1 with a model, 2 without")
     p.add_argument("--resume", action="store_true", help="continue the newest matching result file")
@@ -145,6 +152,8 @@ async def main() -> int:
         cases = [c for c in cases if "no_model" in c["tags"]]
     if a.only:
         cases = [c for c in cases if c["id"] in a.only.split(",")]
+    if a.limit:
+        cases = [c for c in cases if "no_model" not in c["tags"]][:a.limit]
     if not cases:
         print("No cases selected.")
         return 2
@@ -159,7 +168,7 @@ async def main() -> int:
         return 2
     split = "inbox" if a.inbox else a.split
     store = Store(f"{split}{'-nomodel' if a.no_model else ''}{'-' + a.label if a.label else ''}",
-                  {"commit": git("rev-parse", "--short", "HEAD"), "uncommitted_changes": changed(), "app_version": health.get("version"),
+                  {"commit": commit(), "uncommitted_changes": changed(), "app_version": health.get("version"),
                    "split": split, "label": a.label}, version_of(health, no_model=a.no_model), resume=a.resume)
     # Cases that need no model run first, so they never wait for a limit.
     cases.sort(key=lambda c: "no_model" not in c["tags"])

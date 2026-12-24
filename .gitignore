@@ -54,3 +54,4 @@ Thumbs.db
 
 # Runs against the fake model
 evals/results/local/
+evals/VERSION

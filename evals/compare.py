@@ -18,7 +18,7 @@ import asyncio
 import json
 import math
 
-from .run import changed, get_health, git, jobs_for, load
+from .run import changed, commit, get_health, jobs_for, load
 from .score import summarise
 from .store import SAME, Store, work
 
@@ -72,9 +72,9 @@ async def main() -> int:
         print("A and B have the same settings; there is nothing to compare.")
         return 2
     a_settings = settings["a"]
-    store = Store(f"compare-{args.label}", {"commit": git("rev-parse", "--short", "HEAD"), "uncommitted_changes": changed(), "settings": settings}, a_settings, resume=args.resume)
+    store = Store(f"compare-{args.label}", {"commit": commit(), "uncommitted_changes": changed(), "settings": settings}, a_settings, resume=args.resume)
     if store.body["settings"] != settings:
-        store = Store(f"compare-{args.label}", {"commit": git("rev-parse", "--short", "HEAD"), "uncommitted_changes": changed(), "settings": settings}, a_settings)
+        store = Store(f"compare-{args.label}", {"commit": commit(), "uncommitted_changes": changed(), "settings": settings}, a_settings)
     # A and B take turns case by case, so a pause or a slow hour affects both.
     order = {(c["id"], n): i for i, (n, c) in enumerate((n, c) for n in range(1, args.runs + 1) for c in cases)}
     jobs = []

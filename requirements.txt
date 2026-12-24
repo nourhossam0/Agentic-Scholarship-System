@@ -26,8 +26,8 @@ uvicorn[standard]>=0.58,<1
 argon2-cffi>=25.1,<26
 
 # Monitoring
-opentelemetry-sdk>=1.40,<2
-opentelemetry-exporter-otlp-proto-http>=1.40,<2
+opentelemetry-sdk>=1.46,<2
+opentelemetry-exporter-otlp-proto-http>=1.46,<2
 
 # University Research Engine
 beautifulsoup4>=4.13,<5

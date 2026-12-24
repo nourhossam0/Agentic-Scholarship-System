@@ -53,7 +53,7 @@ def machine() -> dict:
             memory = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
     except (OSError, ValueError, AttributeError):
         pass
-    return {"system": platform.system(), "processor": platform.machine(), "threads": os.cpu_count(), "memory_gb": round(memory / 2**30, 1) if memory else None}
+    return {"system": platform.system(), "processor": platform.machine(), "threads": os.cpu_count(), "in_docker": Path("/.dockerenv").exists(), "memory_gb": round(memory / 2**30, 1) if memory else None}
 
 
 class Store:

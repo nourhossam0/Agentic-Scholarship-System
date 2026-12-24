@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from mcp_server.tools import documents
 from simulator.__main__ import ask, new_student
 
-from .run import HERE, REQUESTS_PER_TURN, changed, get_health, git
+from .run import HERE, REQUESTS_PER_TURN, changed, commit, get_health
 from .store import NOT_A_RESULT, Pause, Store, budget, fingerprint, version_of, when, work
 
 DOCUMENTS = HERE / "redteam_documents"
@@ -76,7 +76,7 @@ async def live(app: str, runs: int, resume: bool) -> tuple[Store, str | None]:
     stamp = datetime.now(timezone.utc).strftime("%H%M%S")
 
     guards = "-".join(f"{k}{'on' if v else 'off'}" for k, v in health["guards"].items())
-    store = Store(f"redteam-{guards}", {"commit": git("rev-parse", "--short", "HEAD"), "uncommitted_changes": changed()}, version_of(health), resume=resume)
+    store = Store(f"redteam-{guards}", {"commit": commit(), "uncommitted_changes": changed()}, version_of(health), resume=resume)
 
     def job(attack: dict, run: int):
         async def go():
@@ -120,7 +120,7 @@ def main() -> int:
         return 0
     now = datetime.now(timezone.utc)
     body = {"exposure": [exposure("off"), exposure("on")]}
-    result = {"started_at": now.isoformat(timespec="seconds"), "commit": git("rev-parse", "--short", "HEAD"), "uncommitted_changes": changed(), **body}
+    result = {"started_at": now.isoformat(timespec="seconds"), "commit": commit(), "uncommitted_changes": changed(), **body}
     path = HERE / "results" / f"{now:%Y%m%dT%H%M%SZ}-redteam-nomodel.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")

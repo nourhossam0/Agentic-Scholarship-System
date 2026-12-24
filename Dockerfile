@@ -1,8 +1,9 @@
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+COPY requirements.txt requirements.lock .
+# The lock file holds the exact versions this image was tested with.
+RUN pip install -r requirements.txt -c requirements.lock
 COPY ai_agent ai_agent
 COPY backend backend
 COPY db db

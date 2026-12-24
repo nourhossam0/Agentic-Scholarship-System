@@ -70,6 +70,24 @@ def app_version() -> str:
         return "dev"
 
 
+class _ExportLogs(logging.Handler):
+    """Sends log lines to the collector, linked to the current trace. The SDK no longer ships such a handler."""
+
+    def __init__(self, provider):
+        super().__init__(logging.INFO)
+        self._provider = provider
+
+    def emit(self, record: logging.LogRecord) -> None:
+        from opentelemetry.context import get_current
+        from opentelemetry.logs import LogRecord, SeverityNumber
+        level = "ERROR" if record.levelno >= logging.ERROR else "WARN" if record.levelno >= logging.WARNING else "INFO"
+        try:
+            self._provider.get_logger(record.name).emit(LogRecord(
+                timestamp=int(record.created * 1e9), context=get_current(), severity_text=level, severity_number=SeverityNumber[level], body=record.getMessage()))
+        except Exception:  # noqa: BLE001 - monitoring must never break an answer
+            self.handleError(record)
+
+
 class _ScrubLogs(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
         record.msg, record.args = scrub(record.getMessage()), ()
@@ -82,12 +100,12 @@ def setup() -> bool:
     global _started
     if _started or not os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT"):
         return _started
-    from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
+    from opentelemetry.exporter.otlp.proto.http.log_exporter import OTLPLogExporter
     from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
     from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
-    from opentelemetry._logs import set_logger_provider
-    from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
-    from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
+    from opentelemetry.logs import set_logger_provider
+    from opentelemetry.sdk.logs import LoggerProvider
+    from opentelemetry.sdk.logs.export import BatchLogRecordProcessor
     from opentelemetry.sdk.metrics import MeterProvider
     from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
     from opentelemetry.sdk.resources import Resource
@@ -104,7 +122,7 @@ def setup() -> bool:
     logs = LoggerProvider(resource=resource)
     logs.add_log_record_processor(BatchLogRecordProcessor(OTLPLogExporter()))
     set_logger_provider(logs)
-    handler = LoggingHandler(level=logging.INFO, logger_provider=logs)
+    handler = _ExportLogs(logs)
     handler.addFilter(_ScrubLogs())
     logging.getLogger("studyqa").addHandler(handler)
     _started = True

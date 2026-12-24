@@ -187,6 +187,19 @@ def test_cases_without_a_model_ignore_the_budget(monkeypatch, tmp_path):
     assert len(sent) == 4 and reason is None
 
 
+def test_returned_results_are_checked():
+    from evals.score import score, summarise
+    from evals.verify import problems
+    records = [{"id": c["id"], "tags": [], "run": 1, "case": fingerprint(c), "seconds": 1, "error": None} | score(c, {"content": "x"}) for c in CASES]
+    body = {"code": "c1", "records": records, "summary": json.loads(json.dumps(summarise(records)))}
+    assert problems(body, CASES, "c1") == []
+    assert "code version" in problems(body, CASES, "c2")[0]
+    assert "changed" in problems(body, [CASES[0] | {"turns": ["other"]}, *CASES[1:]], "c1")[0]
+    assert any("without a result" in p for p in problems(body | {"records": records[1:]}, CASES, "c1"))
+    edited = [records[0] | {"passed": False}, *records[1:]]
+    assert any("summary" in p for p in problems(body | {"records": edited}, CASES, "c1"))
+
+
 def test_two_judges_are_never_mixed_and_the_judge_pauses(log, monkeypatch, tmp_path, fake):
     monkeypatch.setenv("LLM_API_KEY", "x")
     monkeypatch.setenv("LLM_BASE_URL", fake.url)

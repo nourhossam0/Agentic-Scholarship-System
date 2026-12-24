@@ -1,6 +1,7 @@
 #!/bin/bash
 # Runs once, when the database volume is empty. Creates two least-privilege roles and loads the seed.
 set -euo pipefail
+export PGUSER="${POSTGRES_USER:-postgres}" PGDATABASE="$POSTGRES_DB"   # psql would otherwise use the database "postgres"
 secret() { cat "${SECRETS_DIR:-/run/studyqa}/$1"; }
 SEED="${SEED_DIR:-/seed}"
 psql -q -v ON_ERROR_STOP=1 -v app_pw="$(secret app)" -v mcp_pw="$(secret mcp)" -v db="$POSTGRES_DB" <<'SQL'

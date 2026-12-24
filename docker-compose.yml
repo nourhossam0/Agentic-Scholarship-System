@@ -122,6 +122,20 @@ services:
     mem_limit: 192m
     networks: [edge]
 
+  evals:   # docker compose run --rm evals --split heldout --resume       (evaluation without Python on this computer)
+    image: studyqa-app
+    profiles: [tools]
+    depends_on:
+      app: {condition: service_healthy}
+    entrypoint: ["python", "-m", "evals.run", "--app", "http://app:8000"]
+    volumes: ["./evals:/app/evals"]
+    user: "0:0"   # writes the results into the mounted folder
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 192m
+    networks: [edge]
+
 networks:
   data: {internal: true}   # the database has no route out
   edge: {}
