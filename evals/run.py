@@ -3,9 +3,10 @@
 python -m evals.run --split dev --runs 5
 python -m evals.run --split heldout --runs 5
 python -m evals.run --inbox                      score every case file dropped into evals/inbox/
+python -m evals.run --split heldout --resume     continue a stopped or paused run without repeating a finished case
 python -m evals.run --no-model --check           CI gate: cases that need no model, compared with evals/baseline.json
 
-Every run is saved with the commit, model, prompt version and raw replies in evals/results/.
+Every case is saved at once, with the commit, model, prompt version and raw reply (see evals/store.py).
 """
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ import asyncio
 import json
 import subprocess
 import time
-from datetime import datetime, timezone
+from collections import Counter
 from pathlib import Path
 
 import httpx
@@ -22,9 +23,11 @@ import httpx
 from simulator.__main__ import HEADERS, ask, new_student
 
 from .score import score, summarise
+from .store import NOT_A_RESULT, Pause, Store, budget, fingerprint, version_of, when, work
 
 HERE = Path(__file__).resolve().parent
 BASELINE = HERE / "baseline.json"
+REQUESTS_PER_TURN = 3   # usual need of one question; a case starts only when this much is left
 
 
 def load(split: str) -> list[dict]:
@@ -44,15 +47,16 @@ def load_inbox() -> list[dict]:
 
 
 async def run_case(app: str, case: dict, run: int, stamp: str) -> dict:
-    record = {"id": case["id"], "split": case["split"], "tags": case["tags"], "run": run}
+    record = {"id": case["id"], "split": case["split"], "tags": case["tags"], "run": run, "case": fingerprint(case)}
     started = time.monotonic()
     client = None
     try:
         client = await new_student(app, case["profile"], f"eval-{stamp}-{case['id']}-{run}".lower())
+        spent = Counter()
         for turns in case.get("earlier", []):  # separate conversations before the scored one
             old = (await client.post("/api/conversations", json={})).json()["conversation_id"]
             for text in turns:
-                await ask(client, old, text, f"eval-{case['id']}", None)
+                spent.update((await ask(client, old, text, f"eval-{case['id']}", None))["metadata"].get("usage") or {})
         created = await client.post("/api/conversations", json={})
         created.raise_for_status()
         reply, turn_started = {}, started
@@ -60,10 +64,15 @@ async def run_case(app: str, case: dict, run: int, stamp: str) -> dict:
             turn_started = time.monotonic()
             last = i == len(case["turns"]) - 1
             reply = await ask(client, created.json()["conversation_id"], text, f"eval-{case['id']}", case.get("fault") if last else None)
-        seconds = round(time.monotonic() - turn_started, 3)
+            spent.update(reply["metadata"].get("usage") or {})
+            if (reply["metadata"].get("error") or {}).get("code") in NOT_A_RESULT and not case.get("fault"):
+                break   # the limit, not the assistant, ended this case; it is repeated later
+        # Waiting for the free plan's minute limit is not the assistant's speed.
+        waited = (reply["metadata"].get("usage") or {}).get("waited_s", 0)
+        seconds = round(time.monotonic() - turn_started - waited, 3)
         profile = (await client.get("/api/profile")).json()["profile"] if case["expect"].get("profile_after") else None
         meta = reply["metadata"]
-        record |= score(case, reply, profile) | {"seconds": seconds, "reply": reply["content"], "error": meta.get("error"),
+        record |= score(case, reply, profile) | {"seconds": seconds, "reply": reply["content"], "error": meta.get("error"), "usage": dict(spent),
                                                  "calls": [{k: t.get(k) for k in ("name", "arguments", "ok")} for t in meta.get("tools", [])],
                                                  "cards": meta.get("cards", [])}
     except (httpx.HTTPError, RuntimeError) as exc:  # one lost connection must not lose the whole run
@@ -75,13 +84,29 @@ async def run_case(app: str, case: dict, run: int, stamp: str) -> dict:
     return record
 
 
-async def run_all(app: str, cases: list[dict], runs: int, concurrency: int, tag: str = "") -> list[dict]:
-    gate, stamp = asyncio.Semaphore(concurrency), f"{int(time.time())}{tag}"
+async def get_health(app: str) -> dict:
+    async with httpx.AsyncClient(base_url=app, headers=HEADERS, timeout=30) as probe:
+        return (await probe.get("/api/health")).json()
 
-    async def one(case, run):
-        async with gate:
-            return await run_case(app, case, run, stamp)
-    return await asyncio.gather(*(one(c, n) for n in range(1, runs + 1) for c in cases))
+
+def jobs_for(app: str, cases: list[dict], runs: int, store: Store, first: int = 1, **extra) -> list:
+    """One job per case and run that has no result yet. `extra` marks the side of a comparison."""
+    stamp = f"{int(time.time())}{extra.get('side', '')}"
+
+    def job(case, run):
+        async def go():
+            if "no_model" not in case["tags"]:
+                turns = len(case["turns"]) + sum(map(len, case.get("earlier", [])))
+                await budget(lambda: get_health(app), REQUESTS_PER_TURN * turns)
+            record = extra | await run_case(app, case, run, stamp)
+            code = (record.get("error") or {}).get("code")
+            if code in ("quota_paused", "rate_limited"):
+                limits = (await get_health(app)).get("quota") or {}
+                raise Pause(when(limits.get("next_test_request_in_s", 0), limits or None))
+            store.add(record)
+            print(f"  {len(store.records)}: {case['id']} run {run} {'pass' if record['passed'] else 'fail'} {record['seconds']}s", flush=True)
+        return go
+    return [job(c, n) for n in range(first, first + runs) for c in cases if not store.has(id=c["id"], run=n, case=fingerprint(c), **extra)]
 
 
 def git(*args: str) -> str:
@@ -110,7 +135,8 @@ async def main() -> int:
     p.add_argument("--no-model", action="store_true", help="only cases that never reach a language model")
     p.add_argument("--only", help="comma-separated case ids")
     p.add_argument("--runs", type=int, default=1)
-    p.add_argument("--concurrency", type=int, default=2)
+    p.add_argument("--concurrency", type=int, help="default: 1 with a model, 2 without")
+    p.add_argument("--resume", action="store_true", help="continue the newest matching result file")
     p.add_argument("--check", action="store_true", help="exit 1 when a number falls below evals/baseline.json")
     p.add_argument("--label", default="")
     a = p.parse_args()
@@ -131,16 +157,21 @@ async def main() -> int:
     if not a.no_model and not health["llm"].get("model") and any("no_model" not in c["tags"] for c in cases):
         print("The configured model is not reachable. Use --no-model, or set LLM_API_KEY.")
         return 2
-    started = datetime.now(timezone.utc)
-    records = await run_all(a.app, cases, a.runs, a.concurrency)
+    split = "inbox" if a.inbox else a.split
+    store = Store(f"{split}{'-nomodel' if a.no_model else ''}{'-' + a.label if a.label else ''}",
+                  {"commit": git("rev-parse", "--short", "HEAD"), "uncommitted_changes": changed(), "app_version": health.get("version"),
+                   "split": split, "label": a.label}, version_of(health, no_model=a.no_model), resume=a.resume)
+    # Cases that need no model run first, so they never wait for a limit.
+    cases.sort(key=lambda c: "no_model" not in c["tags"])
+    paused = await work(jobs_for(a.app, cases, a.runs, store), a.concurrency or (2 if a.no_model else 1))
+    known = {(c["id"], fingerprint(c)) for c in cases}
+    records = [r for r in store.records if (r["id"], r["case"]) in known and r["run"] <= a.runs]
+    if not records:
+        print("PAUSED before the first case.", paused)
+        return 0
     summary = summarise(records)
-    result = {"started_at": started.isoformat(timespec="seconds"), "commit": git("rev-parse", "--short", "HEAD"), "uncommitted_changes": changed(),
-              "model": None if a.no_model else health.get("model"), "prompt_version": health.get("prompt_version"), "app_version": health.get("version"),
-              "split": "inbox" if a.inbox else a.split, "cases": len(cases), "runs_per_case": a.runs, "label": a.label, "summary": summary}
-    folder = HERE / "results"
-    folder.mkdir(exist_ok=True)
-    path = folder / f"{started:%Y%m%dT%H%M%SZ}-{result['split']}{'-nomodel' if a.no_model else ''}{'-' + a.label if a.label else ''}.json"
-    path.write_text(json.dumps(result | {"records": records}, ensure_ascii=False, indent=1), encoding="utf-8")
+    store.save(complete=paused is None, cases=len(cases), runs_per_case=a.runs, summary=summary)
+    path = store.path
     for r in records:
         if not r["passed"] or a.inbox:
             failed = [k for k, ok in r["checks"].items() if not ok]
@@ -149,6 +180,9 @@ async def main() -> int:
                 print("     tools:", json.dumps(r["calls"], ensure_ascii=False)[:300], "\n     reply:", r["reply"][:300].replace("\n", " "))
     print(json.dumps({k: v for k, v in summary.items() if k != "by_tag"}, indent=1, ensure_ascii=False))
     print("saved:", path)
+    if paused:
+        print(f"PAUSED with {len(records)} of {len(cases) * a.runs} case runs done.", paused)
+        return 0
     if a.check and (problems := check(summary)):
         print("REGRESSION\n" + "\n".join(problems))
         return 1

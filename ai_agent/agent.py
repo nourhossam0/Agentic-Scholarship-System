@@ -18,12 +18,13 @@ from psycopg_pool import AsyncConnectionPool
 from mcp_server.config import get_settings
 
 from . import llm as llm_mod
-from . import intent, local_tools, prompts, telemetry
+from . import intent, local_tools, prompts, quota, telemetry, versions
 from .config import AgentSettings
 from .graph import build_graph, partial_response
 from .mcp_adapter import MCPToolbox, MCPUnavailable
 
 log = logging.getLogger("studyqa.agent")
+TEST_WAIT_SECONDS = 300
 
 
 class StudyQAAgent:
@@ -62,14 +63,17 @@ class StudyQAAgent:
 
     async def status(self) -> dict:
         h = await llm_mod.health(self.settings)
-        return {"mcp": self.toolbox.connected, "mcp_tools": self.toolbox.exposed_tools(), "llm": h,
+        s = self.settings
+        limits = quota.state(quota.provider(s.llm_base_url), s.model_name) if s.hosted else None
+        return {"code": versions.code(), "data": await versions.data(self.pool), "quota": limits,
+                "provider": quota.provider(s.llm_base_url) if s.hosted else "ollama", "mcp": self.toolbox.connected, "mcp_tools": self.toolbox.exposed_tools(), "llm": h,
                 "model": self.settings.model_name, "hosted": self.settings.hosted,
                 "prompt_version": prompts.version(), "version": telemetry.app_version(),
                 "guards": {k: os.getenv(f"{k.upper()}_GUARD", "on").strip().lower() != "off" for k in ("input", "output")}, "ready": bool(self.graph and self.toolbox.connected and h["model"]),
                 "startup_error": self.startup_error}
 
     async def run_turn(self, *, user_id: int, student_id: int, conversation_id: str, text: str,
-                       fault: dict | None = None, scenario: str | None = None, autonomy: str = "automatic") -> AsyncIterator[dict]:
+                       fault: dict | None = None, scenario: str | None = None, autonomy: str = "automatic", purpose: str = "manual") -> AsyncIterator[dict]:
         """Traced wrapper around one student turn; see _run_turn."""
         started, final, model_used = time.monotonic(), {}, False
         category, language = intent.topic(text)
@@ -78,7 +82,7 @@ class StudyQAAgent:
                                                         "fault.injected": (fault or {}).get("kind")})
         try:
             async with aclosing(self._run_turn(user_id=user_id, student_id=student_id, conversation_id=conversation_id,
-                                               text=text, fault=fault, autonomy=autonomy)) as events:
+                                               text=text, fault=fault, autonomy=autonomy, purpose=purpose)) as events:
                 async for event in events:
                     if event["type"] == "final":
                         final = event
@@ -91,7 +95,7 @@ class StudyQAAgent:
                                error=error, synthetic=scenario is not None)
 
     async def _run_turn(self, *, user_id: int, student_id: int, conversation_id: str, text: str,
-                        fault: dict | None, autonomy: str) -> AsyncIterator[dict]:
+                        fault: dict | None, autonomy: str, purpose: str) -> AsyncIterator[dict]:
         """Run one student message. Yields progress events, ending with {'type': 'final', ...}.
         conversation_id must already be verified to belong to user_id (done by the API layer)."""
         if self.graph is None:
@@ -99,13 +103,15 @@ class StudyQAAgent:
                    "error": {"code": "agent_unavailable"}, "tools": []}
             return
         config = {"configurable": {"thread_id": conversation_id}, "recursion_limit": 4 * self.settings.max_tool_rounds + 10}
-        deadline = time.monotonic() + self.settings.request_timeout_s
+        # A test turn may have to wait for the hosted model's minute limit; a person gets the normal time.
+        allowed = self.settings.request_timeout_s + (TEST_WAIT_SECONDS if purpose != "manual" and self.settings.hosted else 0)
+        deadline = time.monotonic() + allowed
         hard_deadline = deadline + 2  # allow the graph to checkpoint completed results and finalize
         inputs = {"messages": [HumanMessage(text)], "user_id": user_id, "student_id": student_id,
-                  "conversation_id": conversation_id, "request_deadline": deadline, "fault": fault, "autonomy": autonomy}
+                  "conversation_id": conversation_id, "request_deadline": deadline, "fault": fault, "autonomy": autonomy, "purpose": purpose}
         final: dict[str, Any] = {}
         results, extracted = [], {}
-        error, model_used = None, False
+        error, model_used, usage = None, False, {}
         try:
             async with asyncio.timeout(max(0, deadline - time.monotonic())):
                 previous = (await self.graph.aget_state(config)).values
@@ -126,6 +132,7 @@ class StudyQAAgent:
                             continue
                         if "error" in data:
                             error = data["error"]
+                        usage = data.get("usage") or usage
                         if node == "load_context":
                             model_used = data.get("search_plan") is None
                         if node == "agent":
@@ -144,7 +151,7 @@ class StudyQAAgent:
         except TimeoutError:
             error = {"code": "request_timeout", "stage": "graph"}
             log.warning("request timeout stage=graph completed_tools=%d", len(results))
-            yield {"type": "final", "content": partial_response(error, results), "model_used": model_used,
+            yield {"type": "final", "content": partial_response(error, results), "model_used": model_used, "usage": usage,
                    "error": error, "tools": results, "extracted": extracted}
             return
         except Exception as exc:
@@ -154,9 +161,9 @@ class StudyQAAgent:
                    "error": error, "tools": results, "extracted": extracted}
             return
         log.info("turn elapsed_ms=%d completed_tools=%d error=%s",
-                 (time.monotonic() - deadline + self.settings.request_timeout_s) * 1000,
+                 (time.monotonic() - deadline + allowed) * 1000,
                  len(results), (error or {}).get("code"))
-        yield {"type": "final", "content": final.get("final_response") or "", "model_used": model_used,
+        yield {"type": "final", "content": final.get("final_response") or "", "model_used": model_used, "usage": usage,
                "error": error, "tools": results, "extracted": extracted, "escalation": final.get("escalation")}
 
     async def approve_action(self, student_id: int, action_id: str) -> dict:

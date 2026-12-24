@@ -20,7 +20,7 @@ def build_llm(s: AgentSettings):
     if s.hosted:
         from langchain_openai import ChatOpenAI
         return ChatOpenAI(model=s.llm_model, base_url=s.llm_base_url or None, api_key=s.llm_api_key, temperature=s.temperature,
-                          max_tokens=s.num_predict, timeout=min(60, s.llm_timeout_s), max_retries=2)
+                          max_tokens=s.num_predict, timeout=min(60, s.llm_timeout_s), max_retries=0, include_response_headers=True)   # quota.py retries, so that every attempt is counted
     # Low temperature for reliable tool calls; thinking off (non-thinking mode is faster and
     # Qwen3 still calls tools well); fixed seed for repeatable evaluations.
     return ChatOllama(model=s.ollama_model, base_url=s.ollama_base_url, temperature=s.temperature, top_p=s.top_p,

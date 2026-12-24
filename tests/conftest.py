@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import sys
+import tempfile
 import uuid
 from pathlib import Path
 
@@ -24,6 +25,7 @@ sys.path.insert(0, str(ROOT))
 # Without TEST_DATABASE_URL the database is disabled here (.env cannot override an existing value).
 os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", "")
 os.environ["LLM_API_KEY"] = ""   # tests never spend hosted-model quota, whatever .env says
+os.environ["LLM_USAGE_FILE"] = str(Path(tempfile.mkdtemp(prefix="studyqa-usage-")) / "usage.jsonl")   # never the real request log
 os.environ.setdefault("SECRET_KEY", "test-only-secret-key-not-for-production-use")
 
 from mcp_server import db  # noqa: E402

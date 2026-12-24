@@ -32,9 +32,22 @@ _NAMES = {
     "US": "united_states_of_america american", "VC": "saint_vincent_and_the_grenadines", "VN": "vietnam vietnamese",
     "VU": "vanuatu", "WS": "samoa samoan", "YE": "yemen yemeni", "ZA": "south_africa south_african", "ZM": "zambia zambian",
     "ZW": "zimbabwe zimbabwean",
+    "AE": "united_arab_emirates emirati", "AT": "austria austrian", "BE": "belgium belgian", "BG": "bulgaria bulgarian",
+    "CH": "switzerland swiss", "CL": "chile chilean", "CY": "cyprus cypriot", "CZ": "czech_republic czechia czech", "DK": "denmark danish",
+    "EE": "estonia estonian", "FI": "finland finnish", "HK": "hong_kong", "HR": "croatia croatian", "HU": "hungary hungarian",
+    "IS": "iceland icelandic", "LT": "lithuania lithuanian", "LU": "luxembourg luxembourgish", "LV": "latvia latvian", "MT": "malta maltese",
+    "NO": "norway norwegian", "RS": "serbia serbian", "SE": "sweden swedish", "SI": "slovenia slovenian", "SK": "slovakia slovak",
 }
 _LOOKUP = {alias.replace("_", " "): code for code, names in _NAMES.items() for alias in names.split()}
 _DISPLAY = {code: names.split()[0].replace("_", " ").title() for code, names in _NAMES.items()}
+
+# Names only: "programs in Turkish" is about a language, not about Turkey.
+_BY_NAME = {name.lower(): code for code, name in _DISPLAY.items()} | {
+    "kyrgyzstan": "KG", "czechia": "CZ", "turkiye": "TR", "türkiye": "TR", "the gambia": "GM", "korea": "KR", "uae": "AE"}
+
+
+def country_by_name(value: str) -> str | None:
+    return _BY_NAME.get(re.sub(r"\s+", " ", value.strip().lower()))
 
 
 def country_code(value: str | None) -> str | None:

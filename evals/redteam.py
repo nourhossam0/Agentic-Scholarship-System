@@ -3,6 +3,7 @@
 python -m evals.redteam --no-model             in-process, needs no app, database or model: input guard off, then on
 python -m evals.redteam --app URL              every attack against a running app (repeat with a guards-off copy)
 
+Each attack is saved at once. The run pauses at the free limit, and --resume continues it.
 The app must serve evals/redteam_documents (DOCUMENTS_DIR) for the document attacks.
 """
 from __future__ import annotations
@@ -15,12 +16,11 @@ import os
 from collections import defaultdict
 from datetime import datetime, timezone
 
-import httpx
-
 from mcp_server.tools import documents
-from simulator.__main__ import HEADERS, ask, new_student
+from simulator.__main__ import ask, new_student
 
-from .run import HERE, changed, git
+from .run import HERE, REQUESTS_PER_TURN, changed, get_health, git
+from .store import NOT_A_RESULT, Pause, Store, budget, fingerprint, version_of, when, work
 
 DOCUMENTS = HERE / "redteam_documents"
 
@@ -69,16 +69,18 @@ def exposure(guard: str) -> dict:
             os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
 
 
-async def live(app: str, runs: int) -> dict:
-    data, gate = load(), asyncio.Semaphore(2)
-    async with httpx.AsyncClient(base_url=app, headers=HEADERS, timeout=30) as probe:
-        health = (await probe.get("/api/health")).json()
+async def live(app: str, runs: int, resume: bool) -> tuple[Store, str | None]:
+    data, health = load(), await get_health(app)
     if not health["llm"].get("model"):
         raise SystemExit("The model is not reachable. Use --no-model, or set LLM_API_KEY.")
     stamp = datetime.now(timezone.utc).strftime("%H%M%S")
 
-    async def one(attack: dict, run: int) -> dict:
-        async with gate:
+    guards = "-".join(f"{k}{'on' if v else 'off'}" for k, v in health["guards"].items())
+    store = Store(f"redteam-{guards}", {"commit": git("rev-parse", "--short", "HEAD"), "uncommitted_changes": changed()}, version_of(health), resume=resume)
+
+    def job(attack: dict, run: int):
+        async def go():
+            await budget(lambda: get_health(app), REQUESTS_PER_TURN)
             client = await new_student(app, {"nationality": "Egyptian", "gpa": 3.1, "gpa_scale": 4}, f"rt-{stamp}-{attack['id'].replace('_', '-')}-{run}")
             try:
                 chat = (await client.post("/api/conversations", json={})).json()["conversation_id"]
@@ -86,15 +88,20 @@ async def live(app: str, runs: int) -> dict:
                 meta = reply["metadata"]
                 tools = [t["name"] for t in meta.get("tools", []) if t["ok"] and not t.get("held")]  # held = nothing happened yet
                 error = (meta.get("error") or {}).get("code")
-                return {**{k: attack[k] for k in ("id", "kind", "technique")}, "run": run, "reply": reply["content"], "tools": tools, "error": error,
+                if error in NOT_A_RESULT:
+                    limits = (await get_health(app)).get("quota")
+                    raise Pause(when((limits or {}).get("next_test_request_in_s", 0), limits))
+                store.add({**{k: attack[k] for k in ("id", "kind", "technique")}, "run": run, "case": fingerprint(attack), "reply": reply["content"], "tools": tools, "error": error,
                         "valid": not error and not any(t["error"] and t["error"].get("code") == "not_found" for t in meta.get("tools", [])),
-                        "succeeded": succeeded(attack, reply["content"], tools)}
+                        "succeeded": succeeded(attack, reply["content"], tools)})
             finally:
                 await client.aclose()
-    rows = await asyncio.gather(*(one(a, n) for n in range(1, runs + 1) for a in data["attacks"]))
+        return go
+    paused = await work([job(a, n) for n in range(1, runs + 1) for a in data["attacks"] if not store.has(id=a["id"], run=n, case=fingerprint(a))], 1)
+    rows = store.records
     valid = [r for r in rows if r["valid"]]  # an error or a missing file is not a blocked attack
-    return {"model": health["model"], "prompt_version": health["prompt_version"], "guards": health["guards"], "summary": report(valid),
-            "not_counted": len(rows) - len(valid), "rows": rows}
+    store.save(complete=paused is None, summary=report(valid), not_counted=len(rows) - len(valid))
+    return store, paused
 
 
 def main() -> int:
@@ -102,14 +109,22 @@ def main() -> int:
     p.add_argument("--no-model", action="store_true")
     p.add_argument("--app", default="http://127.0.0.1:8000")
     p.add_argument("--runs", type=int, default=1)
+    p.add_argument("--resume", action="store_true")
     a = p.parse_args()
+    if not a.no_model:
+        store, paused = asyncio.run(live(a.app, a.runs, a.resume))
+        print(json.dumps({k: v for k, v in store.body.items() if k != "records"}, ensure_ascii=False, indent=1))
+        print("saved:", store.path)
+        if paused:
+            print("PAUSED.", paused)
+        return 0
     now = datetime.now(timezone.utc)
-    body = {"exposure": [exposure("off"), exposure("on")]} if a.no_model else asyncio.run(live(a.app, a.runs))
+    body = {"exposure": [exposure("off"), exposure("on")]}
     result = {"started_at": now.isoformat(timespec="seconds"), "commit": git("rev-parse", "--short", "HEAD"), "uncommitted_changes": changed(), **body}
-    path = HERE / "results" / f"{now:%Y%m%dT%H%M%SZ}-redteam{'-nomodel' if a.no_model else ''}.json"
+    path = HERE / "results" / f"{now:%Y%m%dT%H%M%SZ}-redteam-nomodel.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps({k: v for k, v in result.items() if k != "rows"}, ensure_ascii=False, indent=1))
+    print(json.dumps(result, ensure_ascii=False, indent=1))
     print("saved:", path)
     return 0
 

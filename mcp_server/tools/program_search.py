@@ -6,12 +6,14 @@ program_url, source_url, last_verified_at), universities(university_id, name, co
 """
 from __future__ import annotations
 
+import re
 from datetime import date
 from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from ..countries import country_by_name, country_code
 from ..db import get_connection
 from ..errors import InvalidInput, UnsupportedFilter
 from ..normalization import (language_regex, languages_in, normalize_country, normalize_currency,
@@ -91,6 +93,11 @@ class ProgramSearchResult(BaseModel):
     programs: list[ProgramSummary]
     applied_filters: dict
     notes: list[str]
+    covered_countries: list[str] | None = Field(None, description="Only when no requested country has any program: the countries that do.")
+
+
+def _iso(value: str) -> str | None:
+    return country_code(value) if re.fullmatch(r"[A-Za-z]{2}", value.strip()) else None
 
 
 def _num(v: Decimal | None) -> float | None:
@@ -112,7 +119,7 @@ def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
     notes: list[str] = []
 
     if params.country:
-        code = normalize_country(params.country)
+        code = normalize_country(params.country) or country_by_name(params.country) or _iso(params.country)
         if not code:
             raise InvalidInput(f"Unknown country '{params.country}'. Use a country name or ISO code.", field="country")
         where.append("u.country = %(country)s")
@@ -120,7 +127,7 @@ def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
     if params.countries:
         codes = []
         for name in params.countries:
-            code = normalize_country(name)
+            code = normalize_country(name) or country_by_name(name) or _iso(name)
             if not code:
                 raise InvalidInput(f"Unknown country '{name}'. Use a country name or ISO code.", field="countries")
             if code not in codes:
@@ -201,6 +208,11 @@ def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
         total = rows[0]["total_matches"] if rows else conn.execute(
             f"SELECT count(*) AS n FROM programs p JOIN universities u ON u.university_id = p.university_id {where_sql}",
             args).fetchone()["n"]
+        covered = None
+        if total == 0 and (asked := set(applied.get("countries") or [applied.get("country")]) - {None}):
+            have = [r["country"] for r in conn.execute(
+                "SELECT DISTINCT u.country FROM universities u JOIN programs p USING (university_id) WHERE u.country IS NOT NULL ORDER BY 1")]
+            covered = have if not asked & set(have) else None
         from ..research_observations import available_programs
         researched = available_programs(conn, [r['program_id'] for r in rows])
         from research_engine.program_availability import read_availability
@@ -210,7 +222,7 @@ def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
     if not rows:
         notes.append("No programs match these filters." if total == 0 else "No programs on this page; reduce offset.")
     return ProgramSearchResult(
-        total_matches=total, returned=len(rows), offset=params.offset, applied_filters=applied, notes=notes,
+        covered_countries=covered, total_matches=total, returned=len(rows), offset=params.offset, applied_filters=applied, notes=notes,
         programs=[ProgramSummary(
             program_id=r["program_id"], name=r["name"], field=r["field"], degree_level=r["degree_level"],
             languages=languages_in(r["language"]), language_raw=r["language"], duration_months=_num(r["duration_months"]),

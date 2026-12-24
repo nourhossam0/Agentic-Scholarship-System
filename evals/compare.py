@@ -8,6 +8,7 @@ its own synthetic accounts. The rule for promoting B is fixed here, before any r
   2. B makes no new forbidden claim or forbidden tool call;
   3. B's p95 time is at most 1.25 times A's;
   4. B passes at least 80% of case runs, so a tie between two bad versions changes nothing.
+It pauses at the free limit; --resume continues. Only cases finished on both sides are compared.
 The p-value is an exact sign test over cases (each case counts once), so repeats do not inflate it.
 """
 from __future__ import annotations
@@ -16,14 +17,10 @@ import argparse
 import asyncio
 import json
 import math
-from datetime import datetime, timezone
 
-import httpx
-
-from simulator.__main__ import HEADERS
-
-from .run import HERE, changed, git, load, run_all
+from .run import changed, get_health, git, jobs_for, load
 from .score import summarise
+from .store import SAME, Store, work
 
 MAX_SLOWDOWN = 1.25
 MIN_PASS_RATE = 0.8
@@ -59,32 +56,51 @@ async def main() -> int:
     p.add_argument("--split", choices=("dev", "heldout", "all"), default="all")
     p.add_argument("--runs", type=int, default=5)
     p.add_argument("--only", help="comma-separated case ids")
-    p.add_argument("--concurrency", type=int, default=2)
+    p.add_argument("--resume", action="store_true")
     p.add_argument("--label", default="shadow")
     args = p.parse_args()
     # Cases that never reach the model are identical by construction and would only hide a difference.
     cases = [c for c in load(args.split) if "no_model" not in c["tags"] and not c.get("fault") and (not args.only or c["id"] in args.only.split(","))]
     settings = {}
     for side, url in (("a", args.a), ("b", args.b)):
-        async with httpx.AsyncClient(base_url=url, headers=HEADERS, timeout=30) as probe:
-            health = (await probe.get("/api/health")).json()
+        health = await get_health(url)
         if not health["llm"].get("model"):
             print(f"The model of {side.upper()} ({url}) is not reachable.")
             return 2
-        settings[side] = {k: health.get(k) for k in ("model", "prompt_version", "guards", "version")}
+        settings[side] = {k: health.get(k) for k in SAME}
     if settings["a"] == settings["b"]:
         print("A and B have the same settings; there is nothing to compare.")
         return 2
-    started = datetime.now(timezone.utc)
-    a, b = await asyncio.gather(run_all(args.a, cases, args.runs, args.concurrency, "a"), run_all(args.b, cases, args.runs, args.concurrency, "b"))
-    result = {"started_at": started.isoformat(timespec="seconds"), "commit": git("rev-parse", "--short", "HEAD"), "uncommitted_changes": changed(),
-              "settings": settings, "cases": len(cases), "runs_per_case": args.runs, "summary": {"a": summarise(a)["overall"], "b": summarise(b)["overall"]},
-              "seconds": {"a": summarise(a)["seconds"], "b": summarise(b)["seconds"]}, "decision": decide(a, b, cases)}
-    path = HERE / "results" / f"{started:%Y%m%dT%H%M%SZ}-compare-{args.label}.json"
-    path.parent.mkdir(exist_ok=True)
-    path.write_text(json.dumps(result | {"records": {"a": a, "b": b}}, ensure_ascii=False, indent=1), encoding="utf-8")
+    a_settings = settings["a"]
+    store = Store(f"compare-{args.label}", {"commit": git("rev-parse", "--short", "HEAD"), "uncommitted_changes": changed(), "settings": settings}, a_settings, resume=args.resume)
+    if store.body["settings"] != settings:
+        store = Store(f"compare-{args.label}", {"commit": git("rev-parse", "--short", "HEAD"), "uncommitted_changes": changed(), "settings": settings}, a_settings)
+    # A and B take turns case by case, so a pause or a slow hour affects both.
+    order = {(c["id"], n): i for i, (n, c) in enumerate((n, c) for n in range(1, args.runs + 1) for c in cases)}
+    jobs = []
+    for n in range(1, args.runs + 1):
+        for c in cases:
+            for side, url in (("a", args.a), ("b", args.b)):
+                jobs += jobs_for(url, [c], 1, store, first=n, side=side)
+    paused = await work(jobs, 1)
+    ids = {c["id"] for c in cases}
+    sides = {s: {(r["id"], r["run"]): r for r in store.records if r["side"] == s and r["id"] in ids} for s in "ab"}
+    both = sorted(sides["a"].keys() & sides["b"].keys(), key=lambda k: order.get(k, 0))
+    if not both:
+        print("PAUSED before both sides finished a case.", paused)
+        return 0
+    a, b = [sides["a"][k] for k in both], [sides["b"][k] for k in both]
+    done = [c for c in cases if c["id"] in {k[0] for k in both}]
+    result = {"settings": settings, "cases": len(done), "runs_per_case": args.runs, "compared_runs": len(both), "complete": paused is None,
+              "summary": {"a": summarise(a)["overall"], "b": summarise(b)["overall"]}, "seconds": {"a": summarise(a)["seconds"], "b": summarise(b)["seconds"]},
+              "decision": decide(a, b, done)}
+    if paused:   # half a comparison never changes what students use
+        result["decision"]["promote"] = False
+    store.save(**result)
     print(json.dumps(result, ensure_ascii=False, indent=1))
-    print("saved:", path)
+    print("saved:", store.path)
+    if paused:
+        print("PAUSED.", paused)
     return 0
 
 

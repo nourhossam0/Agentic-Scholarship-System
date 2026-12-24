@@ -29,6 +29,8 @@ class StudentState(TypedDict, total=False):
     error: dict | None
     request_deadline: float
     fault: dict | None
+    purpose: str | None   # "manual" (a person) or "test"; decides which share of the free limit may be used
+    usage: dict | None    # requests, tokens and waiting time of this turn
     autonomy: str | None
     removed_answers: int
     escalation: dict | None

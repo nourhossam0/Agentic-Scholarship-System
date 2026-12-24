@@ -51,3 +51,6 @@ build/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Runs against the fake model
+evals/results/local/

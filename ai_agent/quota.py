@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 import os
 import re
 import time
@@ -20,6 +21,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 DAY = 86_400
 _memory: list[dict] = []   # used when the file cannot be written
+_in_flight: dict[tuple[str, str], int] = {}   # requests sent but not recorded yet
 
 
 class QuotaPaused(RuntimeError):
@@ -45,6 +47,8 @@ def limits() -> dict:
 
 def provider(base_url: str) -> str:
     host = urlsplit(base_url or "https://api.openai.com").hostname or "unknown"
+    if host == "localhost" or host.replace(".", "").isdigit():
+        return "local"
     return host.removeprefix("api.").split(".")[0]
 
 
@@ -64,7 +68,7 @@ def entries() -> list[dict]:
 
 def record(where: str, model: str, purpose: str, *, ok: bool, tokens_in: int = 0, tokens_out: int = 0, retry: bool = False,
            code: str | None = None, remaining: str | None = None) -> None:
-    row = {"at": round(time.time(), 1), "provider": where, "model": model, "purpose": purpose, "ok": ok, "code": code, "retry": retry,
+    row = {"at": math.floor(time.time() * 1000) / 1000, "provider": where, "model": model, "purpose": purpose, "ok": ok, "code": code, "retry": retry,
            "tokens_in": tokens_in or 0, "tokens_out": tokens_out or 0, "remaining": int(remaining) if str(remaining or "").isdigit() else None}
     try:
         _file().parent.mkdir(parents=True, exist_ok=True)
@@ -78,22 +82,27 @@ def state(where: str, model: str) -> dict:
     """Requests and tokens used in the last 24 hours, and what tests and people may still use."""
     now, cap = time.time(), limits()
     rows = sorted((r for r in entries() if r["provider"] == where and r["model"] == model and r["at"] > now - DAY), key=lambda r: r["at"])
-    used = len(rows)
+    used = len(rows) + _in_flight.get((where, model), 0)
     # The provider also sees requests made elsewhere with the same key. Its number refills over the day.
     seen = next((r for r in reversed(rows) if r["remaining"] is not None), None)
     if seen:
         later = sum(r["at"] > seen["at"] for r in rows)
-        refilled = (now - seen["at"]) * cap["requests"] / DAY
-        used = max(used, int(cap["requests"] - seen["remaining"] - refilled + later))
+        refilled = max(0, now - seen["at"]) * cap["requests"] / DAY
+        used = max(used, math.ceil(cap["requests"] - seen["remaining"] - refilled + later) + _in_flight.get((where, model), 0))
     tokens = sum(r["tokens_in"] + r["tokens_out"] for r in rows)
     left = max(0, cap["requests"] - used)
-    test_left = max(0, int(cap["requests"] * (1 - cap["reserve"])) - used)
+    for_tests = int(cap["requests"] * (1 - cap["reserve"]))
+    test_left = max(0, for_tests - used)
     if cap["tokens"]:
         left = left if tokens < cap["tokens"] else 0
         test_left = test_left if tokens < cap["tokens"] * (1 - cap["reserve"]) else 0
+    wait = 0
+    if not test_left and for_tests:
+        over = len(rows) - for_tests   # this many old requests must leave the 24 hours before one is free
+        wait = int(max(1, rows[over]["at"] + DAY - now if over >= 0 else (used - for_tests + 1) * DAY / max(1, cap["requests"])))
     return {"provider": where, "model": model, "requests_used": used, "requests_limit": cap["requests"], "tokens_used": tokens,
             "left_for_tests": test_left, "left_in_total": left, "tokens_last_minute": sum(r["tokens_in"] + r["tokens_out"] for r in rows if r["at"] > now - 60),
-            "next_request_free_in_s": 0 if test_left else int(max(1, (rows[0]["at"] + DAY - now) if rows else DAY / max(1, cap["requests"])))}
+            "next_test_request_in_s": wait, "reserve_share": cap["reserve"]}
 
 
 def _pause_needed(where: str, model: str, expected: int) -> float:
@@ -128,7 +137,7 @@ async def call(send, *, where: str, model: str, purpose: str, expected_tokens: i
     for attempt in (1, 2):
         status = state(where, model)
         if purpose != "manual" and status["left_for_tests"] <= 0:
-            raise QuotaPaused(f"test budget used; next request in {status['next_request_free_in_s']} s")
+            raise QuotaPaused(f"test budget used; next request in {status['next_test_request_in_s']} s")
         if status["left_in_total"] <= 0:
             raise RateLimited("daily limit reached")
         pause = _pause_needed(where, model, expected_tokens)
@@ -136,8 +145,12 @@ async def call(send, *, where: str, model: str, purpose: str, expected_tokens: i
             usage["waited_s"] = round(usage.get("waited_s", 0) + pause, 1)
             await asyncio.sleep(pause)
         usage["requests"] = usage.get("requests", 0) + 1
+        _in_flight[where, model] = _in_flight.get((where, model), 0) + 1
         try:
             reply = await asyncio.wait_for(send(), timeout=max(1, time_left()))
+        except asyncio.CancelledError:   # the student left; the provider has counted the request all the same
+            record(where, model, purpose, ok=False, retry=attempt == 2, code="cancelled")
+            raise
         except Exception as exc:
             status_code = _status(exc)
             headers = getattr(getattr(exc, "response", None), "headers", None) or {}
@@ -151,6 +164,8 @@ async def call(send, *, where: str, model: str, purpose: str, expected_tokens: i
             if status_code == 429:
                 raise RateLimited("provider limit reached") from exc
             raise
+        finally:
+            _in_flight[where, model] -= 1
         counted, meta = getattr(reply, "usage_metadata", None) or {}, getattr(reply, "response_metadata", None) or {}
         tokens_in, tokens_out = counted.get("input_tokens") or 0, counted.get("output_tokens") or 0
         usage["tokens_in"], usage["tokens_out"] = usage.get("tokens_in", 0) + tokens_in, usage.get("tokens_out", 0) + tokens_out

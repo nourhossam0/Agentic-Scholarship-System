@@ -1,7 +1,7 @@
 """Second opinion on reply quality: a language-model judge, checked against human labels.
 
 python -m evals.judge sheet  evals/results/X.json     writes evals/labels/X.csv for people to fill in (40 replies, no scores shown)
-python -m evals.judge run    evals/results/X.json     the judge labels the same replies
+python -m evals.judge run    evals/results/X.json     the judge labels the same replies; pauses at the free limit, repeat to continue
 python -m evals.judge kappa  evals/labels/X.csv       agreement between the judge and the people
 
 Labels are yes/no: `grounded` (every factual statement is supported by the tool results shown) and
@@ -17,12 +17,15 @@ import json
 import os
 import random
 import re
+import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 
 import mcp_server.config  # noqa: F401 - loads .env
 
+from ai_agent import quota
 from ai_agent.mcp_adapter import compact
 
 from .run import HERE, load
@@ -66,25 +69,40 @@ def parse(text: str) -> dict | None:
     return out | {"reason": str(data.get("reason", ""))[:300]} if set(out.values()) <= {"yes", "no"} else None
 
 
-async def judge(rows: list[dict]) -> dict[str, dict]:
+async def judge(rows: list[dict], path: Path) -> str | None:
+    """Label the rows that have no label yet, saving each one. Returns why it paused, or None when finished."""
     key, model = os.getenv("LLM_API_KEY", "").strip(), (os.getenv("JUDGE_MODEL") or os.getenv("LLM_MODEL") or "").strip()
     base = (os.getenv("LLM_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
     if not key or not model:
         raise SystemExit("Set LLM_API_KEY and JUDGE_MODEL (or LLM_MODEL) in .env first.")
-    gate, out = asyncio.Semaphore(2), {}
+    out = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if out.get("_model") not in (None, model):
+        raise SystemExit(f"{path} holds labels of {out['_model']}. Move it away first; labels of two judges are never mixed.")
+    out["_model"] = model
+    where = quota.provider(base)
     async with httpx.AsyncClient(timeout=60, headers={"Authorization": f"Bearer {key}"}) as client:
         async def one(row):
             body = {"model": model, "temperature": 0, "messages": [{"role": "system", "content": RULES}, {"role": "user", "content": json.dumps({k: row[k] for k in ("request", "tool_record", "reply")}, ensure_ascii=False)}]}
-            async with gate:
-                for wait in (5, 20, None):
-                    r = await client.post(f"{base}/chat/completions", json=body)
-                    if r.status_code != 429 or wait is None:
-                        break
-                    await asyncio.sleep(wait)
-            r.raise_for_status()
-            out[row["key"]] = parse(r.json()["choices"][0]["message"]["content"]) or {"error": "unreadable"}
-        await asyncio.gather(*(one(row) for row in rows))
-    return {"_model": model, **out}
+
+            async def send():
+                r = await client.post(f"{base}/chat/completions", json=body)
+                r.raise_for_status()
+                data, used = r.json(), r.json().get("usage") or {}
+                return SimpleNamespace(text=data["choices"][0]["message"]["content"] or "", response_metadata={"headers": dict(r.headers)},
+                                       usage_metadata={"input_tokens": used.get("prompt_tokens"), "output_tokens": used.get("completion_tokens")})
+            deadline = time.monotonic() + 200
+            reply = await quota.call(send, where=where, model=model, purpose="judge", expected_tokens=len(json.dumps(body)) // 4 + 300,
+                                     time_left=lambda: deadline - time.monotonic(), usage={})
+            out[row["key"]] = parse(reply.text) or {"error": "unreadable"}
+            path.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+        for row in rows:
+            if row["key"] in out:
+                continue
+            try:
+                await one(row)
+            except (quota.QuotaPaused, quota.RateLimited) as exc:
+                return str(exc)
+    return None
 
 
 def main() -> int:
@@ -113,8 +131,10 @@ def main() -> int:
         print("This result holds no replies written by a model.")
         return 2
     if a.command == "run":
-        judged.write_text(json.dumps(asyncio.run(judge(rows)), ensure_ascii=False, indent=1), encoding="utf-8")
+        paused = asyncio.run(judge(rows, judged))
         print("saved:", judged)
+        if paused:
+            print("PAUSED:", paused, "Run the same command again to continue.")
         return 0
     if sheet.exists():
         print(f"{sheet} already exists; it may hold human labels, so it was not overwritten.")

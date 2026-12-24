@@ -27,10 +27,11 @@ from langgraph.graph import END, START, StateGraph
 
 from backend.services import student_service
 from mcp_server import untrusted
+from mcp_server.countries import country_name
 from mcp_server.tools.program_search import ProgramSearchInput
 from pydantic import ValidationError
 
-from . import escalation, faults, grounding, intent, local_tools, prompts, telemetry
+from . import escalation, faults, grounding, intent, local_tools, prompts, quota, telemetry
 from .config import AgentSettings
 from .llm import clean
 from .mcp_adapter import MCPToolbox, ToolCallResult
@@ -47,6 +48,11 @@ ERROR_TEXT = {
     "llm_unavailable": ("The AI model is not available right now. "
                         "Please try again in a moment."),
     "llm_timeout": "The AI model took too long to answer. Please try again, maybe with a shorter question.",
+    "rate_limited": ("The AI model has reached its free limit for now. Please wait a moment and try again. Direct requests such as "
+                     "\"Find Computer Science programs in Germany\" still work."),
+    "quota_paused": "The part of the free daily limit that tests may use is spent. Nothing was sent to the AI model.",
+    "slow_model": ("The AI model on this computer was too slow for this question. A short, direct request works without it, "
+                   "for example: \"Find Computer Science programs in Germany\" or \"Show scholarships in the UK\"."),
     "llm_error": "The AI model returned an error, so I could not complete your request.",
     "max_rounds": "I needed too many steps to answer this. Here is what I found so far.",
 }
@@ -106,8 +112,17 @@ def _trim_history(messages: list[BaseMessage], keep: int) -> list[BaseMessage]:
     return previous + messages[starts[-1]:]
 
 
+def _recent_tools(messages: list[BaseMessage]) -> set[str]:
+    """Tools that succeeded or failed in the last two completed turns."""
+    starts = [i for i, m in enumerate(messages) if isinstance(m, HumanMessage)]
+    return {m.name for m in messages[starts[-3] if len(starts) > 2 else 0:] if isinstance(m, ToolMessage) and m.name}
+
+
 def _request(state: StudentState) -> str:
     return str(next(m.content for m in reversed(state["messages"]) if isinstance(m, HumanMessage)))
+
+
+_SHORT_NAME = {"GB": "the UK", "US": "the USA"}
 
 
 def _search_summary(data: dict) -> str:
@@ -122,6 +137,12 @@ def _search_summary(data: dict) -> str:
     if programs:
         lines.append(f"The program cards contain {len(programs)} returned results, with recorded tuition in its original currency "
                      "and estimated deadlines. Missing values remain unknown. Confirm fees and deadlines on official program pages.")
+    elif covered := data.get("covered_countries"):
+        names = [_SHORT_NAME.get(c, country_name(c)) for c in covered]
+        listed = " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
+        asked = [country_name(c) for c in filters.get("countries") or [filters["country"]]]
+        return (f"I have no programs in {' or '.join(asked)}. I only have programs in {listed}. "
+                f"Would one of these work for you? For example: \"Find {filters.get('field_contains', '')} programs in Germany\".").replace("  ", " ")
     else:
         lines.append("No programs were returned for this search. You can change a filter or page and try again.")
     return "\n".join(lines)
@@ -230,7 +251,7 @@ def _result_lines(results: list[dict]) -> list[str]:
 
 
 def partial_response(error: dict, results: list[dict]) -> str:
-    text = ERROR_TEXT.get(error["code"], ERROR_TEXT["tool_error"])
+    text = ERROR_TEXT["slow_model" if error.get("slow_model") else error["code"] if error["code"] in ERROR_TEXT else "tool_error"]
     lines = _result_lines(results)
     if lines:
         return "\n\n".join([text, "The following tool results were retrieved. Further reasoning or requested steps may be incomplete.", *lines])
@@ -308,7 +329,7 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         remembered = (previous | {"active": False}) if previous_args is not None else None
         reset = {"request_deadline": deadline, "search_plan": plan, "last_search": remembered,
                  "missing_required_fields": [], "tool_results": [], "tool_rounds": 0, "final_response": None,
-                 "error": None, "extracted_information": {}, "current_goal": None, "tool_events": [],
+                 "error": None, "extracted_information": {}, "current_goal": None, "tool_events": [], "usage": {},
                  "removed_answers": 0, "escalation": None}
         if plan is not None:
             log.info("deterministic search planned eligibility_count=%s", plan["eligibility_count"])
@@ -348,7 +369,7 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         last_round = round_no >= settings.max_tool_rounds
         names = set() if last_round else (
             intent.subsequent_tools(_request(state), tool_names, state.get("tool_results") or [])
-            if round_no else intent.initial_tools(_request(state), tool_names))
+            if round_no else intent.initial_tools(_request(state), tool_names, _recent_tools(state["messages"])))
         model = model_for(names)
         fields = set(student_service.PREFERENCE_FIELDS) if names == {"program_search"} else None
         context = prompts.context_block(profile, student_service.profile_summary(profile), state.get("recent_searches") or [], fields)
@@ -360,22 +381,42 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         started = time.monotonic()
         stage = "initial" if not round_no else "after_tools"
         fault = faults.model_fault(state.get("fault"))
+        purpose, where = state.get("purpose") or "manual", quota.provider(settings.llm_base_url) if settings.hosted else "ollama"
+        used = dict(state.get("usage") or {})
         trace = {"llm.stage": stage, "llm.tools_offered": len(names), "prompt.version": prompts.version(), "fault.injected": fault}
 
         def failed(code: str) -> None:
             telemetry.llm_call(settings.model_name, time.monotonic() - started, ok=False, code=code, **trace)
+
+        def count_local(ok: bool, code: str | None = None, tokens_in: int = 0, tokens_out: int = 0) -> None:
+            """Hosted requests are counted in quota.call. Local ones have no limit, but belong in the same log."""
+            if settings.hosted or fault:
+                return
+            quota.record(where, settings.model_name, purpose, ok=ok, code=code, tokens_in=tokens_in, tokens_out=tokens_out)
+            for key, more in (("requests", 1), ("tokens_in", tokens_in or 0), ("tokens_out", tokens_out or 0)):
+                used[key] = used.get(key, 0) + more
         try:
             if fault == "model_timeout":
                 raise asyncio.TimeoutError
             if fault == "model_down":
                 raise ConnectionError("connection refused (injected)")
-            reply = await asyncio.wait_for(model.ainvoke(msgs), timeout=min(settings.llm_timeout_s, _remaining(state)))
+            if settings.hosted:
+                reply = await quota.call(lambda: model.ainvoke(msgs), where=where, model=settings.model_name, purpose=purpose, usage=used,
+                                         expected_tokens=(message_bytes + sum(schemas[n] for n in names)) // 4, time_left=lambda: _remaining(state))
+            else:
+                reply = await asyncio.wait_for(model.ainvoke(msgs), timeout=min(settings.llm_timeout_s, _remaining(state)))
+        except (quota.QuotaPaused, quota.RateLimited) as exc:
+            code = "quota_paused" if isinstance(exc, quota.QuotaPaused) else "rate_limited"
+            log.warning("model limit code=%s model=%s", code, settings.model_name)
+            failed(code)
+            return {"error": {"code": code, "stage": stage}, "usage": used}
         except (asyncio.TimeoutError, httpx.TimeoutException):
             log.warning("inference timeout stage=%s round=%d elapsed_ms=%d messages_bytes=%d schemas_bytes=%d",
                         stage, round_no, (time.monotonic() - started) * 1000, message_bytes, sum(schemas[n] for n in names))
             code = "request_timeout" if _remaining(state) <= 0 else "llm_timeout"
             failed(code)
-            return {"error": {"code": code, "stage": stage}}
+            count_local(False, code)
+            return {"error": {"code": code, "stage": stage} | ({} if settings.hosted else {"slow_model": True}), "usage": used}
         except Exception as exc:
             text = str(exc).lower()
             code = "llm_unavailable" if any(s in text for s in ("connect", "refused", "not found", "pull", "11434", "rate limit", "429",
@@ -384,7 +425,8 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
                         stage, round_no, (time.monotonic() - started) * 1000, type(exc).__name__,
                         message_bytes, sum(schemas[n] for n in names))
             failed(code)
-            return {"error": {"code": code, "detail": type(exc).__name__, "stage": stage}}
+            count_local(False, code)
+            return {"error": {"code": code, "detail": type(exc).__name__, "stage": stage}, "usage": used}
         if not isinstance(reply, AIMessage):
             reply = AIMessage(content=str(getattr(reply, "content", "")))
         usage = reply.usage_metadata or {}
@@ -396,8 +438,9 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         telemetry.llm_call(settings.model_name, time.monotonic() - started, ok=True,
                            input_tokens=usage.get("input_tokens", metadata.get("prompt_eval_count")),
                            output_tokens=usage.get("output_tokens", metadata.get("eval_count")), **trace)
+        count_local(True, None, usage.get("input_tokens") or metadata.get("prompt_eval_count") or 0, usage.get("output_tokens") or metadata.get("eval_count") or 0)
         reply.content = clean(reply.content if isinstance(reply.content, str) else json.dumps(reply.content))
-        return {"messages": [reply]}
+        return {"messages": [reply], "usage": used}
 
     def route(state: StudentState) -> str:
         if state.get("error"):

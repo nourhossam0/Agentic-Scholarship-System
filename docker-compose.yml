@@ -49,6 +49,13 @@ services:
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_BASE_URL: ${LLM_BASE_URL:-}
       LLM_MODEL: ${LLM_MODEL:-}
+      LLM_DAILY_REQUESTS: ${LLM_DAILY_REQUESTS:-100}
+      LLM_TOKENS_PER_MINUTE: ${LLM_TOKENS_PER_MINUTE:-8000}
+      LLM_DAILY_TOKENS: ${LLM_DAILY_TOKENS:-0}
+      LLM_RESERVE_SHARE: ${LLM_RESERVE_SHARE:-0.25}
+      LLM_USAGE_FILE: /usage/llm_usage.jsonl   # one log for the app, the variant and the judge
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b-instruct}
+      OLLAMA_TIMEOUT_SECONDS: ${COMPOSE_OLLAMA_TIMEOUT:-180}
       OLLAMA_BASE_URL: ${COMPOSE_OLLAMA_URL:-http://host.docker.internal:11434}
       PROMPT_VERSION: ${PROMPT_VERSION:-v1}
       AGENT_REQUEST_TIMEOUT_SECONDS: ${AGENT_REQUEST_TIMEOUT_SECONDS:-90}
@@ -56,7 +63,7 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: http://monitoring:4318
       APP_VERSION: ${APP_VERSION:-local}
     extra_hosts: ["host.docker.internal:host-gateway"]
-    volumes: ["secrets:/run/studyqa:ro", "${DOCUMENTS_FOLDER:-./documents}:/app/documents:ro"]
+    volumes: ["secrets:/run/studyqa:ro", "${DOCUMENTS_FOLDER:-./documents}:/app/documents:ro", "./outputs/usage:/usage"]
     ports: ["127.0.0.1:8000:8000"]
     read_only: true
     tmpfs: ["/tmp:size=64m"]

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 
+from mcp_server.countries import country_by_name
 from mcp_server.normalization import normalize_country, normalize_degree_level, normalize_language
 
 from .local_tools import RECALL_TOOL_NAME, SAVE_TOOL_NAME
@@ -37,8 +38,20 @@ _COMPLEX = re.compile(
 )
 
 
+_EVERYDAY = re.compile(
+    r"(?:please )?(?:(?:can|could|would) you )?(?:please )?"
+    r"(?:tell me(?: about)?|(?:show|give|get|find) me|do you have|have you got|are there|is there|show|find|list|(?=any ))\s*"
+    r"(?:(?:a|an|any|some|all(?: the)?) )?(?=\S)", re.I)
+
+
+def _plain(text: str) -> str:
+    """'do you have any programs in Germany' -> 'find programs in Germany'. Only the opening words change."""
+    text = re.sub(r"\bprogramme(s?)\b", r"program\1", " ".join(text.replace("\u2019", "'").split()), flags=re.I)
+    return _EVERYDAY.sub("find ", text, count=1) if _EVERYDAY.match(text) else text
+
+
 def simple_search(text: str) -> dict | None:
-    text = " ".join(text.replace("’", "'").split()).rstrip(".!?")
+    text = _plain(text).rstrip(".!?")
     text = re.sub(r" please$", "", text, flags=re.I)
     match = _LIST.fullmatch(text)
     if not match or _COMPLEX.search(text):
@@ -46,7 +59,7 @@ def simple_search(text: str) -> dict | None:
     parts = match.groupdict()
     country = None
     if parts["country"]:
-        country = normalize_country(re.sub(r"^the ", "", parts["country"].strip(" ."), flags=re.I))
+        country = _country(parts["country"])
         if not country:
             return None
     if parts["field_before"] and parts["field_after"]:
@@ -72,7 +85,7 @@ _SCHOLARSHIP_MATCH = re.compile(
 
 
 _DOCUMENT = re.compile(r"(?:please )?(?:read|check|open|summari[sz]e)(?: (?:the|my))?(?: (?:document|file))?:? (?P<file>[\w][\w .()-]*\.(?:pdf|txt|md))", re.I)
-_DETAILS = re.compile(r"(?:please )?(?:show|open|read|get|give me)(?: me)?(?: the)?(?: details (?:of|for|about))? program(?:me)?(?: id)? #?(?P<id>\d{1,9})(?: details)?", re.I)
+_DETAILS = re.compile(r"(?:please )?(?:show|open|read|get|give me|tell me about)(?: me)?(?: the)?(?: details (?:of|for|about))? program(?:me)?(?: id)? #?(?P<id>\d{1,9})(?: details)?", re.I)
 
 
 _RECALL = re.compile(
@@ -95,8 +108,7 @@ def direct_plan(text: str) -> dict | None:
 
 def scholarship_plan(text: str) -> dict | None:
     """A complete, unambiguous request to list or match scholarships; anything else goes to the model."""
-    text = " ".join(text.replace("\u2019", "'").split()).rstrip(".!?")
-    text = re.sub(r" please$", "", text, flags=re.I)
+    text = re.sub(r" please$", "", _plain(text).rstrip(".!?"), flags=re.I)
     listing, matching = _SCHOLARSHIP_LIST.fullmatch(text), _SCHOLARSHIP_MATCH.fullmatch(text)
     found = listing or matching
     if not found:
@@ -113,7 +125,8 @@ def scholarship_plan(text: str) -> dict | None:
 
 
 def _country(value: str) -> str | None:
-    return normalize_country(re.sub(r"^the\s+", "", value.strip(" ."), flags=re.I))
+    value = re.sub(r"^the\s+", "", value.strip(" ."), flags=re.I)
+    return normalize_country(value) or country_by_name(value)
 
 
 def search_plan(text: str, previous: dict | None) -> dict | None:
@@ -140,6 +153,7 @@ def search_plan(text: str, previous: dict | None) -> dict | None:
             if eligibility_count < 1:
                 return None
 
+    original, text = text, _plain(text)
     # Support explicit result counts and degree following a subject.
     count = re.match(r"((?:please )?(?:find|search(?: for)?|show(?: me)?|list) )(\d+) (.+)", text, re.I)
     limit = 10
@@ -160,6 +174,7 @@ def search_plan(text: str, previous: dict | None) -> dict | None:
         return {"arguments": arguments | {"limit": limit}, "eligibility_count": eligibility_count}
     if previous is None or count:
         return None
+    text = original
 
     # Follow-ups replace one filter only, retaining all other validated search arguments.
     replacement = re.fullmatch(r"(?:(?:what|how) about|try|switch to|change country to|in) (?:in )?(.+?)(?: instead)?", text, re.I)
@@ -192,7 +207,7 @@ def _categories(text: str) -> set[str]:
         "database_search": r"\b(find|search|list|show|requirements?|details?|i want a master'?s?)\b|(?:ابحث|دور|اعرض|برامج|ماجستير)",
         "eligibility": r"\b(eligib\w*|qualify|chances|fit|suit\w*|can i apply|get into|international students)\b|(?:مؤهل|أهلية|فرص القبول|ينفع أقدم)",
         "comparison": r"\b(compar\w*|rank\w*|better|versus|recommend\w*|choose|best|pros and cons)\b|(?:قارن|مقارنة|أفضل)",
-        "application_management": r"\b(application\w*|track\w*|withdraw\w*|submit\w*|documents?)\b|(?:طلب التقديم|طلبات|انسحاب|مستندات)",
+        "application_management": r"\b(application\w*|(?<!can i )appl(?:y|ied|ying)|track\w*|withdraw\w*|cancel\w*|submit\w*|documents?|my deadlines?)\b|(?:طلب التقديم|طلبات|انسحاب|مستندات|قدم ?لي|التقديم|إلغاء|الغي|ألغي)",
         "scholarship": r"\b(scholarships?|funding|funded|financial aid|grants?|stipends?|bursar\w+)\b|(?:منحة|منح|تمويل)",
         "document": r"\b[\w-]+\.(?:pdf|txt|md)\b",
         "memory": r"\b(last time|last week|yesterday|previously|earlier|remember|did (?:i|we)|(?:i|we) (?:looked|searched|compared|opened|checked|saw))\b|(?:المرة اللي فاتت|المرة السابقة|امبارح|أمس|فاكر|تتذكر)",
@@ -210,12 +225,14 @@ def topic(text: str) -> tuple[str, str]:
     return next((c for c in order if c in found), "other"), "ar" if re.search(r"[\u0600-\u06ff]", text) else "en"
 
 
-def initial_tools(text: str, available: set[str]) -> set[str]:
+def initial_tools(text: str, available: set[str], earlier: set[str] = frozenset()) -> set[str]:
+    """`earlier`: tools used in the last turns, so that "cancel it" or "yes" can still act on them."""
     if simple_search(text) is not None and "program_search" in available:
         return {"program_search"}
     categories = _categories(text)
-    if not categories:
-        return available
+    if not categories:   # unclear: the read-only basics, not all tools (a long list is slow and costs tokens)
+        categories = {"scholarship", "profile"}
+    categories.update(c for c, names in TOOL_CATEGORIES.items() if names & earlier)
     categories.add("database_search")
     if "database_search" in categories and re.search(r"\b(I|my|me)\b", text, re.I):
         categories.add("profile")

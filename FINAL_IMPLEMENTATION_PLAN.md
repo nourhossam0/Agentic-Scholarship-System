@@ -8,8 +8,8 @@ Approved on 24 December 2026, with all later additions by the user. Deadline: Sa
 |---|---|
 | Agent, scholarships, oversight, memory, guards, evaluation tools, simulator, monitoring code, documents | **Completed** (commits `b7e5ee4` to `8740f30`) |
 | Docker installed, app image built, Groq key checked | **Completed** |
-| 0 Chat timeout fix | Designed, not started in code |
-| 5b Quota control | Draft file only, not connected or tested |
+| 0 Chat timeout fix | **Completed**, tested: the screenshot sentence is answered in 0.7 s without a model |
+| 5b Quota control | **Completed**, tested with a fake server: pause at 75, retries counted, resume, 25 kept |
 | Colleague's Ollama package | Not started |
 | 4 Docker stack, monitoring and alerts live | Not started; the Grafana image may still be missing |
 | 1 Live database update | Not started |

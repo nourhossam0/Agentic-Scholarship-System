@@ -213,7 +213,7 @@ def test_initial_timeout_does_not_reuse_previous_results(toolbox):
         return await turn(agent, "Compare them")
 
     final = asyncio.run(go())
-    assert final["error"] == {"code": "llm_timeout", "stage": "initial"}
+    assert final["error"] == {"code": "llm_timeout", "stage": "initial", "slow_model": True}
     assert final["tools"] == []
 
 
@@ -248,7 +248,7 @@ def test_disconnected_write_is_not_retried(toolbox):
 def test_ambiguous_and_multilingual_selection(toolbox):
     names = set(toolbox.exposed_tools())
     assert initial_tools("Can I get into program 12?", names) >= {"eligibility", "program_search"}
-    assert initial_tools("What about the UK instead?", names) == names
+    assert initial_tools("What about the UK instead?", names) == {"program_search", "save_student_information"} & names
     assert simple_search("Find Master's programs in Computer Science in the UK") == {
         "country": "GB", "field_contains": "computer science", "degree_level": "Master"}
     assert simple_search("Find Computer Science programs") == {"field_contains": "computer science"}
@@ -313,7 +313,7 @@ def test_search_context_from_model_search_keeps_unchanged_filters(toolbox):
 
 def test_subsequent_tools_contracts_and_ambiguous_fallback(toolbox):
     available = set(toolbox.exposed_tools()) | {"get_program_details", "program_comparison", "save_student_information"}
-    assert initial_tools("What should I do?", available) == available
+    assert initial_tools("What should I do?", available) == {"program_search", "get_program_details", "save_student_information"}
     assert subsequent_tools("What should I do?", available, [{"name": "program_search"}]) == {
         "program_search", "get_program_details"}
     assert subsequent_tools("Find programs and compare them", available, [{"name": "program_search"}]) == {

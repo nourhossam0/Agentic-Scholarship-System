@@ -57,7 +57,7 @@ pip install -r requirements.txt
 python scripts/reproduce_metrics.py
 ```
 
-This lists every reported number with its command. To score a new case, put it in `evals/inbox/` and run `python -m evals.run --inbox`.
+This lists every reported number with its command. Runs with a hosted model use at most 75% of the free daily limit (`LLM_RESERVE_SHARE`). They save after every case, pause at the limit and continue with `--resume`. `python -m evals.usage` shows what is used and left. To score a new case, put it in `evals/inbox/` and run `python -m evals.run --inbox`.
 
 ## Documents
 

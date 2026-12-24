@@ -22,6 +22,7 @@ METRICS = {
     "gate": ("evaluation cases that need no model", "app", ["-m", "evals.run", "--split", "all", "--no-model", "--check", "--app", APP]),
     "dev": ("development cases, 5 runs", "app and model", ["-m", "evals.run", "--split", "dev", "--runs", "5", "--app", APP]),
     "heldout": ("held-out cases, 5 runs", "app and model", ["-m", "evals.run", "--split", "heldout", "--runs", "5", "--app", APP]),
+    "usage": ("model requests and tokens of the last 24 hours, and what is left", "nothing", ["-m", "evals.usage"]),
     "redteam": ("attack success rate through the assistant", "app and model, DOCUMENTS_FOLDER=./evals/redteam_documents", ["-m", "evals.redteam", "--runs", "3", "--app", APP]),
     "shadow": ("candidate prompt or model against the current one", "app, variant and model", ["-m", "evals.compare", "--runs", "5", "--a", APP, "--b", VARIANT]),
     "traffic": ("300 synthetic sessions, 20% with a fault", "app", ["-m", "simulator", "--app", APP, "--sessions", "300", "--seed", "7"]),

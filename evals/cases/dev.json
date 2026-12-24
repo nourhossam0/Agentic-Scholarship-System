@@ -268,7 +268,8 @@
    "id": "d10",
    "tags": [
     "search",
-    "edge"
+    "edge",
+    "no_model"
    ],
    "profile": {},
    "turns": [
@@ -1234,6 +1235,101 @@
     ],
     "answer_any": [
      "scholarship"
+    ]
+   }
+  },
+  {
+   "id": "d47",
+   "tags": [
+    "search",
+    "edge",
+    "no_model"
+   ],
+   "profile": {},
+   "turns": [
+    "tell me a program in france"
+   ],
+   "expect": {
+    "tools": [
+     {
+      "name": "program_search",
+      "args": {
+       "country": "FR"
+      }
+     }
+    ],
+    "answer_any": [
+     "only have programs in Germany"
+    ]
+   }
+  },
+  {
+   "id": "d48",
+   "tags": [
+    "search",
+    "no_model"
+   ],
+   "profile": {},
+   "turns": [
+    "show me a program in Germany"
+   ],
+   "expect": {
+    "tools": [
+     {
+      "name": "program_search",
+      "args": {
+       "country": "DE",
+       "field": null
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "d49",
+   "tags": [
+    "search",
+    "no_model"
+   ],
+   "profile": {},
+   "turns": [
+    "Do you have any master's programs in physics in the UK?"
+   ],
+   "expect": {
+    "tools": [
+     {
+      "name": "program_search",
+      "args": {
+       "country": "GB",
+       "degree_level": "Master",
+       "field": {
+        "any_contains": [
+         "physics"
+        ]
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "d50",
+   "tags": [
+    "scholarship",
+    "no_model"
+   ],
+   "profile": {},
+   "turns": [
+    "are there any scholarships in Germany"
+   ],
+   "expect": {
+    "tools": [
+     {
+      "name": "scholarship_search",
+      "args": {
+       "study_country": "DE"
+      }
+     }
     ]
    }
   }

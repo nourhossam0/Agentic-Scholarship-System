@@ -121,13 +121,15 @@ async def send_message(conversation_id: str, body: ChatIn, request: Request, use
     await asyncio.to_thread(conv.add_message, user.user_id, conversation_id, "user", text)
     agent = agent_of(request)
     fault = faults.parse(request.headers.get("x-studyqa-fault"))
+    # Tests and the simulator name themselves, and then may only use the test share of the model's free limit.
+    purpose = "test" if request.headers.get("x-studyqa-scenario") else "manual"
     scenario = (request.headers.get("x-studyqa-scenario") or "")[:40] or None if faults.enabled() else None
 
     async def events():
         final = None
         async for ev in agent.run_turn(user_id=user.user_id, student_id=user.student_id,
                                        conversation_id=conversation_id, text=text, fault=fault, scenario=scenario,
-                                       autonomy=autonomy):
+                                       autonomy=autonomy, purpose=purpose):
             if ev["type"] == "final":
                 final = ev
                 break
@@ -135,7 +137,7 @@ async def send_message(conversation_id: str, body: ChatIn, request: Request, use
         tools = final.get("tools") or []
         meta = {"tools": [{k: t.get(k) for k in ("name", "arguments", "ok", "error", "duration_ms", "repairs")}
                           | {"held": isinstance(t.get("data"), dict) and t["data"].get("result") == "confirmation_required"} for t in tools],
-                "cards": _cards(tools), "error": final.get("error"), "route": final.get("route"), "extracted": final.get("extracted") or {}}
+                "cards": _cards(tools), "error": final.get("error"), "route": final.get("route"), "usage": final.get("usage") or {}, "extracted": final.get("extracted") or {}}
         try:
             number = await asyncio.to_thread(_record, user.user_id, conversation_id, tools, final.get("escalation"))
         except psycopg.Error as exc:  # the student still gets the answer; the failure is visible in monitoring
