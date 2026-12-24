@@ -5,7 +5,7 @@ import re
 
 from mcp_server.normalization import normalize_country, normalize_degree_level, normalize_language
 
-from .local_tools import SAVE_TOOL_NAME
+from .local_tools import RECALL_TOOL_NAME, SAVE_TOOL_NAME
 
 TOOL_CATEGORIES = {
     "database_search": {"program_search", "get_program_details"},
@@ -16,6 +16,7 @@ TOOL_CATEGORIES = {
     "application_management": {"create_application", "get_application_status", "update_application_status",
                                "cancel_application_action", "manage_application_documents", "get_application_deadlines"},
     "profile": {SAVE_TOOL_NAME},
+    "memory": {RECALL_TOOL_NAME},
 }
 
 # Only unambiguous, standalone list requests qualify for deterministic execution.
@@ -74,6 +75,12 @@ _DOCUMENT = re.compile(r"(?:please )?(?:read|check|open|summari[sz]e)(?: (?:the|
 _DETAILS = re.compile(r"(?:please )?(?:show|open|read|get|give me)(?: me)?(?: the)?(?: details (?:of|for|about))? program(?:me)?(?: id)? #?(?P<id>\d{1,9})(?: details)?", re.I)
 
 
+_RECALL = re.compile(
+    r"(?:what (?:do you remember|did (?:i|we) (?:search for|look at|look for|open|compare|check))|"
+    r"(?:which|what) (?:[a-z][a-z -]{0,60} )?(?:programs?|programmes?|scholarships?) did (?:i|we) (?:search for|look at|look for|open|compare|check))"
+    r"(?: (?:about|for|in) [a-z][a-z -]{0,60}?)?(?: (?:last time|before|earlier|previously|recently))?", re.I)
+
+
 def direct_plan(text: str) -> dict | None:
     """Requests that name exactly one tool and its argument: scholarships, one document, one program."""
     line = re.sub(r" please$", "", " ".join(text.split()).rstrip("!?").removesuffix("."), flags=re.I)
@@ -81,6 +88,8 @@ def direct_plan(text: str) -> dict | None:
         return {"tool": "read_document", "arguments": {"file_name": found["file"]}, "eligibility_count": None}
     if (found := _DETAILS.fullmatch(line)) and int(found["id"]) > 0:
         return {"tool": "get_program_details", "arguments": {"program_ids": [int(found["id"])]}, "eligibility_count": None}
+    if _RECALL.fullmatch(line):
+        return {"tool": RECALL_TOOL_NAME, "arguments": {"query": line}, "eligibility_count": None}
     return scholarship_plan(text)
 
 
@@ -186,6 +195,7 @@ def _categories(text: str) -> set[str]:
         "application_management": r"\b(application\w*|track\w*|withdraw\w*|submit\w*|documents?)\b|(?:طلب التقديم|طلبات|انسحاب|مستندات)",
         "scholarship": r"\b(scholarships?|funding|funded|financial aid|grants?|stipends?|bursar\w+)\b|(?:منحة|منح|تمويل)",
         "document": r"\b[\w-]+\.(?:pdf|txt|md)\b",
+        "memory": r"\b(last time|last week|yesterday|previously|earlier|remember|did (?:i|we)|(?:i|we) (?:looked|searched|compared|opened|checked|saw))\b|(?:المرة اللي فاتت|المرة السابقة|امبارح|أمس|فاكر|تتذكر)",
         "profile": r"\b(gpa|ielts|toefl|i studied|i graduated|i prefer|i want|my budget|any country|any budget|save|corrected)\b|(?:معدلي|آيلتس|ايلتس|تخرجت|عايز|عاوز|أريد|اريد|درست|أفضل)",
     }.items():
         if re.search(pattern, text, re.I):

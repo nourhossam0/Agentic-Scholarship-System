@@ -18,7 +18,7 @@ from ai_agent.graph import _trim_history, build_graph
 from ai_agent.intent import initial_tools, simple_search, search_plan, subsequent_tools
 from ai_agent.mcp_adapter import MCPToolbox, ToolCallResult
 from backend.api.conversations import _cards
-from backend.services import conversation_service, student_service
+from backend.services import student_service
 from mcp_server.tools.application_tracking import ConfirmActionInput, UpdateStatusInput
 from mcp_server.tools.eligibility import EligibilityInput
 from mcp_server.tools.profile_extraction import StudentProfileInput
@@ -76,7 +76,6 @@ def toolbox(monkeypatch):
         tb.tools[name] = SimpleNamespace(input_schema=model.model_json_schema(), description=f"USE {name}",
                                          annotations=ToolAnnotations(readOnlyHint=read_only))
     monkeypatch.setattr(student_service, "get_profile", lambda _: {"gpa": 3.5, "name": "Student", "email": "private@example.org"})
-    monkeypatch.setattr(conversation_service, "recent_searches", lambda *args: [])
 
     async def execute(name, args):
         if name == "program_search":

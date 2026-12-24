@@ -75,9 +75,6 @@ def test_conversations_and_isolation(tx_conn, user):
         with pytest.raises(NotFound):
             fn()
     assert conv.list_for_user(other.user_id) == []
-    recent = conv.recent_searches(user.user_id)
-    assert recent[0]["filters"] == {"field": "Computer Science", "country": "Germany"}
-    assert conv.recent_searches(user.user_id, exclude_conversation=c["conversation_id"]) == []
 
 
 def test_returning_student_retrieval(user):

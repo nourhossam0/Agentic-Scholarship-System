@@ -13,12 +13,13 @@ from typing import Any
 
 from langchain_core.tools import StructuredTool
 
-from backend.services import student_service
+from backend.services import memory_service, student_service
 from mcp_server.tools.profile_extraction import StudentProfileInput, extract_profile
 
 from .tool_validation import validate_arguments
 
 SAVE_TOOL_NAME = "save_student_information"
+RECALL_TOOL_NAME = "recall_memory"
 
 _FIELDS = {
     "bachelor_field": ("string", "Bachelor's major in English, e.g. 'Computer Science'"),
@@ -73,6 +74,26 @@ def langchain_tool() -> StructuredTool:
     async def _blocked(**_: Any) -> str:
         raise RuntimeError("executed by the StudyQA tool node")
     return StructuredTool.from_function(coroutine=_blocked, name=SAVE_TOOL_NAME, description=DESCRIPTION, args_schema=schema())
+
+
+RECALL_DESCRIPTION = """Look up what this student searched for, opened or compared in earlier conversations. Use when they refer to past work ("last time", "the ones I looked at"). Not for profile facts, application status, or finding new programs. Results hold names and filters only: name the date of each record you use, and call the search or details tool again before stating fees, deadlines or requirements."""
+RECALL_SCHEMA = {"type": "object", "required": ["query"], "properties": {
+    "query": {"type": "string", "minLength": 1, "maxLength": 300, "description": "What to look for, in English, e.g. 'robotics Germany'"}}}
+
+
+def recall_tool() -> StructuredTool:
+    async def _blocked(**_: Any) -> str:
+        raise RuntimeError("executed by the StudyQA tool node")
+    return StructuredTool.from_function(coroutine=_blocked, name=RECALL_TOOL_NAME, description=RECALL_DESCRIPTION, args_schema=RECALL_SCHEMA)
+
+
+async def recall_memory(user_id: int, raw_args: Any) -> tuple[bool, dict | None, dict | None, list[str], dict]:
+    """Returns (ok, data, error, repairs, clean_args). user_id comes from the session, never from the model."""
+    outcome = validate_arguments(raw_args, RECALL_SCHEMA)
+    if not outcome.ok:
+        return False, None, {"code": "invalid_arguments", "message": "Fix the arguments and call again.", "details": outcome.errors}, outcome.repairs, outcome.arguments
+    data = await asyncio.to_thread(memory_service.recall, user_id, outcome.arguments["query"])
+    return True, data, None, outcome.repairs, outcome.arguments
 
 
 def _same(a: Any, b: Any) -> bool:

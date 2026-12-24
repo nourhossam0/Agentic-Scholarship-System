@@ -46,8 +46,13 @@ def load_inbox() -> list[dict]:
 async def run_case(app: str, case: dict, run: int, stamp: str) -> dict:
     record = {"id": case["id"], "split": case["split"], "tags": case["tags"], "run": run}
     started = time.monotonic()
-    client = await new_student(app, case["profile"], f"eval-{stamp}-{case['id']}-{run}".lower())
+    client = None
     try:
+        client = await new_student(app, case["profile"], f"eval-{stamp}-{case['id']}-{run}".lower())
+        for turns in case.get("earlier", []):  # separate conversations before the scored one
+            old = (await client.post("/api/conversations", json={})).json()["conversation_id"]
+            for text in turns:
+                await ask(client, old, text, f"eval-{case['id']}", None)
         created = await client.post("/api/conversations", json={})
         created.raise_for_status()
         reply, turn_started = {}, started
@@ -60,8 +65,12 @@ async def run_case(app: str, case: dict, run: int, stamp: str) -> dict:
         meta = reply["metadata"]
         record |= score(case, reply, profile) | {"seconds": seconds, "reply": reply["content"], "error": meta.get("error"),
                                                  "calls": [{k: t.get(k) for k in ("name", "arguments", "ok")} for t in meta.get("tools", [])]}
+    except (httpx.HTTPError, RuntimeError) as exc:  # one lost connection must not lose the whole run
+        record |= score(case, {}) | {"passed": False, "seconds": round(time.monotonic() - started, 3), "reply": "", "calls": [],
+                                     "error": {"code": "runner_error"}, "problems": [f"runner: {type(exc).__name__}"]}
     finally:
-        await client.aclose()
+        if client:
+            await client.aclose()
     return record
 
 
@@ -79,6 +88,11 @@ def git(*args: str) -> str:
         return subprocess.run(["git", *args], capture_output=True, text=True, cwd=HERE, timeout=10).stdout.strip()
     except OSError:
         return ""
+
+
+def changed() -> bool:
+    """Uncommitted changes, apart from result files."""
+    return bool(git("status", "--porcelain", "--", ":/", ":(exclude,top)evals/results"))
 
 
 def check(summary: dict) -> list[str]:
@@ -119,7 +133,7 @@ async def main() -> int:
     started = datetime.now(timezone.utc)
     records = await run_all(a.app, cases, a.runs, a.concurrency)
     summary = summarise(records)
-    result = {"started_at": started.isoformat(timespec="seconds"), "commit": git("rev-parse", "--short", "HEAD"), "uncommitted_changes": bool(git("status", "--porcelain")),
+    result = {"started_at": started.isoformat(timespec="seconds"), "commit": git("rev-parse", "--short", "HEAD"), "uncommitted_changes": changed(),
               "model": None if a.no_model else health.get("model"), "prompt_version": health.get("prompt_version"), "app_version": health.get("version"),
               "split": "inbox" if a.inbox else a.split, "cases": len(cases), "runs_per_case": a.runs, "label": a.label, "summary": summary}
     folder = HERE / "results"

@@ -84,20 +84,3 @@ def delete(user_id: int, conversation_id: str) -> None:
     get(user_id, conversation_id)
     with get_connection() as conn:
         conn.execute("DELETE FROM conversations WHERE conversation_id = %s AND user_id = %s", (_uuid(conversation_id), user_id))
-
-
-def recent_searches(user_id: int, limit: int = 5, exclude_conversation: str | None = None) -> list[dict]:
-    """Filters of the student's recent program searches in OTHER conversations (for "like yesterday")."""
-    try:
-        with get_connection() as conn:
-            rows = conn.execute(
-                """SELECT m.created_at, c.title, t.tool -> 'arguments' AS arguments
-                   FROM messages m JOIN conversations c USING (conversation_id)
-                   CROSS JOIN LATERAL jsonb_array_elements(coalesce(m.metadata -> 'tools', '[]'::jsonb)) AS t(tool)
-                   WHERE c.user_id = %s AND m.role = 'assistant' AND t.tool ->> 'name' = 'program_search'
-                     AND (t.tool ->> 'ok')::boolean AND (%s::uuid IS NULL OR c.conversation_id <> %s::uuid)
-                   ORDER BY m.message_id DESC LIMIT %s""",
-                (user_id, exclude_conversation, exclude_conversation, limit)).fetchall()
-    except psycopg.Error:
-        return []
-    return [{"when": r["created_at"].date().isoformat(), "conversation": r["title"], "filters": r["arguments"]} for r in rows]

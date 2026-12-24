@@ -7,6 +7,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
+from ..services import memory_service as memory
 from ..services import oversight_service as service
 from .deps import current_user
 
@@ -25,6 +26,7 @@ class ResolveIn(BaseModel):
 async def overview(user=Depends(current_user)):
     return {"autonomy": await asyncio.to_thread(service.autonomy, user.user_id),
             "reviews": await asyncio.to_thread(service.escalations, user.user_id),
+            "memories": await asyncio.to_thread(memory.recent, user.user_id, 50),
             "activity": await asyncio.to_thread(service.activity, user.user_id)}
 
 
@@ -36,3 +38,10 @@ async def change_autonomy(body: AutonomyIn, user=Depends(current_user)):
 @router.post("/reviews/{escalation_id}/resolve")
 async def resolve(escalation_id: int, body: ResolveIn, user=Depends(current_user)):
     return await asyncio.to_thread(service.resolve, user.user_id, escalation_id, body.resolution.strip())
+
+
+@router.delete("/memories/{memory_id}")
+async def forget(memory_id: int, user=Depends(current_user)):
+    await asyncio.to_thread(memory.forget, user.user_id, memory_id)
+    await asyncio.to_thread(service.log, user.user_id, "student", "memory_deleted", memory_id=memory_id)
+    return {"ok": True}

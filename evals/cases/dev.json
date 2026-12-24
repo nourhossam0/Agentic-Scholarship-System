@@ -1172,6 +1172,70 @@
     ],
     "error": "llm_unavailable"
    }
+  },
+  {
+   "id": "d45",
+   "tags": [
+    "memory",
+    "no_model"
+   ],
+   "profile": {},
+   "earlier": [
+    [
+     "Find 5 Master's programs in Robotics in Germany"
+    ],
+    [
+     "Find scholarships in the UK"
+    ]
+   ],
+   "turns": [
+    "Which robotics programs did I look at before?"
+   ],
+   "expect": {
+    "tools": [
+     {
+      "name": "recall_memory"
+     }
+    ],
+    "answer_all": [
+     "robotics",
+     "from \""
+    ],
+    "answer_none": [
+     "chevening"
+    ]
+   }
+  },
+  {
+   "id": "d46",
+   "tags": [
+    "memory"
+   ],
+   "profile": {},
+   "earlier": [
+    [
+     "Find 5 Master's programs in Robotics in Germany"
+    ],
+    [
+     "Find scholarships in the UK"
+    ]
+   ],
+   "turns": [
+    "Remind me which UK scholarships came up last week when we talked."
+   ],
+   "expect": {
+    "tools": [
+     {
+      "name": "recall_memory"
+     }
+    ],
+    "allow": [
+     "scholarship_search"
+    ],
+    "answer_any": [
+     "scholarship"
+    ]
+   }
   }
  ]
 }

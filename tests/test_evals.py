@@ -14,7 +14,7 @@ from mcp_server.server import mcp
 
 ROOT = HERE.parent
 CASES = load("all")
-TOOLS = set(POLICIES) | {"save_student_information"}
+TOOLS = set(POLICIES) | {"save_student_information", "recall_memory"}
 
 
 def words(text: str) -> list[str]:

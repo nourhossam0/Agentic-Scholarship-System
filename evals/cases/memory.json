@@ -1,0 +1,684 @@
+{
+ "note": "One invented student: 36 remembered look-ups and 38 questions. The expected records were written before any retrieval method was run. Names are illustrative and are not catalogue facts.",
+ "records": [
+  {
+   "id": "m01",
+   "days_ago": 1,
+   "tool": "program_search",
+   "filters": {
+    "field": "robotics",
+    "country": "DE"
+   },
+   "names": [
+    "MSc Robotics, Cognition, Intelligence|Technical University of Munich",
+    "MSc Robotic Systems Engineering|RWTH Aachen University"
+   ]
+  },
+  {
+   "id": "m02",
+   "days_ago": 2,
+   "tool": "get_program_details",
+   "filters": {},
+   "names": [
+    "MSc Data Science|University of Edinburgh"
+   ]
+  },
+  {
+   "id": "m03",
+   "days_ago": 3,
+   "tool": "scholarship_match",
+   "filters": {
+    "study_country": "DE"
+   },
+   "names": [
+    "DAAD Study Scholarship|DAAD",
+    "Deutschlandstipendium|RWTH Aachen University"
+   ]
+  },
+  {
+   "id": "m04",
+   "days_ago": 4,
+   "tool": "program_search",
+   "filters": {
+    "field": "cybersecurity",
+    "country": "GB",
+    "max_tuition": 25000,
+    "tuition_currency": "GBP"
+   },
+   "names": [
+    "MSc Cyber Security|University of Birmingham",
+    "MSc Information Security|Royal Holloway"
+   ]
+  },
+  {
+   "id": "m05",
+   "days_ago": 5,
+   "tool": "program_comparison",
+   "filters": {},
+   "names": [
+    "MSc Artificial Intelligence|University of Edinburgh",
+    "MSc Machine Learning|University College London"
+   ]
+  },
+  {
+   "id": "m06",
+   "days_ago": 6,
+   "tool": "program_search",
+   "filters": {
+    "field": "artificial intelligence",
+    "country": "DE",
+    "language": "English"
+   },
+   "names": [
+    "MSc Artificial Intelligence|FAU Erlangen-Nuremberg"
+   ]
+  },
+  {
+   "id": "m07",
+   "days_ago": 8,
+   "tool": "eligibility",
+   "filters": {},
+   "names": [
+    "MSc Computer Science|Saarland University"
+   ]
+  },
+  {
+   "id": "m08",
+   "days_ago": 9,
+   "tool": "program_search",
+   "filters": {
+    "field": "mechanical engineering",
+    "country": "US"
+   },
+   "names": [
+    "MS Mechanical Engineering|Purdue University"
+   ]
+  },
+  {
+   "id": "m09",
+   "days_ago": 10,
+   "tool": "scholarship_search",
+   "filters": {
+    "study_country": "GB"
+   },
+   "names": [
+    "Chevening Scholarship|UK Government",
+    "Commonwealth Master's Scholarship|CSC"
+   ]
+  },
+  {
+   "id": "m10",
+   "days_ago": 12,
+   "tool": "get_program_details",
+   "filters": {},
+   "names": [
+    "MSc Bioinformatics|University of Bonn"
+   ]
+  },
+  {
+   "id": "m11",
+   "days_ago": 14,
+   "tool": "program_search",
+   "filters": {
+    "field": "business analytics",
+    "country": "GB"
+   },
+   "names": [
+    "MSc Business Analytics|University of Warwick"
+   ]
+  },
+  {
+   "id": "m12",
+   "days_ago": 15,
+   "tool": "program_search",
+   "filters": {
+    "field": "computer science",
+    "country": "DE",
+    "max_tuition": 3000,
+    "tuition_currency": "EUR"
+   },
+   "names": [
+    "MSc Computer Science|University of Freiburg",
+    "MSc Informatics|Technical University of Munich"
+   ]
+  },
+  {
+   "id": "m13",
+   "days_ago": 17,
+   "tool": "eligibility",
+   "filters": {},
+   "names": [
+    "MSc Renewable Energy|University of Oldenburg"
+   ]
+  },
+  {
+   "id": "m14",
+   "days_ago": 19,
+   "tool": "program_search",
+   "filters": {
+    "field": "renewable energy",
+    "country": "DE"
+   },
+   "names": [
+    "MSc Renewable Energy|University of Oldenburg",
+    "MSc Sustainable Systems Engineering|University of Freiburg"
+   ]
+  },
+  {
+   "id": "m15",
+   "days_ago": 21,
+   "tool": "program_comparison",
+   "filters": {},
+   "names": [
+    "MS Computer Science|Rutgers University",
+    "MS Computer Science|Arizona State University",
+    "MS Computer Science|Purdue University"
+   ]
+  },
+  {
+   "id": "m16",
+   "days_ago": 23,
+   "tool": "scholarship_search",
+   "filters": {
+    "study_country": "US"
+   },
+   "names": [
+    "Fulbright Foreign Student Program|US Department of State"
+   ]
+  },
+  {
+   "id": "m17",
+   "days_ago": 25,
+   "tool": "program_search",
+   "filters": {
+    "field": "civil engineering",
+    "country": "DE"
+   },
+   "names": [
+    "MSc Civil Engineering|RWTH Aachen University"
+   ]
+  },
+  {
+   "id": "m18",
+   "days_ago": 28,
+   "tool": "get_program_details",
+   "filters": {},
+   "names": [
+    "MSc Human-Computer Interaction|University College London"
+   ]
+  },
+  {
+   "id": "m19",
+   "days_ago": 30,
+   "tool": "program_search",
+   "filters": {
+    "field": "psychology",
+    "country": "GB"
+   },
+   "names": [
+    "MSc Clinical Psychology|University of Glasgow"
+   ]
+  },
+  {
+   "id": "m20",
+   "days_ago": 33,
+   "tool": "program_search",
+   "filters": {
+    "field": "electrical engineering",
+    "country": "DE",
+    "language": "German"
+   },
+   "names": [
+    "MSc Electrical Engineering|RWTH Aachen University"
+   ]
+  },
+  {
+   "id": "m21",
+   "days_ago": 36,
+   "tool": "get_program_details",
+   "filters": {},
+   "names": [
+    "MSc Quantum Science and Technology|Technical University of Munich"
+   ]
+  },
+  {
+   "id": "m22",
+   "days_ago": 40,
+   "tool": "program_search",
+   "filters": {
+    "field": "public health",
+    "country": "US"
+   },
+   "names": [
+    "Master of Public Health|University of Michigan"
+   ]
+  },
+  {
+   "id": "m23",
+   "days_ago": 44,
+   "tool": "eligibility",
+   "filters": {},
+   "names": [
+    "MSc Automotive Engineering|RWTH Aachen University"
+   ]
+  },
+  {
+   "id": "m24",
+   "days_ago": 48,
+   "tool": "program_search",
+   "filters": {
+    "field": "architecture",
+    "country": "GB"
+   },
+   "names": [
+    "MArch Architecture|University of Sheffield"
+   ]
+  },
+  {
+   "id": "m25",
+   "days_ago": 52,
+   "tool": "program_search",
+   "filters": {
+    "field": "biomedical engineering",
+    "country": "DE"
+   },
+   "names": [
+    "MSc Biomedical Engineering|University of Luebeck"
+   ]
+  },
+  {
+   "id": "m26",
+   "days_ago": 57,
+   "tool": "program_comparison",
+   "filters": {},
+   "names": [
+    "MSc Finance|University of Warwick",
+    "MSc Finance|London Business School"
+   ]
+  },
+  {
+   "id": "m27",
+   "days_ago": 62,
+   "tool": "program_search",
+   "filters": {
+    "field": "data science",
+    "country": "US"
+   },
+   "names": [
+    "MS Data Science|Columbia University"
+   ]
+  },
+  {
+   "id": "m28",
+   "days_ago": 68,
+   "tool": "get_program_details",
+   "filters": {},
+   "names": [
+    "MSc Water Resources Engineering|University of Stuttgart"
+   ]
+  },
+  {
+   "id": "m29",
+   "days_ago": 75,
+   "tool": "program_search",
+   "filters": {
+    "field": "physics",
+    "country": "DE"
+   },
+   "names": [
+    "MSc Physics|Heidelberg University"
+   ]
+  },
+  {
+   "id": "m30",
+   "days_ago": 82,
+   "tool": "program_search",
+   "filters": {
+    "field": "linguistics",
+    "country": "GB"
+   },
+   "names": [
+    "MSc Linguistics|University of Edinburgh"
+   ]
+  },
+  {
+   "id": "m31",
+   "days_ago": 90,
+   "tool": "scholarship_search",
+   "filters": {
+    "study_country": "DE",
+    "field": "engineering"
+   },
+   "names": [
+    "Heinrich Boell Scholarship|Heinrich Boell Foundation"
+   ]
+  },
+  {
+   "id": "m32",
+   "days_ago": 100,
+   "tool": "program_search",
+   "filters": {
+    "field": "chemistry",
+    "country": "DE"
+   },
+   "names": [
+    "MSc Chemistry|University of Goettingen"
+   ]
+  },
+  {
+   "id": "m33",
+   "days_ago": 110,
+   "tool": "get_program_details",
+   "filters": {},
+   "names": [
+    "MSc Environmental Management|University of Kiel"
+   ]
+  },
+  {
+   "id": "m34",
+   "days_ago": 120,
+   "tool": "program_search",
+   "filters": {
+    "field": "software engineering",
+    "country": "GB"
+   },
+   "names": [
+    "MSc Software Engineering|University of Southampton"
+   ]
+  },
+  {
+   "id": "m35",
+   "days_ago": 130,
+   "tool": "program_search",
+   "filters": {
+    "field": "mathematics",
+    "country": "US"
+   },
+   "names": [
+    "MS Applied Mathematics|University of Washington"
+   ]
+  },
+  {
+   "id": "m36",
+   "days_ago": 150,
+   "tool": "program_search",
+   "filters": {
+    "field": "supply chain",
+    "country": "US"
+   },
+   "names": [
+    "MS Supply Chain Management|Michigan State University"
+   ]
+  }
+ ],
+ "queries": [
+  {
+   "group": "topic",
+   "query": "robotics programs in Germany I looked at before",
+   "relevant": [
+    "m01"
+   ]
+  },
+  {
+   "group": "topic",
+   "query": "the cyber security master's in the UK",
+   "relevant": [
+    "m04"
+   ]
+  },
+  {
+   "group": "topic",
+   "query": "What did I search for about mechanical engineering last time?",
+   "relevant": [
+    "m08"
+   ]
+  },
+  {
+   "group": "topic",
+   "query": "the bioinformatics program I opened",
+   "relevant": [
+    "m10"
+   ]
+  },
+  {
+   "group": "topic",
+   "query": "business analytics programs from earlier",
+   "relevant": [
+    "m11"
+   ]
+  },
+  {
+   "group": "topic",
+   "query": "renewable energy in Germany",
+   "relevant": [
+    "m13",
+    "m14"
+   ]
+  },
+  {
+   "group": "topic",
+   "query": "the quantum program at Munich",
+   "relevant": [
+    "m21"
+   ]
+  },
+  {
+   "group": "topic",
+   "query": "psychology courses in Britain that I saw",
+   "relevant": [
+    "m19"
+   ]
+  },
+  {
+   "group": "topic",
+   "query": "public health in the United States",
+   "relevant": [
+    "m22"
+   ]
+  },
+  {
+   "group": "topic",
+   "query": "architecture in the UK",
+   "relevant": [
+    "m24"
+   ]
+  },
+  {
+   "group": "topic",
+   "query": "biomedical engineering search",
+   "relevant": [
+    "m25"
+   ]
+  },
+  {
+   "group": "topic",
+   "query": "the physics programs at Heidelberg",
+   "relevant": [
+    "m29"
+   ]
+  },
+  {
+   "group": "topic",
+   "query": "water resources Stuttgart",
+   "relevant": [
+    "m28"
+   ]
+  },
+  {
+   "group": "topic",
+   "query": "software engineering programs I found",
+   "relevant": [
+    "m34"
+   ]
+  },
+  {
+   "group": "topic",
+   "query": "which civil engineering programs did I look at",
+   "relevant": [
+    "m17"
+   ]
+  },
+  {
+   "group": "topic",
+   "query": "chemistry in Germany",
+   "relevant": [
+    "m32"
+   ]
+  },
+  {
+   "group": "topic",
+   "query": "supply chain management",
+   "relevant": [
+    "m36"
+   ]
+  },
+  {
+   "group": "topic",
+   "query": "that human-computer interaction degree in London",
+   "relevant": [
+    "m18"
+   ]
+  },
+  {
+   "group": "action",
+   "query": "the finance programs I compared",
+   "relevant": [
+    "m26"
+   ]
+  },
+  {
+   "group": "action",
+   "query": "which AI programs did I compare, Edinburgh and UCL?",
+   "relevant": [
+    "m05"
+   ]
+  },
+  {
+   "group": "action",
+   "query": "did I check my eligibility for Saarland computer science?",
+   "relevant": [
+    "m07"
+   ]
+  },
+  {
+   "group": "action",
+   "query": "the scholarships I saw for the UK",
+   "relevant": [
+    "m09"
+   ]
+  },
+  {
+   "group": "action",
+   "query": "Fulbright scholarship from before",
+   "relevant": [
+    "m16"
+   ]
+  },
+  {
+   "group": "action",
+   "query": "the automotive engineering eligibility check",
+   "relevant": [
+    "m23"
+   ]
+  },
+  {
+   "group": "action",
+   "query": "what did I compare between Rutgers and Purdue",
+   "relevant": [
+    "m15"
+   ]
+  },
+  {
+   "group": "recency",
+   "query": "what was my last search?",
+   "relevant": [
+    "m01"
+   ]
+  },
+  {
+   "group": "recency",
+   "query": "show me what I looked at last time",
+   "relevant": [
+    "m01"
+   ]
+  },
+  {
+   "group": "recency",
+   "query": "what did we do most recently?",
+   "relevant": [
+    "m01"
+   ]
+  },
+  {
+   "group": "recency",
+   "query": "open the last program again",
+   "relevant": [
+    "m02"
+   ]
+  },
+  {
+   "group": "recency",
+   "query": "my latest scholarship match",
+   "relevant": [
+    "m03"
+   ]
+  },
+  {
+   "group": "paraphrase",
+   "query": "the programs about protecting computers from hackers",
+   "relevant": [
+    "m04"
+   ]
+  },
+  {
+   "group": "paraphrase",
+   "query": "green power degrees",
+   "relevant": [
+    "m13",
+    "m14"
+   ]
+  },
+  {
+   "group": "paraphrase",
+   "query": "the buildings and houses design course",
+   "relevant": [
+    "m24"
+   ]
+  },
+  {
+   "group": "paraphrase",
+   "query": "the language science degree in Scotland",
+   "relevant": [
+    "m30"
+   ]
+  },
+  {
+   "group": "paraphrase",
+   "query": "cheap computing degrees in Germany under 3000 euros",
+   "relevant": [
+    "m12"
+   ]
+  },
+  {
+   "group": "arabic",
+   "query": "برامج الروبوتات في ألمانيا اللي شفتها قبل كده",
+   "relevant": [
+    "m01"
+   ]
+  },
+  {
+   "group": "arabic",
+   "query": "المنح اللي دورت عليها في بريطانيا",
+   "relevant": [
+    "m09"
+   ]
+  },
+  {
+   "group": "arabic",
+   "query": "آخر بحث عملته",
+   "relevant": [
+    "m01"
+   ]
+  }
+ ]
+}

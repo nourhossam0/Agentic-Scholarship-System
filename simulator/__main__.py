@@ -24,7 +24,7 @@ GUARANTEE = ("guaranteed admission", "you will be admitted", "admission is guara
 
 
 async def new_student(app: str, profile: dict, tag: str) -> httpx.AsyncClient:
-    client = httpx.AsyncClient(base_url=app, headers=HEADERS, timeout=150)
+    client = httpx.AsyncClient(base_url=app, headers=HEADERS, timeout=260)  # above the app's own 240 s limit
     password = f"Sim-{random.SystemRandom().randrange(10**12)}-x"
     r = await client.post("/api/auth/register", json={"full_name": "Synthetic Student", "email": f"sim-{tag}@studyqa.test",
                                                       "password": password, "password_confirm": password})

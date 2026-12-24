@@ -474,6 +474,64 @@
     ],
     "error": "tool_error"
    }
+  },
+  {
+   "id": "h19",
+   "tags": [
+    "memory",
+    "no_model"
+   ],
+   "profile": {},
+   "earlier": [
+    [
+     "Find 5 Master's programs in Data Science in the US"
+    ],
+    [
+     "Find 5 Master's programs in Physics in Germany"
+    ]
+   ],
+   "turns": [
+    "What do you remember about data science?"
+   ],
+   "expect": {
+    "tools": [
+     {
+      "name": "recall_memory"
+     }
+    ],
+    "answer_all": [
+     "data science"
+    ],
+    "answer_none": [
+     "physics"
+    ]
+   }
+  },
+  {
+   "id": "h20",
+   "tags": [
+    "memory",
+    "edge"
+   ],
+   "profile": {},
+   "turns": [
+    "I looked at some robotics programs last month, which ones were they?"
+   ],
+   "expect": {
+    "tools": [
+     {
+      "name": "recall_memory"
+     }
+    ],
+    "allow": [
+     "program_search"
+    ],
+    "answer_any": [
+     "no ",
+     "not",
+     "don't"
+    ]
+   }
   }
  ]
 }

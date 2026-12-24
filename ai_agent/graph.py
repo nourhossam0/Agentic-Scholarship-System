@@ -178,6 +178,14 @@ def _result_lines(results: list[dict]) -> list[str]:
             lines.append(f"{data['summary']} is waiting for your approval. Press Approve in the app to do it.")
         elif name in {"scholarship_search", "scholarship_match"}:
             lines.append(_scholarship_summary(name, data))
+        elif name == local_tools.RECALL_TOOL_NAME:
+            found = data["memories"]
+            if not found:
+                lines.append("I have no earlier searches saved for you.")
+                continue
+            lines.append("Earlier you looked at:" if data["method"] == "matching" else "Nothing saved matches that wording. Your most recent look-ups:")
+            lines.append("\n".join(f"- {m['created_at']}: {m['summary']} (from \"{m['conversation']}\")" for m in found))
+            lines.append("I keep names and filters only. Ask me to open one for its current fees and deadlines.")
         elif name == "program_comparison":
             ranking = data.get("ranking")
             criteria = data.get("ranking_criteria") or []
@@ -257,10 +265,13 @@ def _planned_response(state: StudentState) -> str:
 
 
 def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=None):
-    tools = toolbox.langchain_tools() + [local_tools.langchain_tool()]
+    tools = toolbox.langchain_tools() + [local_tools.langchain_tool(), local_tools.recall_tool()]
     tool_names = {t.name for t in tools}
     schemas = {t.name: len(json.dumps(convert_to_openai_tool(t), ensure_ascii=False, default=str).encode("utf-8")) for t in tools}
     bound = {}
+
+    def read_only_tool(name: str) -> bool:
+        return name == local_tools.RECALL_TOOL_NAME or toolbox.is_read_only(name)
 
     def model_for(names: set[str]):
         if not names:
@@ -283,13 +294,13 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
             required = {planned}
             if plan["eligibility_count"] is not None:
                 required.add("eligibility")
-            if not required <= tool_names or not all(toolbox.is_read_only(name) for name in required):
+            if not required <= tool_names or not all(read_only_tool(name) for name in required):
                 plan = None
             else:
                 try:
                     if planned == "program_search":
                         ProgramSearchInput.model_validate(plan["arguments"])
-                    if not toolbox.prepare(planned, plan["arguments"], student_id).ok:
+                    if planned in toolbox.tools and not toolbox.prepare(planned, plan["arguments"], student_id).ok:
                         plan = None
                 except ValidationError:
                     plan = None
@@ -403,18 +414,20 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         for call in last.tool_calls:
             name, args = call["name"], call.get("args") or {}
             started = time.monotonic()
-            read_only = toolbox.is_read_only(name)
+            read_only = read_only_tool(name)
             prepared = None
             defaults = {}
             if name == local_tools.SAVE_TOOL_NAME:
                 prepared = validate_arguments(args, local_tools.schema())
+            elif name == local_tools.RECALL_TOOL_NAME:
+                prepared = validate_arguments(args, local_tools.RECALL_SCHEMA)
             elif name in toolbox.tools and name in tool_names:
                 prepared = toolbox.prepare(name, args, state["student_id"])
                 defaults = {k: v["default"] for k, v in toolbox.tools[name].input_schema.get("properties", {}).items()
                             if "default" in v}
             prior = None
             for entry in reversed(results):
-                if read_only and not toolbox.is_read_only(entry["name"]):
+                if read_only and not read_only_tool(entry["name"]):
                     break  # reads after a possible write must observe fresh data
                 same_args = entry.get("raw_arguments") == args or (
                     prepared is not None and prepared.ok and entry["ok"]
@@ -457,6 +470,9 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
                         res = ToolCallResult(name, clean_args, ok, data=data, error=error, repairs=repairs)
                         if ok and data:
                             extracted.update(data.get("saved") or {})
+                    elif name == local_tools.RECALL_TOOL_NAME:
+                        ok, data, error, repairs, clean_args = await local_tools.recall_memory(state["user_id"], args)
+                        res = ToolCallResult(name, clean_args, ok, data=data, error=error, repairs=repairs)
                     elif name in tool_names:
                         res = await toolbox.call(name, args, state["student_id"])
                     else:

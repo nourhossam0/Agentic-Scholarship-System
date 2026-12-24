@@ -477,7 +477,7 @@ async function chatPage(convId) {
 
 const TOOL_LABEL = {
   program_search: "Searching programs", get_program_details: "Reading program details", eligibility: "Checking eligibility",
-  program_comparison: "Comparing programs", save_student_information: "Saving your information", profile_extraction: "Checking values",
+  program_comparison: "Comparing programs", recall_memory: "Recalling earlier work", save_student_information: "Saving your information", profile_extraction: "Checking values",
   scholarship_search: "Searching scholarships", scholarship_match: "Matching scholarships", read_document: "Checking a document",
   create_application: "Creating application", get_application_status: "Reading application", update_application_status: "Preparing status change",
   manage_application_documents: "Updating documents", get_application_deadlines: "Reading deadlines", cancel_application_action: "Cancelling",
@@ -501,6 +501,7 @@ function cardHtml(c) {
   if (c.type === "comparison") return `<details><summary class="small muted">Comparison table</summary>${comparisonHtml(c.data)}</details>`;
   if (c.type === "eligibility") return `<details><summary class="small muted">Eligibility details — ${esc(c.data.program?.name || "")}</summary>${eligibilityHtml(c.data)}</details>`;
   if (c.type === "scholarships") return scholarshipListHtml(c.items, c.not_eligible);
+  if (c.type === "memory") return c.items.length ? `<p class="small muted">Sources: ${c.items.map((m) => `<a href="#/chat/${esc(m.conversation_id)}">${esc(m.conversation)}, ${esc(m.created_at)}</a>`).join(" · ")}</p>` : "";
   if (c.type === "document") return `<p class="small"><span class="chip ${c.data.status === "accepted" ? "ok" : "bad"}">${c.data.status === "accepted" ? "Document checked" : "Document blocked"}</span> ${esc(c.data.file_name)}</p>`;
   if (c.type === "escalation") return escalationHtml(c);
   if (c.type === "approval") return h`<div class="approval" data-action="${esc(c.action_id)}"><strong>Approval needed</strong>
@@ -539,11 +540,18 @@ async function oversightPage() {
     ${open.length ? open.map((x) => `<div class="card" style="margin-bottom:12px">${escalationHtml(x.details)}
       <form class="row" data-review="${x.escalation_id}"><input name="resolution" required maxlength="500" placeholder="What did you find out?" aria-label="Resolution">
       <button class="btn small" type="submit">Mark as resolved</button></form></div>`).join("") : `<div class="card empty">Nothing is waiting.</div>`}
+    <h2>What the assistant remembers</h2>
+    <div class="card"><p class="small muted">Names and search filters from your look-ups. Each record is deleted after 180 days, or with its conversation.</p>
+      ${d.memories.length ? `<table class="cmp">${d.memories.map((m) => `<tr><td class="small muted">${esc(m.created_at)}</td><td class="small"><a href="#/chat/${esc(m.conversation_id)}">${esc(m.summary)}</a></td>
+      <td><button class="btn light small" type="button" data-forget="${m.memory_id}">Forget</button></td></tr>`).join("")}</table>` : `<div class="empty">Nothing saved yet.</div>`}</div>
     <h2>Activity</h2>
     <div class="card">${d.activity.length ? `<table class="cmp">${d.activity.map((a) => `<tr><td class="small muted">${esc(new Date(a.created_at).toLocaleString())}</td>
       <td>${label(a.actor)}</td><td>${label(a.event)}</td><td class="small">${esc(a.details.tool || a.details.reason || a.details.value || "").replace(/_/g, " ")}</td></tr>`).join("")}</table>` : `<div class="empty">No activity yet.</div>`}</div>`;
   $app.querySelectorAll("[name=autonomy]").forEach((i) => i.addEventListener("change", async () => {
     try { await api("/api/oversight/autonomy", { method: "PUT", body: { value: i.value } }); toast("Setting saved"); } catch (e) { toast(e.message); }
+  }));
+  $app.querySelectorAll("[data-forget]").forEach((b) => b.addEventListener("click", async () => {
+    try { await api(`/api/oversight/memories/${b.dataset.forget}`, { method: "DELETE" }); oversightPage(); } catch (e) { toast(e.message); }
   }));
   $app.querySelectorAll("[data-review]").forEach((f) => f.addEventListener("submit", async (ev) => {
     ev.preventDefault();

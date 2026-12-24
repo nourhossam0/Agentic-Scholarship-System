@@ -97,6 +97,7 @@ def summarise(records: list[dict]) -> dict:
     for r in records:
         by_case.setdefault(r["id"], []).append(r["passed"])
     out["unstable_cases"] = sorted(k for k, v in by_case.items() if len(set(v)) > 1)
+    out["runner_errors"] = sum((r.get("error") or {}).get("code") == "runner_error" for r in records)
     out["failing_cases"] = sorted(k for k, v in by_case.items() if not any(v))
     seconds = sorted(r["seconds"] for r in records)
     out["seconds"] = {"p50": seconds[len(seconds) // 2], "p95": seconds[min(len(seconds) - 1, int(.95 * len(seconds)))]}
