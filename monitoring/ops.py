@@ -1,5 +1,6 @@
 """Work with the live monitoring stack (Grafana at http://localhost:3000).
 
+python monitoring/ops.py verify                 check that traces, metrics, logs, dashboard and alerts exist
 python monitoring/ops.py alerts --watch 300     print and save every alert state change
 python monitoring/ops.py baseline               save the current request mix as the drift baseline
 python monitoring/ops.py drift                  PSI of the recent request mix and KS of turn times against the baseline
@@ -156,6 +157,31 @@ def synthetic_messages(label: str | None, seed: int) -> list[str] | None:
     return match.turns if match else None
 
 
+def verify() -> int:
+    """Confirm that traces, metrics, logs, the dashboard and the alert rules are all there."""
+    def checks() -> dict[str, bool]:
+        end = int(time.time())
+        def ok(fn) -> bool:  # noqa: ANN001
+            try:
+                return bool(fn())
+            except (httpx.HTTPError, KeyError):
+                return False
+        return {
+            "metrics": ok(lambda: prom("sum(studyqa_turns_total)")),
+            "traces": ok(lambda: get("/api/datasources/proxy/uid/tempo/api/search", q='{name="chat.turn"}', start=end - 3600, end=end).get("traces")),
+            "logs": ok(lambda: get("/api/datasources/proxy/uid/loki/loki/api/v1/query_range", query='{service_name="studyqa"}', limit=1)["data"]["result"]),
+            "dashboard": ok(lambda: get("/api/dashboards/uid/studyqa")["dashboard"]["panels"]),
+            "alert rules": ok(lambda: len(alert_states()) >= 3),
+        }
+    for _ in range(12):
+        result = checks()
+        if all(result.values()):
+            break
+        time.sleep(5)
+    print(json.dumps(result, indent=1))
+    return 0 if all(result.values()) else 1
+
+
 def save(name: str, data: dict) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / f"{name}-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}.json"
@@ -165,12 +191,14 @@ def save(name: str, data: dict) -> None:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=("alerts", "baseline", "drift", "export-failures"))
+    p.add_argument("command", choices=("verify", "alerts", "baseline", "drift", "export-failures"))
     p.add_argument("--watch", type=int, default=0, help="seconds to keep watching alerts")
     p.add_argument("--minutes", type=int, default=10, help="length of the traffic window")
     p.add_argument("--limit", type=int, default=20)
     p.add_argument("--seed", type=int, default=7)
     a = p.parse_args()
+    if a.command == "verify":
+        return verify()
     if a.command == "alerts":
         return watch(a.watch)
     if a.command == "drift":

@@ -1,0 +1,61 @@
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: {POSTGRES_USER: ci, POSTGRES_PASSWORD: ci-only, POSTGRES_DB: studyqa}
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U ci" --health-interval 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql://ci:ci-only@127.0.0.1:5432/studyqa
+      DATABASE_URL: postgresql://ci:ci-only@127.0.0.1:5432/studyqa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt && playwright install --with-deps chromium
+      - name: Load the catalogue and migrate
+        run: |
+          psql "$DATABASE_URL" -q -v ON_ERROR_STOP=1 -f db/seed/01_schema.sql -f db/seed/02_catalogue.sql
+          python db/migrate.py
+          python scripts/load_scholarships.py
+      - run: python -m pytest -q -m "not llm"
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - run: python scripts/scan_secrets.py
+
+  stack:   # the same one command a grader runs, then the evaluation gate against it
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: docker compose up -d --build --wait --wait-timeout 300
+      - name: Evaluation gate (cases that need no language model)
+        run: python -m evals.run --split all --no-model --check
+      - name: Traffic with injected faults
+        run: docker compose run --rm simulator --sessions 60
+      - name: Traces and metrics arrived
+        run: python monitoring/ops.py verify
+      - if: failure()
+        run: docker compose logs --tail 200
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: evaluation, path: evals/results}
