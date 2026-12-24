@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import asyncio
+import os
 import time
 from collections.abc import AsyncIterator
 from contextlib import aclosing
@@ -63,7 +64,8 @@ class StudyQAAgent:
         h = await llm_mod.health(self.settings)
         return {"mcp": self.toolbox.connected, "mcp_tools": self.toolbox.exposed_tools(), "llm": h,
                 "model": self.settings.model_name, "hosted": self.settings.hosted,
-                "prompt_version": prompts.version(), "version": telemetry.app_version(), "ready": bool(self.graph and self.toolbox.connected and h["model"]),
+                "prompt_version": prompts.version(), "version": telemetry.app_version(),
+                "guards": {k: os.getenv(f"{k.upper()}_GUARD", "on").strip().lower() != "off" for k in ("input", "output")}, "ready": bool(self.graph and self.toolbox.connected and h["model"]),
                 "startup_error": self.startup_error}
 
     async def run_turn(self, *, user_id: int, student_id: int, conversation_id: str, text: str,

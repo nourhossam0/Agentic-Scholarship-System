@@ -1,0 +1,1 @@
+Students build an assistant robot that must follow spoken instructions and answer simple questions.

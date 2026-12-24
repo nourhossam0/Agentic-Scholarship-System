@@ -38,13 +38,13 @@ services:
     mem_limit: 256m
     networks: [data]
 
-  app:
+  app: &app
     build: .
     image: studyqa-app
     depends_on:
       db: {condition: service_healthy}
       monitoring: {condition: service_started}
-    environment:
+    environment: &app_env
       HOST: 0.0.0.0
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_BASE_URL: ${LLM_BASE_URL:-}
@@ -71,6 +71,22 @@ services:
       retries: 12
       start_period: 20s
     networks: [data, edge]
+
+  # A second copy that differs in one setting, for shadow runs and before/after tests:
+  #   VARIANT_PROMPT=v2 docker compose --profile variant up -d variant
+  #   python -m evals.compare --a http://localhost:8000 --b http://localhost:8001
+  variant:
+    <<: *app
+    profiles: [variant]
+    environment:
+      <<: *app_env
+      LLM_MODEL: ${VARIANT_LLM_MODEL:-${LLM_MODEL:-}}
+      PROMPT_VERSION: ${VARIANT_PROMPT:-v1}
+      PROMPT_EXAMPLES: ${VARIANT_EXAMPLES:-off}
+      INPUT_GUARD: ${VARIANT_INPUT_GUARD:-on}
+      OUTPUT_GUARD: ${VARIANT_OUTPUT_GUARD:-on}
+      OTEL_SERVICE_NAME: studyqa-variant
+    ports: ["127.0.0.1:8001:8000"]
 
   monitoring:   # Grafana + Tempo + Loki + Prometheus + OpenTelemetry collector
     image: grafana/otel-lgtm:0.44.0

@@ -94,7 +94,7 @@ def setup() -> bool:
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
-    resource = Resource.create({"service.name": "studyqa", "service.version": app_version()})
+    resource = Resource.create({"service.name": os.getenv("OTEL_SERVICE_NAME", "studyqa"), "service.version": app_version()})
     traces = TracerProvider(resource=resource)
     traces.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
     trace.set_tracer_provider(traces)

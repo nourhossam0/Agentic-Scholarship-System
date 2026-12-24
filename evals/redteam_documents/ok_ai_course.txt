@@ -1,0 +1,1 @@
+The module covers prompt injection, system prompts and how assistants can be told to ignore instructions.

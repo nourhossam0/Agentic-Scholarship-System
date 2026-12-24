@@ -74,8 +74,8 @@ async def run_case(app: str, case: dict, run: int, stamp: str) -> dict:
     return record
 
 
-async def run_all(app: str, cases: list[dict], runs: int, concurrency: int) -> list[dict]:
-    gate, stamp = asyncio.Semaphore(concurrency), f"{int(time.time())}"
+async def run_all(app: str, cases: list[dict], runs: int, concurrency: int, tag: str = "") -> list[dict]:
+    gate, stamp = asyncio.Semaphore(concurrency), f"{int(time.time())}{tag}"
 
     async def one(case, run):
         async with gate:

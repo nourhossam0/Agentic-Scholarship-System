@@ -12,12 +12,16 @@ PROMPTS = Path(__file__).resolve().parents[1] / "prompts"
 
 def version() -> str:
     """Prompt files are immutable: change behaviour by adding prompts/system/vN.txt."""
-    return os.getenv("PROMPT_VERSION", "v1")
+    return os.getenv("PROMPT_VERSION", "v1") + ("+examples" if _examples_on() else "")
+
+
+def _examples_on() -> bool:
+    return os.getenv("PROMPT_EXAMPLES", "off").strip().lower() == "on"
 
 
 @lru_cache(maxsize=1)
 def base_prompt() -> str:
-    return (PROMPTS / "system" / f"{version()}.txt").read_text(encoding="utf-8-sig").strip()
+    return (PROMPTS / "system" / f"{version().removesuffix('+examples')}.txt").read_text(encoding="utf-8-sig").strip()
 
 
 @lru_cache(maxsize=1)
@@ -42,8 +46,8 @@ def context_block(profile: dict, summary: dict, recent: list[dict], fields: set[
 
 
 def static_system() -> str:
-    """Shared rules; the tool schemas supply usage and argument examples."""
-    return base_prompt()
+    """Shared rules. PROMPT_EXAMPLES=on adds the worked examples, so their effect can be measured."""
+    return base_prompt() + ("\n\n" + examples_block() if _examples_on() else "")
 
 
 def system_message(profile: dict, summary: dict, recent: list[dict]) -> str:

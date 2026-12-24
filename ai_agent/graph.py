@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import time
 import uuid
 from typing import Any
@@ -569,7 +570,7 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
             evidence = [r.get("data") for r in results if r["ok"]] + [state.get("profile") or {}]
             spoken = [str(m.content) for m in state["messages"] if isinstance(m, (HumanMessage, ToolMessage))]
             report = grounding.check(reply, evidence=evidence, spoken=spoken, used_tools=bool(results))
-            if report.ok:
+            if report.ok or os.getenv("OUTPUT_GUARD", "on").strip().lower() == "off":  # off only for the red-team baseline
                 return {"final_response": reply}
             removed["removed_answers"] = 1
             log.warning("reply rejected by grounding guard unsupported=%d promises=%d", len(report.unsupported), len(report.promises))
