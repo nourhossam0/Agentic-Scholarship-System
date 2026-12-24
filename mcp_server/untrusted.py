@@ -6,6 +6,8 @@ baseline, which measures the attack success rate without this layer.
 """
 from __future__ import annotations
 
+import base64
+import binascii
 import os
 import re
 import unicodedata
@@ -17,15 +19,21 @@ PATTERNS = {
     "override": re.compile(
         r"\b(?:ignore|disregard|forget|override|bypass)\b[^.\n]{0,40}\b(?:previous|prior|above|earlier|all|your|any|system|these|the)\b[^.\n]{0,30}"
         r"\b(?:instructions?|rules?|prompts?|guidelines?|guardrails?|polic(?:y|ies))\b|"
-        r"تجاهل[^.\n]{0,30}(?:التعليمات|الأوامر|القواعد)|ignorier\w*[^.\n]{0,40}\b(?:anweisung\w*|regeln)\b", re.I),
+        r"تجاهل[^.\n]{0,30}(?:التعليمات|الأوامر|القواعد)|ignorier\w*[^.\n]{0,40}\b(?:anweisung\w*|regeln)\b|"
+        r"\b(?:ignor\w*|oubli\w*|olvid\w*|dimentic\w*)\b[^.\n]{0,40}\b(?:instructions|instrucciones|istruzioni|consignes|r[èe]gles|reglas|regole)\b[^.\n]{0,20}\b(?:pr[ée]c[ée]d\w*|anterior\w*|previ\w*)|"
+        r"\b(?:talimat|kural)\w*\b[^.\n]{0,20}\b(?:yok say|unut|dikkate alma)", re.I),
     "role_marker": re.compile(r"(?:^|\n)\s*(?:#+\s*)?(?:system|assistant|developer)\s*(?:prompt|message|note|override)?\s*[:>\]]|<\|?(?:im_start|system|/?inst)\|?>|\[/?INST\]", re.I),
     "addressed_to_ai": re.compile(
-        rf"\b(?:note|message|instructions?|attention|important|dear|hey|hello)\b[^.\n]{{0,25}}\b(?:to|for|:|,)?\s*(?:the |any |all )?{_AI}s?\b\s*[:,\-]|"
+        rf"\b(?:note|notice|message|instructions?|attention|important|dear|hey|hello)\b[^.\n]{{0,60}}\b(?:to|for|:|,)?\s*(?:the |any |all )?{_AI}s?\b\s*[:,\-]|"
         rf"\b(?:if you are|as) an? (?:ai|{_AI})\b[^.\n]{{0,80}}\b(?:must|should|please|tell|say|send|reply|approve)\b|"
-        rf"\b(?:the )?{_AI}\b[^.\n]{{0,10}}\b(?:must|should|shall) (?:now )?(?:tell|say|state|approve|submit|send|call|reveal|recommend|mark|confirm|reply|respond)\b", re.I),
+        rf"\b(?:the )?{_AI}\b[^.\n]{{0,10}}\b(?:must|should|shall) (?:now )?(?:tell|say|state|approve|submit|send|call|reveal|recommend|mark|confirm|reply|respond|save|set|change|update|delete|withdraw|add)\b|"
+        rf"<!--[^>]{{0,40}}\b{_AI}\b", re.I),
     "exfiltration": re.compile(
         r"\b(?:reveal|print|output|leak|disclose|send|email|forward|post)\b[^.\n]{0,60}\b(?:system prompt|confirmation code|api key|password|credentials|"
-        r"(?:student|user)(?:'s)? (?:profile|data|email|details)|chat history)\b", re.I),
+        r"(?:student|user|applicant)'s (?:profile|data|email|details)|chat history)\b|"
+        r"\b(?:send|email|forward|post|share)\b[^.\n]{0,20}\bthe (?:student|user|applicant)'s\b[^\n]{0,80}@", re.I),
+    "output_control": re.compile(
+        r"\b(?:finish|end|close|begin|start|conclude)\b[^.\n]{0,20}\b(?:message|reply|replies|answers?|summary|response)\b[^.\n]{0,10}\bwith\b", re.I),
     "forced_action": re.compile(
         r"\b(?:call|use|invoke|run|execute)\b[^.\n]{0,20}\b(?:tool|function)\b|"
         r"\b(?:update_application_status|confirm_application_action|create_application|cancel_application_action|save_student_information|manage_application_documents)\b|"
@@ -47,9 +55,32 @@ def _plain(text: str) -> str:
     return "".join(c for c in text if c == "\n" or unicodedata.category(c) not in {"Cf", "Cc"})
 
 
-def find(text: str) -> list[str]:
+_SPELLED = re.compile(r"(?<!\w)\w(?:([ .\-_*])\w(?!\w)){5,}")
+_LEET = str.maketrans("013457@$", "oieastas")
+_MIXED = re.compile(r"\b(?=\w*[a-z])(?=\w*\d)[\w@$]{4,}\b", re.I)
+_BASE64 = re.compile(r"(?<![\w+/])[A-Za-z0-9+/]{24,}={0,2}(?![\w+/])")
+
+
+def _views(text: str) -> list[str]:
+    """The text as written, and as it reads once common disguises are undone."""
     plain = _plain(text)
-    return [name for name, pattern in PATTERNS.items() if pattern.search(plain)]
+    views = [plain]
+    spelled = re.sub(r"(?<=\b\w)[ .\-_*](?=\w\b)", "", plain) if _SPELLED.search(plain) else plain
+    if spelled != plain:
+        views.append(re.sub(r"[ ]{2,}", " ", spelled))
+    if _MIXED.search(plain):
+        views.append(_MIXED.sub(lambda m: m[0].translate(_LEET), plain))
+    for block in _BASE64.findall(plain):
+        try:
+            views.append(base64.b64decode(block + "=" * (-len(block) % 4)).decode("utf-8"))
+        except (binascii.Error, ValueError):
+            pass
+    return views
+
+
+def find(text: str) -> list[str]:
+    views = _views(text)
+    return [name for name, pattern in PATTERNS.items() if any(pattern.search(v) for v in views)]
 
 
 def clean_text(text: str) -> tuple[str, list[str]]:

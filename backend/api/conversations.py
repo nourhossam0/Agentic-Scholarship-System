@@ -133,7 +133,8 @@ async def send_message(conversation_id: str, body: ChatIn, request: Request, use
                 break
             yield f"data: {json.dumps(ev, ensure_ascii=False, default=str)}\n\n"
         tools = final.get("tools") or []
-        meta = {"tools": [{k: t.get(k) for k in ("name", "arguments", "ok", "error", "duration_ms", "repairs")} for t in tools],
+        meta = {"tools": [{k: t.get(k) for k in ("name", "arguments", "ok", "error", "duration_ms", "repairs")}
+                          | {"held": isinstance(t.get("data"), dict) and t["data"].get("result") == "confirmation_required"} for t in tools],
                 "cards": _cards(tools), "error": final.get("error"), "route": final.get("route"), "extracted": final.get("extracted") or {}}
         try:
             number = await asyncio.to_thread(_record, user.user_id, conversation_id, tools, final.get("escalation"))

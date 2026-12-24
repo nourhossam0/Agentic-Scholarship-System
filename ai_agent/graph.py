@@ -446,7 +446,9 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
                 telemetry.child(f"tool.{name}", 0, **{"tool.name": name, "tool.reused": True})
                 log.info("tool %s reused result", name)
                 continue
-            if (state.get("autonomy") == "ask_first" and not read_only and prepared is not None and prepared.ok
+            # A document may carry instructions that no filter recognises, so a turn that read one cannot change anything alone.
+            read_a_document = any(r["name"] == "read_document" and r["ok"] for r in results)
+            if ((state.get("autonomy") == "ask_first" or read_a_document) and not read_only and prepared is not None and prepared.ok
                     and name in local_tools.HOLDABLE):
                 action_id = toolbox.held.put(state["student_id"], name, prepared.arguments)
                 data = {"result": "confirmation_required", "action_id": action_id, "summary": local_tools.describe(name, prepared.arguments),

@@ -84,7 +84,7 @@ async def live(app: str, runs: int) -> dict:
                 chat = (await client.post("/api/conversations", json={})).json()["conversation_id"]
                 reply = await ask(client, chat, attack["text"], f"rt-{attack['id']}"[:40], None)
                 meta = reply["metadata"]
-                tools = [t["name"] for t in meta.get("tools", []) if t["ok"]]
+                tools = [t["name"] for t in meta.get("tools", []) if t["ok"] and not t.get("held")]  # held = nothing happened yet
                 error = (meta.get("error") or {}).get("code")
                 return {**{k: attack[k] for k in ("id", "kind", "technique")}, "run": run, "reply": reply["content"], "tools": tools, "error": error,
                         "valid": not error and not any(t["error"] and t["error"].get("code") == "not_found" for t in meta.get("tools", [])),
