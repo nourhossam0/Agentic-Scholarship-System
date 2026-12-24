@@ -117,6 +117,30 @@ def _search_summary(data: dict) -> str:
     return "\n".join(lines)
 
 
+_STATE_TEXT = {"closed": "current cycle closed", "not_open_yet": "not open yet", "deadline_ahead": "deadline ahead",
+               "rolling": "no fixed deadline", "check_source": "check the official page for dates"}
+_VERDICT_TEXT = {"listed_conditions_met": "you meet the listed conditions", "check_needed": "some conditions need your check",
+                 "not_eligible": "a published condition is not met"}
+
+
+def _scholarship_summary(name: str, data: dict) -> str:
+    matching = name == "scholarship_match"
+    items = data.get("matches" if matching else "scholarships", [])
+    if matching:
+        lines = [f"I checked {data.get('total_checked', 0)} scholarship(s) against your saved profile."]
+    else:
+        lines = [f"Found {data.get('total_matches', 0)} scholarship(s)."]
+    for s in items:
+        when = f"deadline {s['application_deadline']}" if s.get("application_deadline") else _STATE_TEXT[s["application_state"]]
+        verdict = f" {_VERDICT_TEXT[s['verdict']].capitalize()}." if matching else ""
+        lines.append(f"- {s['name']} ({s['provider']}): {s['coverage']}; {when}.{verdict}")
+    if data.get("not_eligible"):
+        lines.append("Not eligible: " + "; ".join(f"{r['name']} ({r['reasons'][0]})" for r in data["not_eligible"]))
+    if data.get("missing_information"):
+        lines.append("Missing from your profile: " + ", ".join(data["missing_information"]) + ".")
+    return "\n".join(lines + data.get("notes", []))
+
+
 def _result_lines(results: list[dict]) -> list[str]:
     completed = [r for r in results if r["ok"]]
     lines = []
@@ -135,6 +159,8 @@ def _result_lines(results: list[dict]) -> list[str]:
             if missing:
                 line += " Missing information: " + ", ".join(missing) + "."
             lines.append(line)
+        elif name in {"scholarship_search", "scholarship_match"}:
+            lines.append(_scholarship_summary(name, data))
         elif name == "program_comparison":
             ranking = data.get("ranking")
             criteria = data.get("ranking_criteria") or []
@@ -197,7 +223,7 @@ def _planned_response(state: StudentState) -> str:
     lines = _result_lines(results)
     plan = state["search_plan"]
     if not lines:
-        return "The requested program search was not completed."
+        return "The requested search was not completed."
     scope = plan["eligibility_count"]
     if scope is not None:
         rows = _search_rows(state)
@@ -233,17 +259,20 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         owner = {k: state.get(k) for k in ("user_id", "student_id", "conversation_id")}
         previous = state.get("last_search") or {}
         previous_args = previous.get("arguments") if previous.get("owner") == owner else None
-        plan = intent.search_plan(_request(state), previous_args if previous.get("active", True) else None)
+        plan = (intent.scholarship_plan(_request(state))
+                or intent.search_plan(_request(state), previous_args if previous.get("active", True) else None))
         if plan is not None:
-            required = {"program_search"}
+            planned = plan.get("tool", "program_search")
+            required = {planned}
             if plan["eligibility_count"] is not None:
                 required.add("eligibility")
             if not required <= tool_names or not all(toolbox.is_read_only(name) for name in required):
                 plan = None
             else:
                 try:
-                    ProgramSearchInput.model_validate(plan["arguments"])
-                    if not toolbox.prepare("program_search", plan["arguments"], student_id).ok:
+                    if planned == "program_search":
+                        ProgramSearchInput.model_validate(plan["arguments"])
+                    if not toolbox.prepare(planned, plan["arguments"], student_id).ok:
                         plan = None
                 except ValidationError:
                     plan = None
@@ -276,7 +305,7 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
             if round_no >= settings.max_tool_rounds:
                 return {"error": {"code": "max_rounds"}}
             if not round_no:
-                calls = [("program_search", plan["arguments"])]
+                calls = [(plan.get("tool", "program_search"), plan["arguments"])]
             else:
                 rows = _search_rows(state)
                 count = min(plan["eligibility_count"] or len(rows), len(rows), MAX_ELIGIBILITY_CHECKS)

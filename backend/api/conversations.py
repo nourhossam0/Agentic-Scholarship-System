@@ -77,6 +77,9 @@ def _cards(tools: list[dict]) -> list[dict]:
             cards.append({"type": "comparison", "data": d})
         elif name == "eligibility":
             cards.append({"type": "eligibility", "data": d})
+        elif name in ("scholarship_search", "scholarship_match"):
+            cards.append({"type": "scholarships", "items": d.get("matches") if name == "scholarship_match" else d.get("scholarships", []),
+                          "not_eligible": d.get("not_eligible") or [], "closed_hidden": d.get("closed_hidden")})
         elif name == "update_application_status" and d.get("result") == "confirmation_required":
             cards.append({"type": "approval", "action_id": d.get("action_id"), "summary": d.get("summary"),
                           "expires_at": d.get("expires_at")})

@@ -1,0 +1,1236 @@
+{
+ "note": "Every excerpt is copied from the official page at source_url. confirmed_by and confirmed_on are filled in only by a person who opened the page.",
+ "sources": {
+  "aga": {
+   "url": "https://the.akdn/en/what-we-do/developing-human-capacity/education/international-scholarships",
+   "retrieved_at": "2026-12-24T15:07:46Z",
+   "text_sha256": "26afcebb535a2e6cd3e8da1fc85feac73b88b34f48cf08b7866521e3b319c401"
+  },
+  "boell": {
+   "url": "https://www.boell.de/en/applying-scholarship",
+   "retrieved_at": "2026-12-24T15:06:44Z",
+   "text_sha256": "a3e021da5a9e63d1e79c9b2dfa9a5a0ef679689ed74231e4162b70dec434acec"
+  },
+  "chev_cover": {
+   "url": "https://www.chevening.org/faqs/what-does-a-chevening-scholarship-cover/",
+   "retrieved_at": "2026-12-24T15:06:45Z",
+   "text_sha256": "519660e88ae2ee8c3d18d9e43e65d00dc7ae30777657aaf042592718f322975f"
+  },
+  "chev_elig2": {
+   "url": "https://www.chevening.org/resource-hub/guidance/eligibility/",
+   "retrieved_at": "2026-12-24T15:09:41Z",
+   "text_sha256": "53dacaebd2e5ee604185ed8be8ce9ba033aec8f2f058528725b80267f294d844"
+  },
+  "chev_time": {
+   "url": "https://www.chevening.org/scholarships/application-timeline/",
+   "retrieved_at": "2026-12-24T15:06:46Z",
+   "text_sha256": "e9273a0ecb4ea00dba3cd77c810fc46f39f43122eb8f861b9c8d1bfec0d83fc9"
+  },
+  "csc_master": {
+   "url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/",
+   "retrieved_at": "2026-12-24T15:06:44Z",
+   "text_sha256": "dea5358751fcb2f99aa0bc81ab3fe6833e5982aeb254d25f188c38e180e2b236"
+  },
+  "csc_shared": {
+   "url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships-applications/",
+   "retrieved_at": "2026-12-24T15:06:45Z",
+   "text_sha256": "8a0a47e078e9dcad42e9446660b6c69d18456569e42248b0488e5e310c7fa3c6"
+  },
+  "deutsch": {
+   "url": "https://www.deutschlandstipendium.de/deutschlandstipendium/de/studierende/haeufig-gestellte-fragen/haeufig-gestellte-fragen.html",
+   "retrieved_at": "2026-12-24T15:07:13Z",
+   "text_sha256": "7f9d157a43f801766ed92afb438dfe6597b133b03537e8c93c45b77018f76690"
+  },
+  "fulb": {
+   "url": "https://fulbright-egypt.org/program/student/",
+   "retrieved_at": "2026-12-24T15:06:44Z",
+   "text_sha256": "406a74e4e69a59c144883c87d5b42f9c3a288233cbb51a3b105ce84a741cf3c4"
+  },
+  "kas": {
+   "url": "https://www.kas.de/en/web/begabtenfoerderung-und-kultur/international-talent-development",
+   "retrieved_at": "2026-12-24T15:06:47Z",
+   "text_sha256": "dc98d520d1c2a98bde80ec5bd1cc00e1d19dabb94d303b54c27aec3b40300f6a"
+  },
+  "leeds_ex": {
+   "url": "https://www.leeds.ac.uk/scholarship/12/masters-international-excellence-scholarships",
+   "retrieved_at": "2026-12-24T15:10:36Z",
+   "text_sha256": "eea804a5e524310651f601b953dc97d58d3952766aa600718c96ff00f2172cb6"
+  },
+  "leeds_reg": {
+   "url": "https://www.leeds.ac.uk/scholarship/14/masters-international-regional-scholarships",
+   "retrieved_at": "2026-12-24T15:10:36Z",
+   "text_sha256": "c3b2b80420614bde68b91b45a6d4457528f4b2a10e79ebc9632f3479f7e159d8"
+  },
+  "lse": {
+   "url": "https://www.lse.ac.uk/study-at-lse/Graduate/fees-and-funding/secure/graduate-support-scheme",
+   "retrieved_at": "2026-12-24T15:09:44Z",
+   "text_sha256": "ccf55f68ffe7f10d78ad3e9c9c20998fc1560d201b480d9142711f4e3de41018"
+  },
+  "naumann": {
+   "url": "https://www.freiheit.org/node/23510",
+   "retrieved_at": "2026-12-24T15:07:58Z",
+   "text_sha256": "554a49d0ae6e77c360df46fec2c5afa45a2d170d3f04876fb557ed9b249180d4"
+  },
+  "rosa": {
+   "url": "https://www.rosalux.de/en/foundation/studienwerk",
+   "retrieved_at": "2026-12-24T15:07:54Z",
+   "text_sha256": "06359b4dcfcee938207cb9e40b8e8470a97068613e910d5579b528477502bf9d"
+  },
+  "rosa_ms": {
+   "url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship",
+   "retrieved_at": "2026-12-24T15:10:38Z",
+   "text_sha256": "cc64ff1fead7eff9d1b71f3ef4b8dc11b7e3a4d6900fd333ec76f5cfce9b896e"
+  },
+  "shef27": {
+   "url": "https://sheffield.ac.uk/international/fees-and-funding/scholarships/postgraduate/2027",
+   "retrieved_at": "2026-12-24T15:10:38Z",
+   "text_sha256": "6f44cf66395ce1177cbe24d5f4fa290a24bce74e490897884d43b2cb82f1a30f"
+  },
+  "tum_d": {
+   "url": "https://www.tum.de/en/studies/fees-and-financial-aid/scholarships/tum-scholarships/deutschlandstipendium/application",
+   "retrieved_at": "2026-12-24T15:06:45Z",
+   "text_sha256": "e647b1f6f676e58ea92f4d2f6784960c557eae1e377d96b5f26cca913d00e630"
+  },
+  "wm_great": {
+   "url": "https://www.westminster.ac.uk/study/fees-and-funding/scholarships/great-scholarships",
+   "retrieved_at": "2026-12-24T15:09:35Z",
+   "text_sha256": "bbfc6197ce6ec4a8f140ea8fd6473dd873abd297d9c5ff0ebebbec1a25ba5f62"
+  },
+  "wm_home": {
+   "url": "https://www.westminster.ac.uk/study/fees-and-funding/scholarships/postgraduate-sanctuary-scholarship",
+   "retrieved_at": "2026-12-24T15:10:38Z",
+   "text_sha256": "c3f53f3ceac889387bbd8f0e3c6f8d6eec16cd7b1459b2c00deae5c77e030ed3"
+  }
+ },
+ "scholarships": [
+  {
+   "slug": "chevening",
+   "name": "Chevening Scholarship",
+   "provider": "UK Foreign, Commonwealth & Development Office",
+   "study_countries": [
+    "GB"
+   ],
+   "study_levels": [
+    "Master"
+   ],
+   "coverage": "Tuition fees, monthly stipend, economy travel, visa application and allowances",
+   "cycle": "2027/28",
+   "cycle_status": "closed",
+   "university": null,
+   "amount": null,
+   "currency": null,
+   "amount_period": null,
+   "opens_on": null,
+   "application_deadline": null,
+   "deadline_note": "Applications for 2027/28 closed in October 2026. The date of the next cycle is not on the cited page.",
+   "note": null,
+   "application_url": "https://www.chevening.org/apply/",
+   "evidence": {
+    "coverage": {
+     "source_url": "https://www.chevening.org/faqs/what-does-a-chevening-scholarship-cover/",
+     "excerpt": "Payment of tuition fees"
+    },
+    "deadline": {
+     "source_url": "https://www.chevening.org/scholarships/application-timeline/",
+     "excerpt": "Please refer to your country page for the deadline. You will not be able to access the online application system after this date."
+    }
+   },
+   "conditions": [
+    {
+     "kind": "manual",
+     "label": "Citizen of a Chevening-eligible country",
+     "source_url": "https://www.chevening.org/resource-hub/guidance/eligibility/",
+     "excerpt": "Be a citizen of a Chevening-eligible country or territory."
+    },
+    {
+     "kind": "not_nationality",
+     "label": "Not a British citizen",
+     "none_of": [
+      "GB"
+     ],
+     "source_url": "https://www.chevening.org/resource-hub/guidance/eligibility/",
+     "excerpt": "Hold British or dual British citizenship"
+    },
+    {
+     "kind": "completed_bachelor",
+     "label": "Completed Bachelor's degree",
+     "source_url": "https://www.chevening.org/resource-hub/guidance/eligibility/",
+     "excerpt": "Hold an undergraduate degree that qualifies you for a UK master’s programme."
+    },
+    {
+     "kind": "manual",
+     "label": "At least two years' work experience (2,800 hours) after the Bachelor's",
+     "source_url": "https://www.chevening.org/resource-hub/guidance/eligibility/",
+     "excerpt": "Have at least two years’ work experience, acquired after completing your undergraduate degree, equivalent to 2,800 hours."
+    },
+    {
+     "kind": "manual",
+     "label": "Return to the home country for at least two years",
+     "source_url": "https://www.chevening.org/resource-hub/guidance/eligibility/",
+     "excerpt": "Commit to returning to your home country (country of award) for at least two years after your scholarship ends."
+    }
+   ],
+   "confirmed_by": null,
+   "confirmed_on": null
+  },
+  {
+   "slug": "fulbright-egypt-masters",
+   "name": "Fulbright Egyptian Student Program – Master’s Degree",
+   "provider": "Fulbright Commission in Egypt",
+   "study_countries": [
+    "US"
+   ],
+   "study_levels": [
+    "Master"
+   ],
+   "coverage": "University tuition, stipend, travel allowance, health benefits and other allowances, for up to two years",
+   "cycle": "2028/29",
+   "cycle_status": "upcoming",
+   "university": null,
+   "amount": null,
+   "currency": null,
+   "amount_period": null,
+   "opens_on": null,
+   "application_deadline": null,
+   "deadline_note": "The next cycle opens in February 2027. The exact dates are not on the cited page.",
+   "note": null,
+   "application_url": null,
+   "evidence": {
+    "coverage": {
+     "source_url": "https://fulbright-egypt.org/program/student/",
+     "excerpt": "The program provides fully funded master’s degree grants for university graduates to study in the U.S. for a maximum of two years."
+    },
+    "deadline": {
+     "source_url": "https://fulbright-egypt.org/program/student/",
+     "excerpt": "Application for AY2028-2029 will open in February 2027"
+    }
+   },
+   "conditions": [
+    {
+     "kind": "nationality",
+     "label": "Nationality",
+     "any_of": [
+      "EG"
+     ],
+     "source_url": "https://fulbright-egypt.org/program/student/",
+     "excerpt": "Egyptian citizenship."
+    },
+    {
+     "kind": "manual",
+     "label": "Residing in Egypt during application, selection and pre-departure",
+     "source_url": "https://fulbright-egypt.org/program/student/",
+     "excerpt": "Applicants must be residing in Egypt starting from the application process and throughout the selection, placement and pre-departure processes."
+    },
+    {
+     "kind": "manual",
+     "label": "Bachelor's grade: \"Good\" (humanities and social sciences) or \"Very Good\" (sciences)",
+     "source_url": "https://fulbright-egypt.org/program/student/",
+     "excerpt": "Minimum of “Very Good” for applicants in the sciences."
+    },
+    {
+     "kind": "english",
+     "label": "English test score",
+     "ielts": 6.5,
+     "toefl": 80,
+     "other_tests": "TOEFL ITP 550, Duolingo 105 and the Egyptian Universities EPT 550 are also accepted",
+     "source_url": "https://fulbright-egypt.org/program/student/",
+     "excerpt": "Academic or General IELTS – minimum overall score of 6.5"
+    },
+    {
+     "kind": "not_nationality",
+     "label": "Not a US citizen or green card holder",
+     "none_of": [
+      "US"
+     ],
+     "source_url": "https://fulbright-egypt.org/program/student/",
+     "excerpt": "U.S. citizens and green card holders and applicants are not eligible to apply."
+    }
+   ],
+   "confirmed_by": null,
+   "confirmed_on": null
+  },
+  {
+   "slug": "commonwealth-shared",
+   "name": "Commonwealth Shared Scholarship",
+   "provider": "Commonwealth Scholarship Commission in the UK",
+   "study_countries": [
+    "GB"
+   ],
+   "study_levels": [
+    "Master"
+   ],
+   "coverage": "Full tuition, approved airfare and a stipend of £1,712 per month (£2,000 in London)",
+   "cycle": "2027/28",
+   "cycle_status": "closed",
+   "university": null,
+   "amount": 1712,
+   "currency": "GBP",
+   "amount_period": "month",
+   "opens_on": null,
+   "application_deadline": "2026-12-10",
+   "deadline_note": null,
+   "note": null,
+   "application_url": null,
+   "evidence": {
+    "coverage": {
+     "source_url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships-applications/",
+     "excerpt": "Stipend (living allowance) at the rate of £1,712 per month, or £2,000 per month for those at universities in the London metropolitan area"
+    },
+    "deadline": {
+     "source_url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships-applications/",
+     "excerpt": "The closing date for applications was 16:00 GMT on Thursday 10 December 2026."
+    }
+   },
+   "conditions": [
+    {
+     "kind": "nationality",
+     "label": "Nationality",
+     "any_of": [
+      "BD",
+      "BW",
+      "BZ",
+      "DM",
+      "FJ",
+      "GA",
+      "GD",
+      "GH",
+      "GM",
+      "GY",
+      "IN",
+      "JM",
+      "KE",
+      "KI",
+      "LC",
+      "LK",
+      "LS",
+      "MS",
+      "MU",
+      "MV",
+      "MW",
+      "MY",
+      "MZ",
+      "NA",
+      "NG",
+      "NR",
+      "PG",
+      "PK",
+      "RW",
+      "SB",
+      "SH",
+      "SL",
+      "SZ",
+      "TG",
+      "TO",
+      "TV",
+      "TZ",
+      "UG",
+      "VC",
+      "VU",
+      "WS",
+      "ZA",
+      "ZM"
+     ],
+     "source_url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships-applications/",
+     "excerpt": "Be a citizen of or have been granted refugee status by an eligible Commonwealth country."
+    },
+    {
+     "kind": "completed_bachelor",
+     "label": "Completed Bachelor's degree",
+     "source_url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships-applications/",
+     "excerpt": "By September 2027, hold a first degree of at least upper second-class (2:1) honours standard"
+    },
+    {
+     "kind": "manual",
+     "label": "Upper second-class (2:1) first degree, or 2:2 plus a relevant Master's",
+     "source_url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships-applications/",
+     "excerpt": "or a lower second-class degree and a relevant postgraduate qualification"
+    },
+    {
+     "kind": "manual",
+     "label": "Unable to afford UK study without this scholarship",
+     "source_url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships-applications/",
+     "excerpt": "Be unable to afford to study in the UK without this scholarship."
+    },
+    {
+     "kind": "manual",
+     "label": "Has not studied or worked for a year or more in a high-income country",
+     "source_url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-shared-scholarships-applications/",
+     "excerpt": "Not have studied or worked for more than one (academic) year or more in a high income country"
+    }
+   ],
+   "confirmed_by": null,
+   "confirmed_on": null
+  },
+  {
+   "slug": "commonwealth-masters",
+   "name": "Commonwealth Master’s Scholarship",
+   "provider": "Commonwealth Scholarship Commission in the UK",
+   "study_countries": [
+    "GB"
+   ],
+   "study_levels": [
+    "Master"
+   ],
+   "coverage": "Full tuition, approved airfare and a stipend of £1,712 per month (£2,000 in London)",
+   "cycle": "2027/28",
+   "cycle_status": "closed",
+   "university": null,
+   "amount": 1712,
+   "currency": "GBP",
+   "amount_period": "month",
+   "opens_on": null,
+   "application_deadline": "2026-10-20",
+   "deadline_note": null,
+   "note": null,
+   "application_url": null,
+   "evidence": {
+    "coverage": {
+     "source_url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/",
+     "excerpt": "Stipend (living allowance) at the rate of £1,712 per month, or £2,000 per month for those at universities in the London metropolitan area"
+    },
+    "deadline": {
+     "source_url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/",
+     "excerpt": "The closing date for applications was 16:00 BST on Tuesday 20 October."
+    }
+   },
+   "conditions": [
+    {
+     "kind": "nationality",
+     "label": "Nationality",
+     "any_of": [
+      "BD",
+      "BW",
+      "BZ",
+      "DM",
+      "FJ",
+      "GA",
+      "GD",
+      "GH",
+      "GM",
+      "GY",
+      "IN",
+      "JM",
+      "KE",
+      "KI",
+      "LC",
+      "LK",
+      "LS",
+      "MS",
+      "MU",
+      "MV",
+      "MW",
+      "MY",
+      "MZ",
+      "NA",
+      "NG",
+      "NR",
+      "PG",
+      "PK",
+      "RW",
+      "SB",
+      "SH",
+      "SL",
+      "SZ",
+      "TG",
+      "TO",
+      "TV",
+      "TZ",
+      "UG",
+      "VC",
+      "VU",
+      "WS",
+      "ZA",
+      "ZM"
+     ],
+     "source_url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/",
+     "excerpt": "Be a citizen of or have been granted refugee status by an eligible Commonwealth country, or be a British Protected Person."
+    },
+    {
+     "kind": "completed_bachelor",
+     "label": "Completed Bachelor's degree",
+     "source_url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/",
+     "excerpt": "By September 2027, hold a first degree of at least upper second-class (2:1) honours standard"
+    },
+    {
+     "kind": "manual",
+     "label": "Upper second-class (2:1) first degree, or 2:2 plus a relevant Master's",
+     "source_url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/",
+     "excerpt": "or a lower second-class degree and a relevant postgraduate qualification"
+    },
+    {
+     "kind": "manual",
+     "label": "Unable to afford UK study without this scholarship",
+     "source_url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-masters-scholarships/",
+     "excerpt": "Be unable to afford to study in the UK without this scholarship."
+    }
+   ],
+   "confirmed_by": null,
+   "confirmed_on": null
+  },
+  {
+   "slug": "deutschlandstipendium",
+   "name": "Deutschlandstipendium",
+   "provider": "German Federal Government with private sponsors",
+   "study_countries": [
+    "DE"
+   ],
+   "study_levels": [
+    "Bachelor",
+    "Master"
+   ],
+   "coverage": "300 euros per month, independent of income",
+   "cycle": "rolling",
+   "cycle_status": "see_source",
+   "university": null,
+   "amount": 300,
+   "currency": "EUR",
+   "amount_period": "month",
+   "opens_on": null,
+   "application_deadline": null,
+   "deadline_note": "Each university sets its own application period. All nationalities can apply.",
+   "note": null,
+   "application_url": null,
+   "evidence": {
+    "coverage": {
+     "source_url": "https://www.deutschlandstipendium.de/deutschlandstipendium/de/studierende/haeufig-gestellte-fragen/haeufig-gestellte-fragen.html",
+     "excerpt": "Das Deutschlandstipendium beträgt 300 Euro pro Monat."
+    },
+    "deadline": {
+     "source_url": "https://www.deutschlandstipendium.de/deutschlandstipendium/de/studierende/haeufig-gestellte-fragen/haeufig-gestellte-fragen.html",
+     "excerpt": "Studierende können sich nach den Vorgaben der Ausschreibungen ihrer Hochschule für das Deutschlandstipendium bewerben."
+    }
+   },
+   "conditions": [
+    {
+     "kind": "manual",
+     "label": "Enrolled (or about to start) at a German university that offers it",
+     "source_url": "https://www.deutschlandstipendium.de/deutschlandstipendium/de/studierende/haeufig-gestellte-fragen/haeufig-gestellte-fragen.html",
+     "excerpt": "Studierende aller Nationalitäten und aller Fachrichtungen, die an einer staatlichen oder staatlich anerkannten Hochschule immatrikuliert sind, können sich für das Deutschlandstipendium bewerben, wenn ihre Hochschule das Deutschlandstipendium anbietet."
+    }
+   ],
+   "confirmed_by": null,
+   "confirmed_on": null
+  },
+  {
+   "slug": "tum-deutschlandstipendium",
+   "name": "TUM Deutschlandstipendium",
+   "provider": "Technical University of Munich",
+   "study_countries": [
+    "DE"
+   ],
+   "study_levels": [
+    "Bachelor",
+    "Master"
+   ],
+   "coverage": "300 euros per month",
+   "cycle": "2027/28",
+   "cycle_status": "upcoming",
+   "university": "Technical University of Munich",
+   "amount": 300,
+   "currency": "EUR",
+   "amount_period": "month",
+   "opens_on": null,
+   "application_deadline": null,
+   "deadline_note": "The next application period is in summer 2027. Exact dates are to be announced from spring 2027.",
+   "note": null,
+   "application_url": null,
+   "evidence": {
+    "coverage": {
+     "source_url": "https://www.tum.de/en/studies/fees-and-financial-aid/scholarships/tum-scholarships/deutschlandstipendium/application",
+     "excerpt": "With the TUM Deutschlandstipendium, you receive 300 euros per month"
+    },
+    "deadline": {
+     "source_url": "https://www.tum.de/en/studies/fees-and-financial-aid/scholarships/tum-scholarships/deutschlandstipendium/application",
+     "excerpt": "The next application period for the 2027/28 funding year will take place in the summer of 2027."
+    }
+   },
+   "conditions": [
+    {
+     "kind": "manual",
+     "label": "Enrolled at TUM, or has applied and holds a TUM applicant number",
+     "source_url": "https://www.tum.de/en/studies/fees-and-financial-aid/scholarships/tum-scholarships/deutschlandstipendium/application",
+     "excerpt": "You can also apply for the Deutschlandstipendium as soon as you have submitted your application for a degree program at TUM and have received an applicant number."
+    },
+    {
+     "kind": "manual",
+     "label": "Grade average of at least 2.40 on the German scale",
+     "source_url": "https://www.tum.de/en/studies/fees-and-financial-aid/scholarships/tum-scholarships/deutschlandstipendium/application",
+     "excerpt": "Enrolled students: Grade point average of at least 2.40"
+    },
+    {
+     "kind": "manual",
+     "label": "German residence and bank account when accepting",
+     "source_url": "https://www.tum.de/en/studies/fees-and-financial-aid/scholarships/tum-scholarships/deutschlandstipendium/application",
+     "excerpt": "you must be a german resident and have a german bank account"
+    }
+   ],
+   "confirmed_by": null,
+   "confirmed_on": null
+  },
+  {
+   "slug": "boell-graduate",
+   "name": "Heinrich Böll Foundation Scholarship for International Students",
+   "provider": "Heinrich-Böll-Stiftung",
+   "study_countries": [
+    "DE"
+   ],
+   "study_levels": [
+    "Master",
+    "PhD"
+   ],
+   "coverage": "Scholarship for full-time study in Germany (the amount is not on the cited page)",
+   "cycle": "Spring 2027",
+   "cycle_status": "dated",
+   "university": null,
+   "amount": null,
+   "currency": null,
+   "amount_period": null,
+   "opens_on": "2027-01-15",
+   "application_deadline": "2027-03-01",
+   "deadline_note": null,
+   "note": "The provider also says: \"Starting March 1, 2027, we will only accept applications for first-cycle programs.\" Confirm that a Master's application is still possible.",
+   "application_url": null,
+   "evidence": {
+    "coverage": {
+     "source_url": "https://www.boell.de/en/applying-scholarship",
+     "excerpt": "The Heinrich-Böll-Stiftung grants graduate and PhD scholarships to international students and PhD candidates from the EU and DAC countries."
+    },
+    "deadline": {
+     "source_url": "https://www.boell.de/en/applying-scholarship",
+     "excerpt": "Spring 2027: 15 January 2027 until 1 March 2027"
+    }
+   },
+   "conditions": [
+    {
+     "kind": "manual",
+     "label": "From an EU or DAC-list country",
+     "source_url": "https://www.boell.de/en/applying-scholarship",
+     "excerpt": "The Heinrich-Böll-Stiftung grants graduate and PhD scholarships to international students and PhD candidates from the EU and DAC countries."
+    },
+    {
+     "kind": "completed_bachelor",
+     "label": "Completed Bachelor's degree",
+     "source_url": "https://www.boell.de/en/applying-scholarship",
+     "excerpt": "International students who have completed their first degree abroad can apply prior to starting a Master's degree program in Germany."
+    },
+    {
+     "kind": "manual",
+     "label": "Master's programme of at least four semesters",
+     "source_url": "https://www.boell.de/en/applying-scholarship",
+     "excerpt": "Please note that we only fund Master’s programmes with a standard duration of four semesters or more."
+    }
+   ],
+   "confirmed_by": null,
+   "confirmed_on": null
+  },
+  {
+   "slug": "kas-international",
+   "name": "KAS Scholarship for International Students",
+   "provider": "Konrad-Adenauer-Stiftung",
+   "study_countries": [
+    "DE"
+   ],
+   "study_levels": [
+    "Bachelor",
+    "Master",
+    "PhD"
+   ],
+   "coverage": "Up to €992 per month, for a standard duration of two years",
+   "cycle": "2027",
+   "cycle_status": "dated",
+   "university": null,
+   "amount": 992,
+   "currency": "EUR",
+   "amount_period": "month",
+   "opens_on": null,
+   "application_deadline": "2027-07-15",
+   "deadline_note": "15 July applies to applicants already living in Germany. From abroad, apply through a participating local KAS office.",
+   "note": null,
+   "application_url": null,
+   "evidence": {
+    "coverage": {
+     "source_url": "https://www.kas.de/en/web/begabtenfoerderung-und-kultur/international-talent-development",
+     "excerpt": "For Bachelor's, Master's, or Postgraduate programs, recipients can receive up to €992 per month in scholarship funding."
+    },
+    "deadline": {
+     "source_url": "https://www.kas.de/en/web/begabtenfoerderung-und-kultur/international-talent-development",
+     "excerpt": "If you already live in Germany, you may apply via the domestic selection process. Deadline: July 15 each year at 12:00 noon (CET)."
+    }
+   },
+   "conditions": [
+    {
+     "kind": "manual",
+     "label": "German at B2 level or higher",
+     "source_url": "https://www.kas.de/en/web/begabtenfoerderung-und-kultur/international-talent-development",
+     "excerpt": "German language proficiency: Minimum B2 level, demonstrated for example by a Goethe-Institut certificate."
+    },
+    {
+     "kind": "manual",
+     "label": "Four-semester Master's programme at a German university",
+     "source_url": "https://www.kas.de/en/web/begabtenfoerderung-und-kultur/international-talent-development",
+     "excerpt": "Master’s applicants: Must intend to enroll in a four-semester MA program at a German university."
+    }
+   ],
+   "confirmed_by": null,
+   "confirmed_on": null
+  },
+  {
+   "slug": "rosa-luxemburg-international",
+   "name": "Rosa Luxemburg Foundation Study Scholarship (international students)",
+   "provider": "Rosa-Luxemburg-Stiftung",
+   "study_countries": [
+    "DE"
+   ],
+   "study_levels": [
+    "Master",
+    "PhD"
+   ],
+   "coverage": "Scholarship for Master's study in Germany (the amount is not on the cited page)",
+   "cycle": "annual",
+   "cycle_status": "see_source",
+   "university": null,
+   "amount": null,
+   "currency": null,
+   "amount_period": null,
+   "opens_on": null,
+   "application_deadline": null,
+   "deadline_note": "1 October each year, for funding from 1 April of the next year.",
+   "note": null,
+   "application_url": null,
+   "evidence": {
+    "coverage": {
+     "source_url": "https://www.rosalux.de/en/foundation/studienwerk",
+     "excerpt": "The Scholarship Department awards grants to foreign students (Master only) and PhD students who are temporarily residing in Germany for study or research purposes."
+    },
+    "deadline": {
+     "source_url": "https://www.rosalux.de/en/foundation/studienwerk",
+     "excerpt": "1 October for grants beginning in the summer semester (1 April) of the next year"
+    }
+   },
+   "conditions": [
+    {
+     "kind": "manual",
+     "label": "German at B2 level or higher",
+     "source_url": "https://www.rosalux.de/en/foundation/studienwerk",
+     "excerpt": "German language proficiency (B2 level or above)"
+    },
+    {
+     "kind": "manual",
+     "label": "Enrolled in a Master's degree at a recognised German university",
+     "source_url": "https://www.rosalux.de/en/foundation/studienwerk",
+     "excerpt": "You must be studying for a Master's degree and be enrolled at a state or state-recognized German university."
+    },
+    {
+     "kind": "manual",
+     "label": "Political and social engagement in line with the foundation",
+     "source_url": "https://www.rosalux.de/en/foundation/studienwerk",
+     "excerpt": "Political and social engagement in line with the aims of the Rosa-Luxemburg-Stiftung"
+    },
+    {
+     "kind": "not_nationality",
+     "label": "Foreign national",
+     "none_of": [
+      "DE"
+     ],
+     "source_url": "https://www.rosalux.de/en/foundation/studienwerk/scholarships/study-scholarship",
+     "excerpt": "Only foreign nationals can apply for the scholarship for international students."
+    }
+   ],
+   "confirmed_by": null,
+   "confirmed_on": null
+  },
+  {
+   "slug": "naumann-international",
+   "name": "Friedrich Naumann Foundation Scholarship (international applicants)",
+   "provider": "Friedrich-Naumann-Stiftung für die Freiheit",
+   "study_countries": [
+    "DE"
+   ],
+   "study_levels": [
+    "Master",
+    "PhD"
+   ],
+   "coverage": "Scholarship for full-time Master's or doctoral study in Germany (the amount is not on the cited page)",
+   "cycle": "annual",
+   "cycle_status": "see_source",
+   "university": null,
+   "amount": null,
+   "currency": null,
+   "amount_period": null,
+   "opens_on": null,
+   "application_deadline": null,
+   "deadline_note": "Application periods are in April and October.",
+   "note": null,
+   "application_url": null,
+   "evidence": {
+    "coverage": {
+     "source_url": "https://www.freiheit.org/node/23510",
+     "excerpt": "Ausländische Bewerberinnen und Bewerber können sich um eine Förderung bewerben, wenn sie einen Master beziehungsweise eine Promotion in Vollzeit in Deutschland absolvieren."
+    },
+    "deadline": {
+     "source_url": "https://www.freiheit.org/node/23510",
+     "excerpt": "Bewerbungszeitraum für Studierende/ Promovierende: April und Oktober"
+    }
+   },
+   "conditions": [
+    {
+     "kind": "manual",
+     "label": "German: the application and interview are in German",
+     "source_url": "https://www.freiheit.org/node/23510",
+     "excerpt": "Ja, auch die Bewerbungsunterlagen sind auf Deutsch einzureichen."
+    },
+    {
+     "kind": "manual",
+     "label": "No more than 15 months in Germany before funding (study and research excluded)",
+     "source_url": "https://www.freiheit.org/node/23510",
+     "excerpt": "nicht länger als 15 Monate in Deutschland aufgehalten hast"
+    }
+   ],
+   "confirmed_by": null,
+   "confirmed_on": null
+  },
+  {
+   "slug": "aga-khan-isp",
+   "name": "Aga Khan Foundation International Scholarship Programme",
+   "provider": "Aga Khan Foundation",
+   "study_countries": [],
+   "study_levels": [
+    "Master",
+    "PhD"
+   ],
+   "coverage": "Tuition and living expenses as half grant, half loan (50% must be repaid)",
+   "cycle": "2027/28",
+   "cycle_status": "upcoming",
+   "university": null,
+   "amount": null,
+   "currency": null,
+   "amount_period": null,
+   "opens_on": null,
+   "application_deadline": null,
+   "deadline_note": "The next cycle opens in early 2027.",
+   "note": "Half of the award is a loan. Preference is given to applicants under 30. The country of study is not restricted on the cited page.",
+   "application_url": null,
+   "evidence": {
+    "coverage": {
+     "source_url": "https://the.akdn/en/what-we-do/developing-human-capacity/education/international-scholarships",
+     "excerpt": "AKF ISP awards are structured as half grant and half loan – where you need to repay 50 percent of the award amount."
+    },
+    "deadline": {
+     "source_url": "https://the.akdn/en/what-we-do/developing-human-capacity/education/international-scholarships",
+     "excerpt": "The 2026-2027 application cycle is now closed. The next cycle will open in early 2027."
+    }
+   },
+   "conditions": [
+    {
+     "kind": "nationality_examples",
+     "label": "From a country where the programme operates",
+     "any_of": [
+      "AF",
+      "AU",
+      "BD",
+      "EG",
+      "IN",
+      "KE",
+      "KG",
+      "MG",
+      "MZ",
+      "NZ",
+      "PK",
+      "SY",
+      "TJ",
+      "TZ",
+      "UG"
+     ],
+     "source_url": "https://the.akdn/en/what-we-do/developing-human-capacity/education/international-scholarships",
+     "excerpt": "the AKF ISP is available in Afghanistan, Australia, Bangladesh, Egypt, India, Kenya, the Kyrgyz Republic, Madagascar, Mozambique, New Zealand, Pakistan, Syria, Tajikistan, Tanzania and Uganda."
+    },
+    {
+     "kind": "completed_bachelor",
+     "label": "Completed Bachelor's degree",
+     "source_url": "https://the.akdn/en/what-we-do/developing-human-capacity/education/international-scholarships",
+     "excerpt": "hold a Bachelor’s degree or equivalent training/professional experience"
+    },
+    {
+     "kind": "manual",
+     "label": "Genuine financial need",
+     "source_url": "https://the.akdn/en/what-we-do/developing-human-capacity/education/international-scholarships",
+     "excerpt": "demonstrate genuine financial need"
+    },
+    {
+     "kind": "manual",
+     "label": "Admitted to a reputable postgraduate institution",
+     "source_url": "https://the.akdn/en/what-we-do/developing-human-capacity/education/international-scholarships",
+     "excerpt": "be admitted to a reputable postgraduate institution"
+    },
+    {
+     "kind": "manual",
+     "label": "Starting the first year of the programme",
+     "source_url": "https://the.akdn/en/what-we-do/developing-human-capacity/education/international-scholarships",
+     "excerpt": "Applicants must be entering their first year of study in a postgraduate programme."
+    }
+   ],
+   "confirmed_by": null,
+   "confirmed_on": null
+  },
+  {
+   "slug": "leeds-masters-excellence",
+   "name": "Masters International Excellence Scholarships 2027",
+   "provider": "University of Leeds",
+   "study_countries": [
+    "GB"
+   ],
+   "study_levels": [
+    "Master"
+   ],
+   "coverage": "£3,000, £6,000 or £16,000 tuition fee discount",
+   "cycle": "2027/28",
+   "cycle_status": "dated",
+   "university": "University of Leeds",
+   "amount": 16000,
+   "currency": "GBP",
+   "amount_period": "maximum, first year",
+   "opens_on": null,
+   "application_deadline": "2027-02-28",
+   "deadline_note": null,
+   "note": "An application form is needed. MBA and fully online courses are excluded.",
+   "application_url": null,
+   "evidence": {
+    "coverage": {
+     "source_url": "https://www.leeds.ac.uk/scholarship/12/masters-international-excellence-scholarships",
+     "excerpt": "£3,000, £6,000 or £16,000 tuition fee discount."
+    },
+    "deadline": {
+     "source_url": "https://www.leeds.ac.uk/scholarship/12/masters-international-excellence-scholarships",
+     "excerpt": "28 February 2027"
+    }
+   },
+   "conditions": [
+    {
+     "kind": "manual",
+     "label": "International fee status",
+     "source_url": "https://www.leeds.ac.uk/scholarship/12/masters-international-excellence-scholarships",
+     "excerpt": "be classified as an international student for fee purposes"
+    },
+    {
+     "kind": "manual",
+     "label": "Offer for an eligible full-time taught Master's starting September 2027",
+     "source_url": "https://www.leeds.ac.uk/scholarship/12/masters-international-excellence-scholarships",
+     "excerpt": "have a conditional or unconditional offer for an eligible full-time taught Masters course starting in September 2027"
+    },
+    {
+     "kind": "manual",
+     "label": "Bachelor's at 2:1 (Hons) or equivalent, achieved or predicted",
+     "source_url": "https://www.leeds.ac.uk/scholarship/12/masters-international-excellence-scholarships",
+     "excerpt": "be predicted to achieve or have achieved a minimum of a Bachelor’s degree with a 2:1 (Hons) or equivalent"
+    }
+   ],
+   "confirmed_by": null,
+   "confirmed_on": null
+  },
+  {
+   "slug": "leeds-masters-regional",
+   "name": "Masters International Regional Scholarships 2027",
+   "provider": "University of Leeds",
+   "study_countries": [
+    "GB"
+   ],
+   "study_levels": [
+    "Master"
+   ],
+   "coverage": "£6,000 tuition fee reduction, awarded automatically",
+   "cycle": "2027/28",
+   "cycle_status": "rolling",
+   "university": "University of Leeds",
+   "amount": 6000,
+   "currency": "GBP",
+   "amount_period": "one-off",
+   "opens_on": null,
+   "application_deadline": null,
+   "deadline_note": "No application is needed. The listed final deadline is \"Ongoing\".",
+   "note": null,
+   "application_url": null,
+   "evidence": {
+    "coverage": {
+     "source_url": "https://www.leeds.ac.uk/scholarship/14/masters-international-regional-scholarships",
+     "excerpt": "An automatic £6,000 fee reduction scholarship is available for international Masters students from an eligible country or region."
+    },
+    "deadline": {
+     "source_url": "https://www.leeds.ac.uk/scholarship/14/masters-international-regional-scholarships",
+     "excerpt": "You do not need to apply for the scholarship. If you meet the eligibility and award criteria, you will automatically receive the scholarship."
+    }
+   },
+   "conditions": [
+    {
+     "kind": "nationality",
+     "label": "Nationality",
+     "any_of": [
+      "EG",
+      "IN",
+      "JP",
+      "KR",
+      "MX",
+      "PE",
+      "TH",
+      "TR",
+      "TW",
+      "US",
+      "VN"
+     ],
+     "source_url": "https://www.leeds.ac.uk/scholarship/14/masters-international-regional-scholarships",
+     "excerpt": "Be a passport holder from one of the following countries/regions: Egypt, India, Japan, Mexico, Peru, South Korea, Taiwan, Thailand, Turkey, United States of America or Vietnam"
+    },
+    {
+     "kind": "manual",
+     "label": "International fee status",
+     "source_url": "https://www.leeds.ac.uk/scholarship/14/masters-international-regional-scholarships",
+     "excerpt": "Be classified as an international fee-paying student."
+    },
+    {
+     "kind": "manual",
+     "label": "Offer for a Master's degree starting September 2027",
+     "source_url": "https://www.leeds.ac.uk/scholarship/14/masters-international-regional-scholarships",
+     "excerpt": "Hold a conditional or unconditional offer for a Masters degree (including MRes) starting in September 2027."
+    }
+   ],
+   "confirmed_by": null,
+   "confirmed_on": null
+  },
+  {
+   "slug": "sheffield-pg-2027",
+   "name": "International Postgraduate Scholarship 2027 (selected regions)",
+   "provider": "University of Sheffield",
+   "study_countries": [
+    "GB"
+   ],
+   "study_levels": [
+    "Master"
+   ],
+   "coverage": "£7,000 tuition fee reduction, awarded automatically",
+   "cycle": "2027/28",
+   "cycle_status": "dated",
+   "university": null,
+   "amount": 7000,
+   "currency": "GBP",
+   "amount_period": "one-off",
+   "opens_on": null,
+   "application_deadline": "2027-07-06",
+   "deadline_note": "This is the date to accept the university offer. No separate application is needed.",
+   "note": "Permanent residents of, or people who lived for the last three years in, a listed country may also qualify.",
+   "application_url": null,
+   "evidence": {
+    "coverage": {
+     "source_url": "https://sheffield.ac.uk/international/fees-and-funding/scholarships/postgraduate/2027",
+     "excerpt": "£7,000 tuition fee reduction"
+    },
+    "deadline": {
+     "source_url": "https://sheffield.ac.uk/international/fees-and-funding/scholarships/postgraduate/2027",
+     "excerpt": "You must accept your offer from the University before 4pm (UK time) on Tuesday 6 July 2027."
+    }
+   },
+   "conditions": [
+    {
+     "kind": "nationality_or_residence",
+     "label": "Nationality",
+     "any_of": [
+      "ID",
+      "IN",
+      "JP",
+      "KE",
+      "KR",
+      "NG",
+      "TH",
+      "TR",
+      "TW",
+      "US",
+      "VN"
+     ],
+     "source_url": "https://sheffield.ac.uk/international/fees-and-funding/scholarships/postgraduate/2027",
+     "excerpt": "The scholarship is available to all postgraduate taught offer holders from the following countries/regions: India, Indonesia, Japan, Kenya, Nigeria, South Korea, Taiwan, Thailand, Türkiye, Vietnam and USA"
+    },
+    {
+     "kind": "manual",
+     "label": "Self-funded with overseas fee status",
+     "source_url": "https://sheffield.ac.uk/international/fees-and-funding/scholarships/postgraduate/2027",
+     "excerpt": "You must be self-funded and classified as overseas for tuition fee purposes."
+    },
+    {
+     "kind": "manual",
+     "label": "Starting a full-time taught Master's in September 2027",
+     "source_url": "https://sheffield.ac.uk/international/fees-and-funding/scholarships/postgraduate/2027",
+     "excerpt": "You must commence your studies of a postgraduate taught degree at the University of Sheffield in September 2027."
+    }
+   ],
+   "confirmed_by": null,
+   "confirmed_on": null
+  },
+  {
+   "slug": "westminster-great",
+   "name": "University of Westminster GREAT Scholarship",
+   "provider": "University of Westminster with the GREAT campaign and British Council",
+   "study_countries": [
+    "GB"
+   ],
+   "study_levels": [
+    "Master"
+   ],
+   "coverage": "£10,000 towards tuition fees",
+   "cycle": "2027/28",
+   "cycle_status": "dated",
+   "university": null,
+   "amount": 10000,
+   "currency": "GBP",
+   "amount_period": "one-off",
+   "opens_on": null,
+   "application_deadline": "2027-06-28",
+   "deadline_note": null,
+   "note": "Applicants from India are limited to Computer Science and Engineering courses.",
+   "application_url": null,
+   "evidence": {
+    "coverage": {
+     "source_url": "https://www.westminster.ac.uk/study/fees-and-funding/scholarships/great-scholarships",
+     "excerpt": "The scholarship provides a one-off £10,000 tuition fee award"
+    },
+    "deadline": {
+     "source_url": "https://www.westminster.ac.uk/study/fees-and-funding/scholarships/great-scholarships",
+     "excerpt": "28 June 2027"
+    }
+   },
+   "conditions": [
+    {
+     "kind": "nationality",
+     "label": "Nationality",
+     "any_of": [
+      "IN",
+      "VN"
+     ],
+     "source_url": "https://www.westminster.ac.uk/study/fees-and-funding/scholarships/great-scholarships",
+     "excerpt": "This scholarship is open to Overseas fee paying students students from (and residing in) India and Vietnam."
+    },
+    {
+     "kind": "manual",
+     "label": "Offer for a full-time Master's at Westminster starting September 2027",
+     "source_url": "https://www.westminster.ac.uk/study/fees-and-funding/scholarships/great-scholarships",
+     "excerpt": "You must hold an offer for a full time master’s course in starting in September 2027 at the University of Westminster."
+    },
+    {
+     "kind": "manual",
+     "label": "Upper second-class (2:1) Honours equivalent",
+     "source_url": "https://www.westminster.ac.uk/study/fees-and-funding/scholarships/great-scholarships",
+     "excerpt": "Minimum UK equivalent 2:1 Honours degree."
+    },
+    {
+     "kind": "manual",
+     "label": "No earlier Master's degree",
+     "source_url": "https://www.westminster.ac.uk/study/fees-and-funding/scholarships/great-scholarships",
+     "excerpt": "Students who already have a master’s degree are not eligible to apply"
+    }
+   ],
+   "confirmed_by": null,
+   "confirmed_on": null
+  },
+  {
+   "slug": "westminster-sanctuary",
+   "name": "Postgraduate Sanctuary Scholarship",
+   "provider": "University of Westminster",
+   "study_countries": [
+    "GB"
+   ],
+   "study_levels": [
+    "Master"
+   ],
+   "coverage": "Full tuition fee waiver and £1,000 per month for up to 12 months",
+   "cycle": "2027/28",
+   "cycle_status": "dated",
+   "university": null,
+   "amount": 1000,
+   "currency": "GBP",
+   "amount_period": "month",
+   "opens_on": null,
+   "application_deadline": "2027-07-02",
+   "deadline_note": null,
+   "note": null,
+   "application_url": null,
+   "evidence": {
+    "coverage": {
+     "source_url": "https://www.westminster.ac.uk/study/fees-and-funding/scholarships/postgraduate-sanctuary-scholarship",
+     "excerpt": "Full tuition fee waiver and £1000/month for up to 12 months."
+    },
+    "deadline": {
+     "source_url": "https://www.westminster.ac.uk/study/fees-and-funding/scholarships/postgraduate-sanctuary-scholarship",
+     "excerpt": "2 July 2027"
+    }
+   },
+   "conditions": [
+    {
+     "kind": "manual",
+     "label": "UK resident with an eligible asylum-related status",
+     "source_url": "https://www.westminster.ac.uk/study/fees-and-funding/scholarships/postgraduate-sanctuary-scholarship",
+     "excerpt": "You must hold one of the following eligible immigration statuses before submitting your application"
+    },
+    {
+     "kind": "manual",
+     "label": "Offer for a full-time Master's at Westminster starting September 2027",
+     "source_url": "https://www.westminster.ac.uk/study/fees-and-funding/scholarships/postgraduate-sanctuary-scholarship",
+     "excerpt": "You must have an offer from the University of Westminster for a place on a full-time master’s course starting in September 2027"
+    },
+    {
+     "kind": "manual",
+     "label": "No earlier Master's degree",
+     "source_url": "https://www.westminster.ac.uk/study/fees-and-funding/scholarships/postgraduate-sanctuary-scholarship",
+     "excerpt": "Students who already have a master’s degree are not eligible to apply"
+    }
+   ],
+   "confirmed_by": null,
+   "confirmed_on": null
+  },
+  {
+   "slug": "lse-graduate-support",
+   "name": "LSE Graduate Support Scheme",
+   "provider": "London School of Economics and Political Science",
+   "study_countries": [
+    "GB"
+   ],
+   "study_levels": [
+    "Master"
+   ],
+   "coverage": "£5,000 to £20,000, depending on financial need",
+   "cycle": "2027/28",
+   "cycle_status": "dated",
+   "university": null,
+   "amount": 20000,
+   "currency": "GBP",
+   "amount_period": "maximum",
+   "opens_on": null,
+   "application_deadline": "2027-04-22",
+   "deadline_note": null,
+   "note": "Meant to supplement other funding, not to cover the full cost.",
+   "application_url": null,
+   "evidence": {
+    "coverage": {
+     "source_url": "https://www.lse.ac.uk/study-at-lse/Graduate/fees-and-funding/secure/graduate-support-scheme",
+     "excerpt": "GSS awards range from £5,000 to £20,000, depending on financial need."
+    },
+    "deadline": {
+     "source_url": "https://www.lse.ac.uk/study-at-lse/Graduate/fees-and-funding/secure/graduate-support-scheme",
+     "excerpt": "the deadline to submit your GFSA is 22 April 2027"
+    }
+   },
+   "conditions": [
+    {
+     "kind": "manual",
+     "label": "Submitted an application for an eligible LSE taught Master's",
+     "source_url": "https://www.lse.ac.uk/study-at-lse/Graduate/fees-and-funding/secure/graduate-support-scheme",
+     "excerpt": "Access to the GFSA will be provided once you have submitted your application for admission."
+    },
+    {
+     "kind": "manual",
+     "label": "Financial need",
+     "source_url": "https://www.lse.ac.uk/study-at-lse/Graduate/fees-and-funding/secure/graduate-support-scheme",
+     "excerpt": "The GSS is assessed on financial need, not academic merit."
+    }
+   ],
+   "confirmed_by": null,
+   "confirmed_on": null
+  }
+ ]
+}

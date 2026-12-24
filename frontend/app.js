@@ -91,6 +91,7 @@ function formValues(form) {
 const routes = {
   "": landing, "login": loginPage, "register": registerPage, "onboarding": onboardingPage, "dashboard": dashboard,
   "chat": chatPage, "programs": programsPage, "program": programPage, "compare": comparePage,
+  "scholarships": scholarshipsPage,
   "applications": applicationsPage, "profile": profilePage,
 };
 const PUBLIC = new Set(["", "login", "register"]);
@@ -361,6 +362,52 @@ function eligibilityHtml(d) {
     ${d.caveats?.length ? `<p class="small muted">${d.caveats.map(esc).join(" ")}</p>` : ""}</div>`;
 }
 
+const STATE_CHIP = {
+  deadline_ahead: ["ok", "Deadline ahead"], rolling: ["ok", "No fixed deadline"], not_open_yet: ["warn", "Not open yet"],
+  check_source: ["warn", "Dates not recorded"], closed: ["bad", "Cycle closed"],
+};
+const VERDICT_CHIP = {
+  listed_conditions_met: ["ok", "You meet the listed conditions"], check_needed: ["warn", "Some conditions need your check"],
+  not_eligible: ["bad", "A condition is not met"],
+};
+
+function officialLink(url, label = "Official page") {
+  return /^https?:\/\//i.test(url || "") ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : "";
+}
+
+function scholarshipCard(s) {
+  const [stateClass, stateText] = STATE_CHIP[s.application_state] || ["", s.application_state];
+  const verdict = VERDICT_CHIP[s.verdict];
+  const cls = { met: "ok", not_met: "bad", unknown: "warn" };
+  const open = (s.conditions || []).filter((c) => c.status === "unknown").length;
+  return h`<div class="pcard">
+    <h4 dir="auto">${esc(s.name)}</h4>
+    <div class="uni">${esc(s.provider || "")}</div>
+    <div class="row"><span class="chip ${stateClass}">${esc(stateText)}</span>${verdict ? `<span class="chip ${verdict[0]}">${esc(verdict[1])}</span>` : ""}</div>
+    <dl>
+      <dt>Covers</dt><dd dir="auto">${s.coverage ? esc(s.coverage) : unknown()}</dd>
+      <dt>Study in</dt><dd>${s.study_countries?.length ? esc(s.study_countries.map((c) => COUNTRY[c] || c).join(", ")) : "Not restricted on the cited page"}</dd>
+      <dt>Deadline</dt><dd>${fmtDate(s.application_deadline)}</dd>
+    </dl>
+    ${s.deadline_note ? `<p class="small muted">${esc(s.deadline_note)}</p>` : ""}
+    ${s.note ? `<p class="small">${esc(s.note)}</p>` : ""}
+    <details><summary class="small">${s.conditions ? `Conditions${open ? ` (${open} to check yourself)` : ""}` : "Conditions"}</summary>
+      ${s.conditions ? s.conditions.map((c) => `<div class="crit"><span class="chip ${cls[c.status]}">${esc(c.status.replace("_", " "))}</span>
+        <div><strong>${esc(c.condition)}</strong><div class="small">${esc(c.explanation)}</div>
+        ${c.excerpt ? `<div class="small muted" dir="auto">“${esc(c.excerpt)}” ${officialLink(c.official_url, "Source")}</div>` : ""}</div></div>`).join("")
+    : `<ul class="small">${(s.condition_labels || []).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`}</details>
+    <p class="small muted">${officialLink(s.official_url)}${s.source_checked_on ? ` · page read ${esc(s.source_checked_on)}` : ""}
+      · ${s.human_confirmed ? "confirmed by a person" : "not yet confirmed by a person"}</p>
+  </div>`;
+}
+
+function scholarshipListHtml(items, notEligible) {
+  const cards = (items || []).map(scholarshipCard).join("");
+  const rejected = (notEligible || []).map((r) => `<li><strong>${esc(r.name)}</strong>: ${esc(r.reasons.join(" "))}</li>`).join("");
+  return h`${cards ? `<div class="pcards">${cards}</div>` : ""}
+    ${rejected ? `<details><summary class="small muted">${notEligible.length} scholarship(s) ruled out</summary><ul class="small">${rejected}</ul></details>` : ""}`;
+}
+
 function comparisonHtml(d) {
   const ps = d.programs;
   const row = (label, f) => `<tr><th>${label}</th>${ps.map((p) => `<td>${f(p)}</td>`).join("")}</tr>`;
@@ -426,6 +473,7 @@ async function chatPage(convId) {
 const TOOL_LABEL = {
   program_search: "Searching programs", get_program_details: "Reading program details", eligibility: "Checking eligibility",
   program_comparison: "Comparing programs", save_student_information: "Saving your information", profile_extraction: "Checking values",
+  scholarship_search: "Searching scholarships", scholarship_match: "Matching scholarships",
   create_application: "Creating application", get_application_status: "Reading application", update_application_status: "Preparing status change",
   manage_application_documents: "Updating documents", get_application_deadlines: "Reading deadlines", cancel_application_action: "Cancelling",
 };
@@ -447,6 +495,7 @@ function cardHtml(c) {
   }
   if (c.type === "comparison") return `<details><summary class="small muted">Comparison table</summary>${comparisonHtml(c.data)}</details>`;
   if (c.type === "eligibility") return `<details><summary class="small muted">Eligibility details — ${esc(c.data.program?.name || "")}</summary>${eligibilityHtml(c.data)}</details>`;
+  if (c.type === "scholarships") return scholarshipListHtml(c.items, c.not_eligible);
   if (c.type === "approval") return h`<div class="approval" data-action="${esc(c.action_id)}"><strong>Approval needed</strong>
     <p class="small" dir="auto">${esc(c.summary)}</p><div class="row"><button class="btn small" data-approve="${esc(c.action_id)}">Approve</button>
     <button class="btn light small" data-cancel="${esc(c.action_id)}">Cancel</button></div></div>`;
@@ -546,6 +595,36 @@ async function programsPage() {
   };
   f.addEventListener("submit", (ev) => { ev.preventDefault(); offset = 0; run(); });
   run();
+}
+
+async function scholarshipsPage() {
+  $app.innerHTML = h`
+  <h1>Scholarships</h1>
+  <form class="card filters" id="sf">
+    <div><label for="study_country">Study in</label><select id="study_country" name="study_country"><option value="">Any</option>
+      <option value="DE">Germany</option><option value="GB">United Kingdom</option><option value="US">United States</option></select></div>
+    <div><label><input type="checkbox" name="include_closed" style="width:auto"> Include closed cycles</label></div>
+    <div class="row"><button class="btn" type="submit" value="match">Match to my profile</button>
+      <button class="btn light" type="submit" value="search">Show all</button></div>
+  </form>
+  <div id="sres" style="margin-top:16px"></div>`;
+  const f = document.getElementById("sf"), res = document.getElementById("sres");
+  const run = async (mode) => {
+    const filters = { limit: 20 };
+    if (f.study_country.value) filters.study_country = f.study_country.value;
+    if (f.include_closed.checked) filters.include_closed = true;
+    res.innerHTML = `<div class="empty"><span class="typing"><i></i><i></i><i></i></span></div>`;
+    try {
+      const d = await api(`/api/scholarships/${mode}`, { method: "POST", body: { filters } });
+      const items = mode === "match" ? d.matches : d.scholarships;
+      const missing = d.missing_information?.length
+        ? `<p class="small">Add to your <a href="#/profile">profile</a> for a better match: ${esc(d.missing_information.join(", "))}.</p>` : "";
+      res.innerHTML = h`<p class="muted">${items.length} scholarship(s) shown</p>${missing}${scholarshipListHtml(items, d.not_eligible)}
+        <p class="small muted">${d.notes.map(esc).join(" ")}</p>`;
+    } catch (e) { res.innerHTML = `<div class="card form-error">${errorText(e)}</div>`; }
+  };
+  f.addEventListener("submit", (ev) => { ev.preventDefault(); run(ev.submitter?.value || "match"); });
+  run("match");
 }
 
 async function programPage(id) {

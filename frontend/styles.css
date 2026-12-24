@@ -112,3 +112,5 @@ table.cmp th { color: var(--muted); font-weight: 600; width: 150px; }
 .filters label { margin-top: 0; }
 pre.req { white-space: pre-wrap; background: #f7f8fc; border-radius: 10px; padding: 12px; font-family: inherit; font-size: .9rem; }
 #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 10px; box-shadow: var(--shadow); z-index: 50; }
+
+.crit > .chip { align-self: flex-start; }

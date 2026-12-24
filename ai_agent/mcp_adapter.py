@@ -54,6 +54,8 @@ POLICIES: dict[str, ToolPolicy] = {
                                      exposed=False),
     "eligibility": ToolPolicy(inject_student=True, hidden=_STUDENT),
     "program_comparison": ToolPolicy(inject_student=True, hidden=_STUDENT),
+    "scholarship_search": ToolPolicy(),
+    "scholarship_match": ToolPolicy(inject_student=True, hidden=_STUDENT),
     "create_application": ToolPolicy(inject_student=True, hidden=_STUDENT),
     "get_application_status": ToolPolicy(inject_student=True, hidden=_STUDENT),
     "update_application_status": ToolPolicy(inject_student=True, hidden=frozenset({"student_id", "actor"})),
@@ -277,7 +279,7 @@ class MCPToolbox:
         if pol.inject_student:
             if student_id is None:
                 outcome.errors.append("this tool needs a logged-in student")
-            elif not (name == "eligibility" and "profile" in outcome.arguments):
+            elif not (name in {"eligibility", "scholarship_match"} and "profile" in outcome.arguments):
                 outcome.arguments["student_id"] = student_id
         return outcome
 

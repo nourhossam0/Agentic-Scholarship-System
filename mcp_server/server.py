@@ -29,6 +29,7 @@ from .tools.profile_extraction import StudentProfileInput, extract_profile
 from .tools.program_comparison import ComparisonInput, compare_programs
 from .tools.program_details import ProgramDetailsInput, get_program_details
 from .tools.program_search import ProgramSearchInput, search_programs
+from .tools.scholarships import ScholarshipMatchInput, ScholarshipSearchInput, match_scholarships, search_scholarships
 
 # stdout carries the MCP protocol; logs must go to stderr.
 logging.basicConfig(stream=sys.stderr, level=logging.WARNING, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -36,9 +37,9 @@ log = logging.getLogger("master_admission")
 
 mcp = MCPServer(
     name="Master Admission System",
-    version="1.1.0",
+    version="1.2.0",
     instructions=("Tools for Master's admissions: search programs, read program details, normalize student profiles, "
-                  "check eligibility, compare programs and track applications. Data comes from a PostgreSQL database "
+                  "check eligibility, compare programs, find and match scholarships, and track applications. Data comes from a PostgreSQL database "
                   "built from StudyQA; always tell the student to confirm requirements and deadlines on official "
                   "university pages. Status changes marked requires_confirmation need the student's explicit approval "
                   "and a confirmation code."),
@@ -89,6 +90,8 @@ register("get_program_details", ProgramDetailsInput, get_program_details, d.GET_
 register("profile_extraction", StudentProfileInput, extract_profile, d.PROFILE_EXTRACTION, WRITE)
 register("eligibility", EligibilityInput, check_eligibility, d.ELIGIBILITY, READ_ONLY)
 register("program_comparison", ComparisonInput, compare_programs, d.PROGRAM_COMPARISON, READ_ONLY)
+register("scholarship_search", ScholarshipSearchInput, search_scholarships, d.SCHOLARSHIP_SEARCH, READ_ONLY)
+register("scholarship_match", ScholarshipMatchInput, match_scholarships, d.SCHOLARSHIP_MATCH, READ_ONLY)
 register("create_application", at.CreateApplicationInput, at.create_application, d.CREATE_APPLICATION, WRITE)
 register("get_application_status", at.ApplicationRef, at.get_application_status, d.GET_APPLICATION_STATUS, READ_ONLY)
 register("update_application_status", at.UpdateStatusInput, at.update_application_status, d.UPDATE_APPLICATION_STATUS, WRITE)

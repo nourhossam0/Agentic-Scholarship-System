@@ -11,6 +11,7 @@ COPY frontend frontend
 COPY mcp_server mcp_server
 COPY prompts prompts
 COPY research_engine research_engine
+COPY scripts/load_scholarships.py scripts/load_scholarships.py
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin studyqa
 USER 10001
 EXPOSE 8000

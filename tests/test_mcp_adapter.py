@@ -29,7 +29,7 @@ async def _with_toolbox(fn, settings=None):
 
 def test_discovery_and_conversion():
     async def go(tb):
-        assert len(tb.tools) == 12
+        assert len(tb.tools) == 14
         exposed = tb.exposed_tools()
         assert set(exposed) == set(tb.tools) - {"confirm_application_action", "profile_extraction"}
         lc = {t.name: t for t in tb.langchain_tools()}

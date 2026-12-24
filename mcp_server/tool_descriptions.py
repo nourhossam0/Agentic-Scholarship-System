@@ -48,6 +48,22 @@ ARGUMENTS: program_ids (list of integers, required). preferences (object, option
 RETURNS: programs[] with advantages, disadvantages, unavailable_data, score + score_breakdown when ranked; ranking (null when no preferences); ranking_criteria; notes.
 INTERPRET: without preferences there is no ranking: do not call one program better. Explain a ranking only by ranking_criteria. "not recorded" means unknown. Different currencies are not compared."""
 
+SCHOLARSHIP_SEARCH = """List recorded scholarships with coverage, dates, conditions and the official link.
+USE when the student wants to discover scholarships or funding, or asks what a named scholarship covers.
+DO NOT use to judge whether this student qualifies (use scholarship_match) or to find degree programs (use program_search).
+ARGUMENTS: all optional; pass only what the student asked for.
+- study_country: where they want to study. nationality: hides scholarships closed to that nationality.
+- degree_level, query (part of a name, e.g. "Chevening"), include_closed (true when a named scholarship is asked about), limit.
+RETURNS: total_matches, scholarships[] (name, coverage, application_state, application_deadline, condition_labels, official_url), closed_hidden, notes.
+INTERPRET: application_state closed means the current cycle is over. check_source means no date is recorded. human_confirmed=false means no person has confirmed the record yet. Never say that a scholarship is certain."""
+
+SCHOLARSHIP_MATCH = """Check the logged-in student's profile against the published conditions of scholarships, condition by condition.
+USE when the student asks which scholarships fit them, or whether they can get a specific scholarship.
+DO NOT use for a general list (use scholarship_search) or for university admission (use eligibility).
+ARGUMENTS: all optional. scholarship_ids (from scholarship_search) to check specific ones; study_country; include_closed; limit. The student is identified automatically; do not send a student id. Optionally profile (object) for a hypothetical check.
+RETURNS: matches[] with verdict = listed_conditions_met | check_needed | not_eligible and conditions[] (met | not_met | unknown, official excerpt, official_url); not_eligible[] with reasons; missing_information[]; closed_hidden.
+INTERPRET: unknown means the student must check it; it is neither a pass nor a rejection. Name the most important unknown conditions, cite the official_url, and never promise an award."""
+
 CREATE_APPLICATION = """Start tracking an application (status "draft") for the logged-in student and one program. Does NOT submit anything to any university.
 USE when the student explicitly asks to start/track an application for a specific program.
 DO NOT use just because the student likes a program; ask first if unsure.

@@ -11,6 +11,7 @@ TOOL_CATEGORIES = {
     "database_search": {"program_search", "get_program_details"},
     "eligibility": {"eligibility"},
     "comparison": {"program_comparison"},
+    "scholarship": {"scholarship_search", "scholarship_match"},
     "application_management": {"create_application", "get_application_status", "update_application_status",
                                "cancel_application_action", "manage_application_documents", "get_application_deadlines"},
     "profile": {SAVE_TOOL_NAME},
@@ -58,6 +59,33 @@ def simple_search(text: str) -> dict | None:
     if parts["degree"]:
         filters["degree_level"] = normalize_degree_level(parts["degree"])
     return filters
+
+
+_SCHOLARSHIP_LIST = re.compile(
+    r"(?:please )?(?:find|search(?: for)?|show(?: me)?|list) (?:me )?(?:all |some |available )?(?:(?P<degree>master(?:'s|s)?|phd) )?"
+    r"scholarships?(?: (?:in|for studying in|to study in) (?P<country>[a-z .]+))?", re.I)
+_SCHOLARSHIP_MATCH = re.compile(
+    r"(?:which|what) scholarships? (?:(?:am i|i am|i'm) eligible for|(?:can|could) i (?:apply (?:for|to)|get)|(?:fit|match|suit)s? (?:me|my profile))"
+    r"(?: (?:in|to study in) (?P<country>[a-z .]+))?", re.I)
+
+
+def scholarship_plan(text: str) -> dict | None:
+    """A complete, unambiguous request to list or match scholarships; anything else goes to the model."""
+    text = " ".join(text.replace("\u2019", "'").split()).rstrip(".!?")
+    text = re.sub(r" please$", "", text, flags=re.I)
+    listing, matching = _SCHOLARSHIP_LIST.fullmatch(text), _SCHOLARSHIP_MATCH.fullmatch(text)
+    found = listing or matching
+    if not found:
+        return None
+    arguments = {}
+    if found["country"]:
+        country = _country(found["country"])
+        if not country:
+            return None
+        arguments["study_country"] = country
+    if listing and listing["degree"]:
+        arguments["degree_level"] = normalize_degree_level(listing["degree"])
+    return {"tool": "scholarship_search" if listing else "scholarship_match", "arguments": arguments, "eligibility_count": None}
 
 
 def _country(value: str) -> str | None:
@@ -141,6 +169,7 @@ def _categories(text: str) -> set[str]:
         "eligibility": r"\b(eligib\w*|qualify|chances|fit|suit\w*|can i apply|get into|international students)\b|(?:مؤهل|أهلية|فرص القبول|ينفع أقدم)",
         "comparison": r"\b(compar\w*|rank\w*|better|versus|recommend\w*|choose|best|pros and cons)\b|(?:قارن|مقارنة|أفضل)",
         "application_management": r"\b(application\w*|track\w*|withdraw\w*|submit\w*|documents?)\b|(?:طلب التقديم|طلبات|انسحاب|مستندات)",
+        "scholarship": r"\b(scholarships?|funding|funded|financial aid|grants?|stipends?|bursar\w+)\b|(?:منحة|منح|تمويل)",
         "profile": r"\b(gpa|ielts|toefl|i studied|i graduated|i prefer|i want|my budget|any country|any budget|save|corrected)\b|(?:معدلي|آيلتس|ايلتس|تخرجت|عايز|عاوز|أريد|اريد|درست|أفضل)",
     }.items():
         if re.search(pattern, text, re.I):

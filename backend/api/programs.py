@@ -45,6 +45,16 @@ async def eligibility(program_id: int, request: Request, user=Depends(current_us
     return await _call(request, "eligibility", {"program_id": program_id}, user.student_id)
 
 
+@router.post("/scholarships/search")
+async def scholarships(body: SearchIn, request: Request, user=Depends(current_user)):
+    return await _call(request, "scholarship_search", body.filters, user.student_id)
+
+
+@router.post("/scholarships/match")
+async def match_scholarships(body: SearchIn, request: Request, user=Depends(current_user)):
+    return await _call(request, "scholarship_match", body.filters, user.student_id)
+
+
 class CompareIn(BaseModel):
     program_ids: list[int]
     preferences: dict[str, Any] | None = None
