@@ -8,6 +8,7 @@ rolled-back inserts, which can leave gaps in future ids; that is a PostgreSQL pr
 """
 from __future__ import annotations
 
+import os
 import sys
 import uuid
 from pathlib import Path
@@ -18,6 +19,11 @@ from psycopg.rows import dict_row
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+
+# Several tests commit accounts, so they only ever run against an explicit, disposable database.
+# Without TEST_DATABASE_URL the database is disabled here (.env cannot override an existing value).
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", "")
+os.environ.setdefault("SECRET_KEY", "test-only-secret-key-not-for-production-use")
 
 from mcp_server import db  # noqa: E402
 from mcp_server.config import get_settings  # noqa: E402

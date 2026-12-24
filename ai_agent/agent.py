@@ -17,6 +17,7 @@ from psycopg_pool import AsyncConnectionPool
 from mcp_server.config import get_settings
 
 from . import llm as llm_mod
+from . import telemetry
 from .config import AgentSettings
 from .graph import build_graph, partial_response
 from .mcp_adapter import MCPToolbox, MCPUnavailable
@@ -61,10 +62,30 @@ class StudyQAAgent:
     async def status(self) -> dict:
         h = await llm_mod.health(self.settings)
         return {"mcp": self.toolbox.connected, "mcp_tools": self.toolbox.exposed_tools(), "llm": h,
-                "model": self.settings.ollama_model, "ready": bool(self.graph and self.toolbox.connected and h["model"]),
+                "model": self.settings.model_name, "ready": bool(self.graph and self.toolbox.connected and h["model"]),
                 "startup_error": self.startup_error}
 
-    async def run_turn(self, *, user_id: int, student_id: int, conversation_id: str, text: str) -> AsyncIterator[dict]:
+    async def run_turn(self, *, user_id: int, student_id: int, conversation_id: str, text: str,
+                       fault: dict | None = None, scenario: str | None = None) -> AsyncIterator[dict]:
+        """Traced wrapper around one student turn; see _run_turn."""
+        started, final, model_used = time.monotonic(), {}, False
+        span = telemetry.start_turn(conversation_id, **{"session.synthetic": scenario is not None, "session.scenario": scenario,
+                                                        "fault.injected": (fault or {}).get("kind")})
+        try:
+            async with aclosing(self._run_turn(user_id=user_id, student_id=student_id, conversation_id=conversation_id,
+                                               text=text, fault=fault)) as events:
+                async for event in events:
+                    if event["type"] == "final":
+                        final = event
+                        model_used = event.pop("model_used", False)
+                    yield event
+        finally:
+            error = final.get("error") if final else {"code": "cancelled"}
+            telemetry.end_turn(conversation_id, span, started, route="model" if model_used else "deterministic",
+                               error=error, synthetic=scenario is not None)
+
+    async def _run_turn(self, *, user_id: int, student_id: int, conversation_id: str, text: str,
+                        fault: dict | None) -> AsyncIterator[dict]:
         """Run one student message. Yields progress events, ending with {'type': 'final', ...}.
         conversation_id must already be verified to belong to user_id (done by the API layer)."""
         if self.graph is None:
@@ -75,10 +96,10 @@ class StudyQAAgent:
         deadline = time.monotonic() + self.settings.request_timeout_s
         hard_deadline = deadline + 2  # allow the graph to checkpoint completed results and finalize
         inputs = {"messages": [HumanMessage(text)], "user_id": user_id, "student_id": student_id,
-                  "conversation_id": conversation_id, "request_deadline": deadline}
+                  "conversation_id": conversation_id, "request_deadline": deadline, "fault": fault}
         final: dict[str, Any] = {}
         results, extracted = [], {}
-        error = None
+        error, model_used = None, False
         try:
             async with asyncio.timeout(max(0, deadline - time.monotonic())):
                 previous = (await self.graph.aget_state(config)).values
@@ -99,6 +120,8 @@ class StudyQAAgent:
                             continue
                         if "error" in data:
                             error = data["error"]
+                        if node == "load_context":
+                            model_used = data.get("search_plan") is None
                         if node == "agent":
                             for m in data.get("messages", []):
                                 if isinstance(m, AIMessage) and m.tool_calls:
@@ -115,7 +138,7 @@ class StudyQAAgent:
         except TimeoutError:
             error = {"code": "request_timeout", "stage": "graph"}
             log.warning("request timeout stage=graph completed_tools=%d", len(results))
-            yield {"type": "final", "content": partial_response(error, results),
+            yield {"type": "final", "content": partial_response(error, results), "model_used": model_used,
                    "error": error, "tools": results, "extracted": extracted}
             return
         except Exception as exc:
@@ -127,7 +150,7 @@ class StudyQAAgent:
         log.info("turn elapsed_ms=%d completed_tools=%d error=%s",
                  (time.monotonic() - deadline + self.settings.request_timeout_s) * 1000,
                  len(results), (error or {}).get("code"))
-        yield {"type": "final", "content": final.get("final_response") or "",
+        yield {"type": "final", "content": final.get("final_response") or "", "model_used": model_used,
                "error": error, "tools": results, "extracted": extracted}
 
     async def approve_action(self, student_id: int, action_id: str) -> dict:

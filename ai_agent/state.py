@@ -28,5 +28,6 @@ class StudentState(TypedDict, total=False):
     final_response: str | None
     error: dict | None
     request_deadline: float
+    fault: dict | None
     search_plan: dict | None
     last_search: dict | None

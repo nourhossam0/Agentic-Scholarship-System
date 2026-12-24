@@ -33,7 +33,9 @@ def test_compact_citations_are_reconstructed_and_unknown_ids_rejected():
     assert all(record.grade != 9.0 for record in result.academic)
     assert any(d.code == "invalid_citation" for d in result.diagnostics)
     record = next(record for record in result.academic if record.grade == 2.5)
-    assert record.provenance["grade"].candidates[0].extraction_methods == ["llm"]
+    # The deterministic parser fully covers this simple unit, so hybrid mode does not ask the model
+    # for academic records from it and the grade must be attributed to the parser.
+    assert record.provenance["grade"].candidates[0].extraction_methods == ["deterministic"]
 
 
 def test_empty_predictions_and_incomplete_labels_have_honest_metrics():

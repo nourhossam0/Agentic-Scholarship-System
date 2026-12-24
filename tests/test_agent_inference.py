@@ -374,3 +374,45 @@ def test_client_cancellation_propagates_to_active_tool(toolbox):
         assert stopped.is_set()
 
     asyncio.run(go())
+
+
+def test_grounded_model_answer_is_kept_after_a_search(toolbox):
+    answer = "I recommend Computer Science 1: tuition is EUR 1,234.56 and the deadline is 1 June 2027."
+    model = ScriptedModel(call("program_search", {"country": "Germany"}), AIMessage(answer))
+    final = asyncio.run(turn(make_agent(toolbox, model), "Find programs in Germany and recommend one"))
+    assert final["content"] == answer and final["error"] is None
+
+
+def test_promise_of_admission_is_replaced(toolbox):
+    model = ScriptedModel(AIMessage("Your admission is guaranteed!"))
+    final = asyncio.run(turn(make_agent(toolbox, model), "Will I get in?"))
+    assert "guaranteed" not in final["content"]
+
+
+def test_unlisted_mcp_tool_is_hidden_from_the_model(toolbox):
+    toolbox.tools["drop_everything"] = toolbox.tools["program_search"]
+    assert "drop_everything" not in toolbox.exposed_tools()
+    assert asyncio.run(toolbox.call("drop_everything", {}, 7)).error["code"] == "unknown_tool"
+
+
+@pytest.mark.parametrize("kind,code", [("tool_error", "tool_error"), ("tool_timeout", "tool_timeout"), ("bad_result", "invalid_tool_result")])
+def test_injected_tool_fault_fails_gracefully(toolbox, monkeypatch, kind, code):
+    monkeypatch.setenv("ENABLE_FAULT_INJECTION", "true")
+
+    async def go():
+        events = [e async for e in make_agent(toolbox, ScriptedModel()).run_turn(
+            user_id=1, student_id=7, conversation_id="fault", text="Find programs in Germany", fault={"kind": kind, "target": "program_search"})]
+        return events[-1]
+
+    final = asyncio.run(go())
+    assert final["tools"][0]["error"]["code"] == code
+    assert final["error"]["code"] == "tool_error" and final["content"]
+
+
+def test_faults_are_inert_unless_enabled(toolbox, monkeypatch):
+    from ai_agent import faults
+    monkeypatch.delenv("ENABLE_FAULT_INJECTION", raising=False)
+    assert faults.parse("tool_error:program_search") is None
+    assert faults.tool_fault({"kind": "tool_error", "target": "*"}, "program_search") is None
+    with pytest.raises(PermissionError):
+        faults.set_global("tool_error")

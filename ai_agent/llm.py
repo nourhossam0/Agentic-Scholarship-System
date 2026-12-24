@@ -1,7 +1,8 @@
-"""Qwen3 through Ollama (langchain-ollama)."""
+"""Chat model: a hosted OpenAI-compatible endpoint, or Qwen3 through local Ollama."""
 from __future__ import annotations
 
 import re
+import time
 
 import httpx
 from langchain_ollama import ChatOllama
@@ -15,7 +16,11 @@ class LLMUnavailable(RuntimeError):
     pass
 
 
-def build_llm(s: AgentSettings) -> ChatOllama:
+def build_llm(s: AgentSettings):
+    if s.hosted:
+        from langchain_openai import ChatOpenAI
+        return ChatOpenAI(model=s.llm_model, base_url=s.llm_base_url or None, api_key=s.llm_api_key, temperature=s.temperature,
+                          max_tokens=s.num_predict, timeout=min(60, s.llm_timeout_s), max_retries=2)
     # Low temperature for reliable tool calls; thinking off (non-thinking mode is faster and
     # Qwen3 still calls tools well); fixed seed for repeatable evaluations.
     return ChatOllama(model=s.ollama_model, base_url=s.ollama_base_url, temperature=s.temperature, top_p=s.top_p,
@@ -27,8 +32,35 @@ def clean(text: str | None) -> str:
     return _THINK.sub("", text or "").replace("<think>", "").replace("</think>", "").strip()
 
 
+_hosted_health: dict[str, tuple[float, dict]] = {}
+
+
+async def _check_hosted(s: AgentSettings) -> dict:
+    """Reachability and key check, cached so container health checks do not spend quota."""
+    key = f"{s.llm_base_url}|{s.llm_model}"
+    cached = _hosted_health.get(key)
+    if cached and time.monotonic() - cached[0] < 60:
+        return cached[1]
+    base = (s.llm_base_url or "https://api.openai.com/v1").rstrip("/")
+    message = None
+    try:
+        async with httpx.AsyncClient(timeout=5) as c:
+            r = await c.get(f"{base}/models", headers={"Authorization": f"Bearer {s.llm_api_key}"})
+        if r.status_code in (401, 403):
+            message = "The hosted model rejected the API key."
+        elif r.status_code >= 500:
+            message = f"The hosted model endpoint returned HTTP {r.status_code}."
+    except httpx.HTTPError:
+        message = "The hosted model endpoint is not reachable."
+    result = {"provider": "hosted", "ollama": False, "model": message is None, "message": message}
+    _hosted_health[key] = (time.monotonic(), result)
+    return result
+
+
 async def health(s: AgentSettings) -> dict:
-    """Is Ollama running and is the configured model present?"""
+    """Is the configured model usable?"""
+    if s.hosted:
+        return await _check_hosted(s)
     try:
         async with httpx.AsyncClient(timeout=5) as c:
             tags = (await c.get(f"{s.ollama_base_url}/api/tags")).json()

@@ -28,7 +28,7 @@ from backend.services import student_service
 from mcp_server.tools.program_search import ProgramSearchInput
 from pydantic import ValidationError
 
-from . import intent, local_tools, prompts
+from . import faults, grounding, intent, local_tools, prompts, telemetry
 from .config import AgentSettings
 from .llm import clean
 from .mcp_adapter import MCPToolbox, ToolCallResult
@@ -42,13 +42,15 @@ ERROR_TEXT = {
     "tool_timeout": "An academic tool did not respond in time.",
     "tool_error": "An academic tool could not complete the requested operation.",
     "agent_error": "Something went wrong while processing your message.",
-    "llm_unavailable": ("The AI model is not available right now (Ollama is not running or the model is not loaded). "
+    "llm_unavailable": ("The AI model is not available right now. "
                         "Please try again in a moment."),
     "llm_timeout": "The AI model took too long to answer. Please try again, maybe with a shorter question.",
     "llm_error": "The AI model returned an error, so I could not complete your request.",
     "max_rounds": "I needed too many steps to answer this. Here is what I found so far.",
 }
 MAX_ELIGIBILITY_CHECKS = 5
+UNGROUNDED_TEXT = ("I drafted an answer, but part of it was not supported by the recorded data, so I removed it. "
+                   "Please check the official program page or ask me to look up a specific program.")
 
 
 def _remaining(state: StudentState) -> float:
@@ -298,18 +300,31 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         message_bytes = len(json.dumps([m.model_dump() for m in msgs], ensure_ascii=False, default=str).encode("utf-8"))
         started = time.monotonic()
         stage = "initial" if not round_no else "after_tools"
+        fault = faults.model_fault(state.get("fault"))
+        trace = {"llm.stage": stage, "llm.tools_offered": len(names), "prompt.version": prompts.version(), "fault.injected": fault}
+
+        def failed(code: str) -> None:
+            telemetry.llm_call(settings.model_name, time.monotonic() - started, ok=False, code=code, **trace)
         try:
+            if fault == "model_timeout":
+                raise asyncio.TimeoutError
+            if fault == "model_down":
+                raise ConnectionError("connection refused (injected)")
             reply = await asyncio.wait_for(model.ainvoke(msgs), timeout=min(settings.llm_timeout_s, _remaining(state)))
         except (asyncio.TimeoutError, httpx.TimeoutException):
             log.warning("inference timeout stage=%s round=%d elapsed_ms=%d messages_bytes=%d schemas_bytes=%d",
                         stage, round_no, (time.monotonic() - started) * 1000, message_bytes, sum(schemas[n] for n in names))
-            return {"error": {"code": "request_timeout" if _remaining(state) <= 0 else "llm_timeout", "stage": stage}}
+            code = "request_timeout" if _remaining(state) <= 0 else "llm_timeout"
+            failed(code)
+            return {"error": {"code": code, "stage": stage}}
         except Exception as exc:
             text = str(exc).lower()
-            code = "llm_unavailable" if any(s in text for s in ("connect", "refused", "not found", "pull", "11434")) else "llm_error"
+            code = "llm_unavailable" if any(s in text for s in ("connect", "refused", "not found", "pull", "11434", "rate limit", "429",
+                                                                "503", "quota")) else "llm_error"
             log.warning("inference failed stage=%s round=%d elapsed_ms=%d type=%s messages_bytes=%d schemas_bytes=%d",
                         stage, round_no, (time.monotonic() - started) * 1000, type(exc).__name__,
                         message_bytes, sum(schemas[n] for n in names))
+            failed(code)
             return {"error": {"code": code, "detail": type(exc).__name__, "stage": stage}}
         if not isinstance(reply, AIMessage):
             reply = AIMessage(content=str(getattr(reply, "content", "")))
@@ -319,6 +334,9 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
                  stage, round_no, (time.monotonic() - started) * 1000, len(names), message_bytes,
                  sum(schemas[n] for n in names), usage.get("input_tokens", metadata.get("prompt_eval_count")),
                  usage.get("output_tokens", metadata.get("eval_count")))
+        telemetry.llm_call(settings.model_name, time.monotonic() - started, ok=True,
+                           input_tokens=usage.get("input_tokens", metadata.get("prompt_eval_count")),
+                           output_tokens=usage.get("output_tokens", metadata.get("eval_count")), **trace)
         reply.content = clean(reply.content if isinstance(reply.content, str) else json.dumps(reply.content))
         return {"messages": [reply]}
 
@@ -364,11 +382,15 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
                                             json.dumps({"ok": res.ok, "error": res.error}, ensure_ascii=False),
                                             tool_call_id=call.get("id") or name, name=name))
                 events.append({"name": name, "ok": res.ok, "error": res.error, "duration_ms": 0})
+                telemetry.child(f"tool.{name}", 0, **{"tool.name": name, "tool.reused": True})
                 log.info("tool %s reused result", name)
                 continue
+            fault = faults.tool_fault(state.get("fault"), name)
             try:
-                if _remaining(state) <= 0:
+                if _remaining(state) <= 0 or fault == "tool_timeout":
                     raise TimeoutError
+                if fault == "tool_error":
+                    raise RuntimeError("injected tool failure")
                 async with asyncio.timeout(min(settings.tool_timeout_s, _remaining(state))):
                     if name == local_tools.SAVE_TOOL_NAME:
                         ok, data, error, repairs, clean_args = await local_tools.save_student_information(state["student_id"], args)
@@ -391,6 +413,9 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
             except Exception as exc:
                 log.warning("tool %s failed type=%s", name, type(exc).__name__)
                 res = ToolCallResult(name, args, False, error={"code": "tool_error", "message": "Tool execution failed."})
+            if fault == "bad_result" or (res.ok and not isinstance(res.data, dict)):
+                res = ToolCallResult(name, res.arguments, False,
+                                     error={"code": "invalid_tool_result", "message": "The tool returned an unusable result."})
             if state.get("search_plan") is not None and name == "eligibility" and res.ok:
                 data = res.data or {}
                 if (data.get("student_id") != state["student_id"]
@@ -401,6 +426,8 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
             entry = res.to_dict() | {"raw_arguments": args}
             results.append(entry)
             events.append({k: entry[k] for k in ("name", "ok", "error", "duration_ms")})
+            telemetry.tool_call(name if name in tool_names else "unknown", time.monotonic() - started, res.ok, (res.error or {}).get("code"),
+                                **{"tool.arg_names": list(res.arguments), "tool.attempt_repairs": len(res.repairs), "fault.injected": fault})
             content = res.for_llm()
             messages.append(ToolMessage(content=content, tool_call_id=call.get("id") or name, name=name))
             log.info("tool %s ok=%s elapsed_ms=%d full_bytes=%d model_bytes=%d error=%s repairs=%d",
@@ -442,6 +469,24 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
             text = partial_response(err, results)
             return {"final_response": text, "messages": [AIMessage(text)]}
         last = state["messages"][-1]
+        reply = last.content if isinstance(last, AIMessage) and not last.tool_calls and isinstance(last.content, str) else ""
+        report = None
+        if reply.strip():
+            evidence = [r.get("data") for r in results if r["ok"]] + [state.get("profile") or {}]
+            spoken = [str(m.content) for m in state["messages"] if isinstance(m, (HumanMessage, ToolMessage))]
+            report = grounding.check(reply, evidence=evidence, spoken=spoken, used_tools=bool(results))
+            if report.ok:
+                return {"final_response": reply}
+            log.warning("reply rejected by grounding guard unsupported=%d promises=%d", len(report.unsupported), len(report.promises))
+            telemetry.count("studyqa_guard_rejections", guard="promise" if report.promises else "unsupported_fact")
+            telemetry.child("guard.grounding", 0, ok=False, code="reply_rejected", **{
+                "guard.unsupported": len(report.unsupported), "guard.promises": len(report.promises)})
+        if report is not None and not any(r["ok"] for r in results):
+            text = UNGROUNDED_TEXT
+            return {"final_response": text, "messages": [AIMessage(content=text, id=last.id)]}
+        if report is not None and not any(r["name"] == "program_search" and r["ok"] for r in results):
+            text = "\n\n".join([UNGROUNDED_TEXT, *_result_lines(results)])
+            return {"final_response": text, "messages": [AIMessage(content=text, id=last.id)]}
         if any(r["name"] == "program_search" and r["ok"] for r in results):
             text = "\n\n".join(_result_lines(results))
             text += "\n\nResults above are from the completed tools. Any additional requested analysis may be incomplete."
@@ -461,10 +506,10 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         return {"final_response": text}
 
     g = StateGraph(StudentState)
-    g.add_node("load_context", load_context)
-    g.add_node("agent", agent)
-    g.add_node("tools", run_tools)
-    g.add_node("finalize", finalize)
+    g.add_node("load_context", telemetry.node("load_context", load_context))
+    g.add_node("agent", telemetry.node("agent", agent))
+    g.add_node("tools", telemetry.node("tools", run_tools))
+    g.add_node("finalize", telemetry.node("finalize", finalize))
     g.add_edge(START, "load_context")
     g.add_edge("load_context", "agent")
     g.add_conditional_edges("agent", route, {"tools": "tools", "finalize": "finalize"})

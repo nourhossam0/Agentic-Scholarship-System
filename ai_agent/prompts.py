@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
@@ -9,9 +10,14 @@ from pathlib import Path
 PROMPTS = Path(__file__).resolve().parents[1] / "prompts"
 
 
+def version() -> str:
+    """Prompt files are immutable: change behaviour by adding prompts/system/vN.txt."""
+    return os.getenv("PROMPT_VERSION", "v1")
+
+
 @lru_cache(maxsize=1)
 def base_prompt() -> str:
-    return (PROMPTS / "studyqa_system_prompt.txt").read_text(encoding="utf-8-sig").strip()
+    return (PROMPTS / "system" / f"{version()}.txt").read_text(encoding="utf-8-sig").strip()
 
 
 @lru_cache(maxsize=1)

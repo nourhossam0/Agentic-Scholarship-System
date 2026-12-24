@@ -1,0 +1,17 @@
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY ai_agent ai_agent
+COPY backend backend
+COPY db db
+COPY docker docker
+COPY frontend frontend
+COPY mcp_server mcp_server
+COPY prompts prompts
+COPY research_engine research_engine
+RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin studyqa
+USER 10001
+EXPOSE 8000
+CMD ["python", "docker/entrypoint.py"]

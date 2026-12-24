@@ -46,6 +46,8 @@ class ToolPolicy:
 
 _STUDENT = frozenset({"student_id"})
 POLICIES: dict[str, ToolPolicy] = {
+    "program_search": ToolPolicy(),
+    "get_program_details": ToolPolicy(),
     # Not offered to the model: chat saves go through save_student_information (backend-validated);
     # profile_extraction stays a working MCP tool for other clients and the backend.
     "profile_extraction": ToolPolicy(hidden=frozenset({"student_id", "save", "clear_fields"}), pinned={"save": False},
@@ -60,7 +62,8 @@ POLICIES: dict[str, ToolPolicy] = {
     "get_application_deadlines": ToolPolicy(inject_student=True, hidden=_STUDENT),
     "confirm_application_action": ToolPolicy(inject_student=True, hidden=_STUDENT, exposed=False),
 }
-DEFAULT_POLICY = ToolPolicy()
+# Deny by default: a newly registered MCP tool stays invisible to the model until it is listed above.
+DEFAULT_POLICY = ToolPolicy(exposed=False)
 
 
 def model_description(text: str) -> str:
@@ -104,6 +107,12 @@ class ToolCallResult:
         data = compact_search(self.data) if self.name == "program_search" and isinstance(self.data, dict) else compact(self.data)
         if self.name == 'get_program_details' and isinstance(data, dict):
             for original, program in zip(self.data.get('programs', []), data.get('programs', [])):
+                if original.get('program_url'):
+                    program['official_url'] = original['program_url']
+                for source, scholarship in zip(original.get('scholarship_opportunities') or [],
+                                               program.get('scholarship_opportunities') or []):
+                    if source.get('source_url'):
+                        scholarship['official_url'] = source['source_url']
                 # Keep structured values, uncertainty and citations while bounding model context.
                 observations = []
                 for observation in original.get('research_observations', [])[:2]:
@@ -192,6 +201,10 @@ class MCPToolbox:
         async with self._lock:
             await self._close_unlocked()
             env = {**os.environ, "CONFIRMATION_CODE_DELIVERY": "response"}  # code goes to the backend, not the model
+            for secret in ("LLM_API_KEY", "SECRET_KEY"):     # the tool server never needs these
+                env[secret] = ""
+            if restricted := os.getenv("MCP_DATABASE_URL"):  # least-privilege database role for tools
+                env["DATABASE_URL"] = restricted
             params = StdioServerParameters(command=self.settings.mcp_command, args=self.settings.mcp_args,
                                            cwd=str(self.settings.mcp_cwd), env=env)
             stack = AsyncExitStack()

@@ -1,0 +1,11 @@
+*
+!requirements.txt
+!ai_agent
+!backend
+!db
+!docker
+!frontend
+!mcp_server
+!prompts
+!research_engine
+**/__pycache__

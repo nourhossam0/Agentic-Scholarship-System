@@ -1,0 +1,4 @@
+# Shell scripts and SQL run inside Linux containers even when cloned on Windows.
+*.sh text eol=lf
+db/seed/*.sql text eol=lf
+docker/** text eol=lf

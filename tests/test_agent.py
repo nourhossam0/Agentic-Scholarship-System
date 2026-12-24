@@ -68,7 +68,7 @@ async def _run_all() -> list[dict]:
             return [{"skip": f"agent not ready: llm={status['llm']} startup_error={status['startup_error']}"}]
         with psycopg.connect(__import__("mcp_server.config", fromlist=["x"]).get_settings().database_url) as c:
             ids = [r[0] for r in c.execute(
-                "SELECT program_id FROM programs WHERE requirements_text IS NOT NULL ORDER BY program_id LIMIT 2")]
+                "SELECT program_id FROM programs WHERE requirements IS NOT NULL ORDER BY program_id LIMIT 2")]
         results = []
         for case in CASES:
             case = _subst(case, ids)

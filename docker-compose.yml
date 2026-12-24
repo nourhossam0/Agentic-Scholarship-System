@@ -1,0 +1,89 @@
+# docker compose up --build        App: http://localhost:8000   Grafana: http://localhost:3000
+# Memory limits add up to about 2.2 GB so the whole stack fits an 8 GB laptop with a hosted model.
+name: studyqa
+
+services:
+  secrets:   # random passwords generated on first start; nothing secret lives in Git
+    image: postgres:17-alpine
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        for name in postgres app mcp session; do
+          [ -s /run/studyqa/$$name ] || head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /run/studyqa/$$name
+        done
+        chmod 444 /run/studyqa/*
+    volumes: [secrets:/run/studyqa]
+    network_mode: none
+
+  db:
+    image: postgres:17-alpine
+    depends_on:
+      secrets: {condition: service_completed_successfully}
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: studyqa
+      POSTGRES_PASSWORD_FILE: /run/studyqa/postgres
+      PGDATA: /var/lib/postgresql/data/pgdata
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=40"]
+    volumes:
+      - secrets:/run/studyqa:ro
+      - db:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - ./db/seed:/seed:ro
+    healthcheck:   # TCP check: the init-time server only listens on a socket
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d studyqa"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    mem_limit: 256m
+    networks: [data]
+
+  app:
+    build: .
+    image: studyqa-app
+    depends_on:
+      db: {condition: service_healthy}
+      monitoring: {condition: service_started}
+    environment:
+      HOST: 0.0.0.0
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      OLLAMA_BASE_URL: ${COMPOSE_OLLAMA_URL:-http://host.docker.internal:11434}
+      PROMPT_VERSION: ${PROMPT_VERSION:-v1}
+      AGENT_REQUEST_TIMEOUT_SECONDS: ${AGENT_REQUEST_TIMEOUT_SECONDS:-90}
+      ENABLE_FAULT_INJECTION: ${ENABLE_FAULT_INJECTION:-true}   # local demo stack only
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://monitoring:4318
+      APP_VERSION: ${APP_VERSION:-local}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: [secrets:/run/studyqa:ro]
+    ports: ["127.0.0.1:8000:8000"]
+    read_only: true
+    tmpfs: ["/tmp:size=64m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 200
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health', timeout=8)"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+    networks: [data, edge]
+
+  monitoring:   # Grafana + Tempo + Loki + Prometheus + OpenTelemetry collector
+    image: grafana/otel-lgtm:0.44.0
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: [monitoring:/data]
+    mem_limit: 1200m
+    networks: [edge]
+
+networks:
+  data: {internal: true}   # the database has no route out
+  edge: {}
+
+volumes:
+  secrets: {}
+  db: {}
+  monitoring: {}

@@ -9,6 +9,8 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from ai_agent import faults
+
 from ..services import conversation_service as conv
 from .deps import agent_of, current_user
 
@@ -89,11 +91,13 @@ async def send_message(conversation_id: str, body: ChatIn, request: Request, use
     text = body.text.strip()
     await asyncio.to_thread(conv.add_message, user.user_id, conversation_id, "user", text)
     agent = agent_of(request)
+    fault = faults.parse(request.headers.get("x-studyqa-fault"))
+    scenario = (request.headers.get("x-studyqa-scenario") or "")[:40] or None if faults.enabled() else None
 
     async def events():
         final = None
         async for ev in agent.run_turn(user_id=user.user_id, student_id=user.student_id,
-                                       conversation_id=conversation_id, text=text):
+                                       conversation_id=conversation_id, text=text, fault=fault, scenario=scenario):
             if ev["type"] == "final":
                 final = ev
                 break
