@@ -1,0 +1,13 @@
+{
+ "started_at": "2026-12-24T21:54:23+00:00",
+ "seed": 7,
+ "mix": "normal",
+ "fault_share": 0.2,
+ "model": "qwen/qwen3.8-27b",
+ "incident": "model_down",
+ "turns": {
+  "broken_error": 112,
+  "recovered_ok": 101
+ },
+ "records": []
+}

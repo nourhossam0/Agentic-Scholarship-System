@@ -11,7 +11,7 @@ Approved on 24 December 2026, with all later additions by the user. Deadline: Sa
 | 0 Chat timeout fix | **Completed**, tested: the screenshot sentence is answered in 0.7 s without a model |
 | 5b Quota control | **Completed**, tested with a fake server: pause at 75, retries counted, resume, 25 kept |
 | Colleague's Ollama package | **Built** (`outputs/package/studyqa-e95d0aa.zip`), its command tested without a model; not yet run by the colleague |
-| 4 Docker stack, monitoring and alerts live | Stack, dashboard and 300 simulated sessions **tested**; alert and drift tests running |
+| 4 Docker stack, monitoring and alerts live | **Completed and tested** at `e95d0aa`: stack, 300 simulated sessions, all 4 alerts fired and cleared, drift, browser use (`docs/evidence_monitoring/`). The image must be rebuilt with the newer code after step 3 |
 | 1 Live database update | **Completed**: migrations 012-015 and 20 scholarships, each after a backup with a proven restore |
 | 2 Costs and scholarships for every program, three universities | Built and **tested on the test copy**; waits for the user's review of `docs/program_costs_review.md` before going live |
 | 2b New sources and better extraction, reason for each missing fact | Not started |

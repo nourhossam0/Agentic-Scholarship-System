@@ -1,0 +1,3729 @@
+{
+ "started_at": "2026-12-24T22:02:30+00:00",
+ "seed": 11,
+ "mix": "normal",
+ "fault_share": 0.0,
+ "model": "qwen/qwen3.8-27b",
+ "sessions": 200,
+ "passed": 200,
+ "turns": 238,
+ "sessions_with_injected_fault": 0,
+ "by_route": {
+  "deterministic": {
+   "sessions": 200,
+   "passed": 200,
+   "p50_s": 0.469,
+   "p95_s": 2.891
+  }
+ },
+ "by_scenario": {
+  "eligibility": {
+   "sessions": 29,
+   "passed": 29
+  },
+  "oversight": {
+   "sessions": 16,
+   "passed": 16
+  },
+  "scholarship": {
+   "sessions": 53,
+   "passed": 53
+  },
+  "search": {
+   "sessions": 102,
+   "passed": 102
+  }
+ },
+ "problems": [],
+ "records": [
+  {
+   "index": 0,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 1.593,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 1,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.453,
+     "error": null,
+     "tools": [
+      "scholarship_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 2,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.469,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 3,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.359,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 4,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 1.593,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.422,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 5,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.453,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 6,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.454,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 7,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 1.875,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.391,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 8,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.453,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.375,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 9,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.406,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.406,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 10,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.422,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.344,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 11,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 1.953,
+     "error": null,
+     "tools": [
+      "program_search",
+      "eligibility",
+      "eligibility"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 12,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.375,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 13,
+   "scenario": "oversight",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.484,
+     "error": null,
+     "tools": [
+      "read_document"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 14,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.359,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 15,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.391,
+     "error": null,
+     "tools": [
+      "scholarship_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 16,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.391,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.562,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 17,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.375,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 18,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.375,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.39,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 19,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.468,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 20,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.313,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.406,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 21,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.422,
+     "error": null,
+     "tools": [
+      "scholarship_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 22,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.594,
+     "error": null,
+     "tools": [
+      "scholarship_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 23,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.391,
+     "error": null,
+     "tools": [
+      "scholarship_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 24,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.437,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 25,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.422,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 26,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.359,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 27,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.344,
+     "error": null,
+     "tools": [
+      "scholarship_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 28,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.531,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 29,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.344,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 30,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.344,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 31,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.407,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 32,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.36,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 33,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.437,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 34,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.438,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 35,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.36,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 36,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.407,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 37,
+   "scenario": "oversight",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.484,
+     "error": null,
+     "tools": [
+      "read_document"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 38,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 3.235,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.328,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 39,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 6.125,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 40,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.437,
+     "error": null,
+     "tools": [
+      "scholarship_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 41,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.328,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 42,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.36,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 43,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 2.891,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 44,
+   "scenario": "oversight",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.391,
+     "error": null,
+     "tools": [
+      "read_document"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 45,
+   "scenario": "oversight",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.297,
+     "error": null,
+     "tools": [
+      "read_document"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 46,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.39,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 47,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.407,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 48,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 6.109,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 49,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 2.391,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 50,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 3.266,
+     "error": null,
+     "tools": [
+      "program_search",
+      "eligibility",
+      "eligibility"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 51,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 2.359,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.36,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 52,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 1.781,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 53,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 1.11,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 1.765,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 54,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.344,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 6.125,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 55,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 3.266,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 56,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 2.359,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 57,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.297,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.39,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 58,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 1.578,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 59,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.453,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 60,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 4.906,
+     "error": null,
+     "tools": [
+      "program_search",
+      "eligibility",
+      "eligibility"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 61,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.812,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 62,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.297,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 63,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.547,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.328,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 64,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.625,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 65,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.328,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 66,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.312,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 67,
+   "scenario": "oversight",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.422,
+     "error": null,
+     "tools": [
+      "read_document"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 68,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.328,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 69,
+   "scenario": "oversight",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.64,
+     "error": null,
+     "tools": [
+      "get_program_details"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 70,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.422,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 71,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 2.406,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 72,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.625,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 73,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.5,
+     "error": null,
+     "tools": [
+      "program_search",
+      "eligibility",
+      "eligibility"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 74,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.844,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 75,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.407,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 76,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.313,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 77,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.328,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 78,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.36,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.406,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 79,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.375,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 80,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.344,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.859,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 81,
+   "scenario": "oversight",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.265,
+     "error": null,
+     "tools": [
+      "read_document"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 82,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.36,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 83,
+   "scenario": "oversight",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.421,
+     "error": null,
+     "tools": [
+      "read_document"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 84,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 1.422,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 85,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.406,
+     "error": null,
+     "tools": [
+      "program_search",
+      "eligibility"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 86,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.532,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 87,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.406,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 88,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.359,
+     "error": null,
+     "tools": [
+      "scholarship_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 89,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.454,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 90,
+   "scenario": "oversight",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 1.063,
+     "error": null,
+     "tools": [
+      "get_program_details"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 91,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.407,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 92,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.313,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 93,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.343,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 94,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.36,
+     "error": null,
+     "tools": [
+      "scholarship_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 95,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.375,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 96,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.547,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 97,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.437,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 98,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.344,
+     "error": null,
+     "tools": [
+      "scholarship_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 99,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.359,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.532,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 100,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.391,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 101,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.407,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 102,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.484,
+     "error": null,
+     "tools": [
+      "program_search",
+      "eligibility",
+      "eligibility"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 103,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.64,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.563,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 104,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.406,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 105,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.359,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 106,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.453,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 107,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.406,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 108,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.375,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 109,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.328,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 110,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.359,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 111,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.656,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 112,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.5,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 113,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.313,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.406,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 114,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.531,
+     "error": null,
+     "tools": [
+      "program_search",
+      "eligibility",
+      "eligibility"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 115,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 4.5,
+     "error": null,
+     "tools": [
+      "program_search",
+      "eligibility",
+      "eligibility"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 116,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.422,
+     "error": null,
+     "tools": [
+      "scholarship_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 117,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.5,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 118,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.687,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 119,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.422,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 120,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.531,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 121,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.375,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 122,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.328,
+     "error": null,
+     "tools": [
+      "scholarship_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 123,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.375,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.39,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 124,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.344,
+     "error": null,
+     "tools": [
+      "scholarship_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 125,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.406,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 126,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.734,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 127,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.468,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 128,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 3.859,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 129,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.36,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 130,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.547,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 131,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.516,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.453,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 132,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.531,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 133,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.469,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 134,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.844,
+     "error": null,
+     "tools": [
+      "program_search",
+      "eligibility",
+      "eligibility"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 135,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.406,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 136,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.485,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 137,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.625,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 138,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.594,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 139,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.516,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 140,
+   "scenario": "oversight",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.453,
+     "error": null,
+     "tools": [
+      "read_document"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 141,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.609,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 142,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.922,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.625,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 143,
+   "scenario": "oversight",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.578,
+     "error": null,
+     "tools": [
+      "read_document"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 144,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.641,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.547,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 145,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.734,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 146,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.734,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 147,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.89,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.563,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 148,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.687,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.61,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 149,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.656,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 1.016,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 150,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.734,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 151,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.5,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.671,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 152,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.937,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 3.157,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 153,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.469,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 154,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.5,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.468,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 155,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.672,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 156,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.688,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.828,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 157,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.719,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 158,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.485,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 159,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 3.172,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 160,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.844,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 161,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.438,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 162,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.391,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.469,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 163,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.422,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.453,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 164,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.562,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.422,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 165,
+   "scenario": "oversight",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.938,
+     "error": null,
+     "tools": [
+      "get_program_details"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 166,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.453,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 167,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.312,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 168,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.734,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 169,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.719,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 170,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.5,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 171,
+   "scenario": "oversight",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.765,
+     "error": null,
+     "tools": [
+      "read_document"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 172,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.781,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 173,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.734,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 174,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.594,
+     "error": null,
+     "tools": [
+      "scholarship_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 175,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.609,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 176,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.984,
+     "error": null,
+     "tools": [
+      "program_search",
+      "eligibility",
+      "eligibility"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 177,
+   "scenario": "oversight",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.969,
+     "error": null,
+     "tools": [
+      "get_program_details"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 178,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.297,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 179,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.656,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 180,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.875,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 181,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.578,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.703,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 182,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.781,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.641,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 183,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.375,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 184,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.906,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.641,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 185,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.891,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 186,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.813,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.671,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 187,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.328,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 188,
+   "scenario": "oversight",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.578,
+     "error": null,
+     "tools": [
+      "read_document"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 189,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.703,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 190,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.844,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 191,
+   "scenario": "oversight",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.218,
+     "error": null,
+     "tools": [
+      "read_document"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 192,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.469,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 193,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.875,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 194,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.75,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 195,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.344,
+     "error": null,
+     "tools": [
+      "program_search",
+      "eligibility",
+      "eligibility"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 196,
+   "scenario": "eligibility",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.968,
+     "error": null,
+     "tools": [
+      "program_search",
+      "eligibility",
+      "eligibility"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 197,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.266,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    },
+    {
+     "seconds": 0.312,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 198,
+   "scenario": "search",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.828,
+     "error": null,
+     "tools": [
+      "program_search"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  },
+  {
+   "index": 199,
+   "scenario": "scholarship",
+   "route": "deterministic",
+   "fault": null,
+   "turns": [
+    {
+     "seconds": 0.25,
+     "error": null,
+     "tools": [
+      "scholarship_match"
+     ]
+    }
+   ],
+   "ok": true,
+   "problem": null
+  }
+ ]
+}

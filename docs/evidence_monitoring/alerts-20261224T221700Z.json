@@ -1,0 +1,34 @@
+{
+ "changes": [
+  {
+   "at": "2026-12-24T22:08:01+00:00",
+   "alert": "Tool error rate above 10%",
+   "from": null,
+   "to": "inactive"
+  },
+  {
+   "at": "2026-12-24T22:08:01+00:00",
+   "alert": "Slow answers without a model (p95 above 5 s)",
+   "from": null,
+   "to": "inactive"
+  },
+  {
+   "at": "2026-12-24T22:08:01+00:00",
+   "alert": "Language model unavailable",
+   "from": null,
+   "to": "inactive"
+  },
+  {
+   "at": "2026-12-24T22:08:01+00:00",
+   "alert": "Request mix has drifted (PSI above 0.25)",
+   "from": null,
+   "to": "firing"
+  },
+  {
+   "at": "2026-12-24T22:10:53+00:00",
+   "alert": "Request mix has drifted (PSI above 0.25)",
+   "from": "firing",
+   "to": "inactive"
+  }
+ ]
+}
