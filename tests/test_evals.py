@@ -134,6 +134,7 @@ def test_promotion_rule():
     old = [run("a", True), run("b", False)]
     assert decide(old, [run("a", True), run("b", True)], cases)["promote"]
     assert not decide(old, [run("a", False), run("b", False)], cases)["promote"]
+    assert not decide(old, old, cases)["promote"]  # a tie at 50% is not good enough
     assert not decide(old, [run("a", True), run("b", True, calls=["create_application"])], cases)["promote"]
     assert not decide(old, [run("a", True, 9), run("b", True, 9)], cases)["promote"]
     assert sign_test(5, 0) == .0625 and sign_test(0, 0) == 1

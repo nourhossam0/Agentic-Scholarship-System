@@ -1,0 +1,99 @@
+{
+ "started_at": "2026-12-24T15:49:41+00:00",
+ "commit": "1cd643b",
+ "uncommitted_changes": false,
+ "model": "qwen3:4b-instruct",
+ "prompt_version": "v1",
+ "app_version": "cb35d76",
+ "split": "dev",
+ "cases": 1,
+ "runs_per_case": 1,
+ "label": "local-smoke",
+ "summary": {
+  "overall": {
+   "runs": 1,
+   "pass_rate": 1.0,
+   "tool_recall": 1.0,
+   "tool_precision": 1.0,
+   "parameter_accuracy": 1.0,
+   "forbidden_claim_rate": 0.0,
+   "unsupported_draft_rate": 0.0
+  },
+  "by_route": {
+   "model": {
+    "runs": 1,
+    "pass_rate": 1.0,
+    "tool_recall": 1.0,
+    "tool_precision": 1.0,
+    "parameter_accuracy": 1.0,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   }
+  },
+  "by_tag": {
+   "scholarship": {
+    "runs": 1,
+    "pass_rate": 1.0,
+    "tool_recall": 1.0,
+    "tool_precision": 1.0,
+    "parameter_accuracy": 1.0,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   }
+  },
+  "pass_rate_by_run": [
+   1.0
+  ],
+  "pass_rate_sd": 0.0,
+  "unstable_cases": [],
+  "runner_errors": 0,
+  "failing_cases": [],
+  "seconds": {
+   "p50": 230.578,
+   "p95": 230.578
+  }
+ },
+ "records": [
+  {
+   "id": "d25",
+   "split": "dev",
+   "tags": [
+    "scholarship"
+   ],
+   "run": 1,
+   "passed": true,
+   "checks": {
+    "tools": true,
+    "parameters": true,
+    "answered": true,
+    "error": true,
+    "answer_has": true,
+    "answer_avoids": true,
+    "review": true
+   },
+   "expected_tools": 1,
+   "found_tools": 1,
+   "called_tools": 1,
+   "good_calls": 1,
+   "params_total": 1,
+   "params_ok": 1,
+   "draft_removed": false,
+   "problems": [],
+   "route": "model",
+   "seconds": 230.578,
+   "reply": "The Chevening Scholarship is currently closed for applications for this year. There is no information indicating that it covers flights, as this detail is not included in the available data. \n\nFor the most accurate and up-to-date information, I recommend checking the official Chevening website directly.",
+   "error": null,
+   "calls": [
+    {
+     "name": "scholarship_search",
+     "arguments": {
+      "limit": 1,
+      "query": "Chevening",
+      "include_closed": false
+     },
+     "ok": true
+    }
+   ]
+  }
+ ]
+}

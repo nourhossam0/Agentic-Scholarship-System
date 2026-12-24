@@ -1,0 +1,37 @@
+# Evidence for each criterion
+
+Status on 24 December 2026. "Open" lists what we have not shown yet. Numbers come from the files in `evals/results/`, which record the commit they were made with.
+
+| Criterion | Evidence | Open |
+|---|---|---|
+| C1 Use case (5) | Four scenarios below; [decision 1](decisions.md) | User tests and manual baseline |
+| C2 Design (7) | [README](../README.md), [decisions](decisions.md); model chosen by settings | Comparison of models with cost per task |
+| C3 User experience (5) | Program, scholarship and comparison cards; source links; Reviews page | Five user tests |
+| C4 Tools (7) | 15 MCP tools and 2 backend tools; strict argument checks; random-argument tests in `tests/test_evals.py` | |
+| C5 Orchestration (7) | `ai_agent/graph.py`; fault handling tested in 60 of 300 simulated sessions | |
+| C6 Memory (7) | Recall@3 0.868 against 0.211 for newest-only, 38 questions; [write and expiry rules](decisions.md) | Weak on reworded questions |
+| C7 Learning (5) | Examples can be switched on (`PROMPT_EXAMPLES=on`) and compared | Before and after result, needs a model |
+| C8 Several agents (6) | [Decision 2](decisions.md) explains why there is one | No experiment |
+| C9 Validation (15) | 66 cases (20 held out), scorer, 5-run runner, judge, leak check, CI gate. 24 of 24 cases without a model pass | Results with a model, 40 human labels, kappa |
+| C10 Monitoring (12) | Traces, dashboard and 4 alerts as code; drift test; 300 of 300 simulated sessions handled as expected | Run on the real Grafana stack, alerts firing, shadow run |
+| C11 Improvement (8) | [Four root causes](decisions.md); prompt v2; promotion rule written before results | Result of v2 against v1 |
+| C12 Security (10) | [Threat model](threat_model.md); held-out planted text passing the guard down from 80% to 53%; no secret found in any commit | Attack success through a model |
+| C13 People and agent (6) | Approvals, autonomy setting, numeric limits for handing over, append-only log | User feedback |
+
+## Scenarios and targets
+
+The targets were set before any measurement.
+
+| Scenario | Target | Result |
+|---|---|---|
+| Find programs matching stated filters | At least 90% correct tool and arguments | Not measured with a model yet |
+| Recommend and compare with eligibility | At least 85% tool recall, no admission guarantee | Not measured with a model yet |
+| Match scholarships to a profile | At least 90% precision on labelled matches, every match cited | Not labelled yet |
+| Track an application | 100% of irreversible actions need approval | Enforced in code and covered by tests |
+
+## Limits of the evidence
+
+- The passing cases without a model test our own fixed path. They say nothing about how well a language model chooses tools.
+- On our 8 GB laptop the local model needed about 4 minutes for one case, so full runs need a hosted model.
+- We wrote the test cases, memory questions and attacks ourselves.
+- Scholarship records come from official pages, but no person has confirmed them yet. The app says so.

@@ -1,0 +1,1988 @@
+{
+ "started_at": "2026-12-24T16:00:51+00:00",
+ "commit": "1d0507c",
+ "uncommitted_changes": false,
+ "records": 36,
+ "queries": 38,
+ "summary": {
+  "recent": {
+   "recall@1": 0.158,
+   "recall@3": 0.211,
+   "recall@5": 0.289,
+   "mrr": 0.198,
+   "recall@3_by_group": {
+    "topic": 0.056,
+    "action": 0.0,
+    "recency": 1.0,
+    "paraphrase": 0.0,
+    "arabic": 0.667
+   }
+  },
+  "fulltext": {
+   "recall@1": 0.671,
+   "recall@3": 0.711,
+   "recall@5": 0.711,
+   "mrr": 0.697,
+   "recall@3_by_group": {
+    "topic": 1.0,
+    "action": 1.0,
+    "recency": 0.2,
+    "paraphrase": 0.2,
+    "arabic": 0.0
+   }
+  },
+  "combined": {
+   "recall@1": 0.803,
+   "recall@3": 0.868,
+   "recall@5": 0.868,
+   "mrr": 0.842,
+   "recall@3_by_group": {
+    "topic": 1.0,
+    "action": 1.0,
+    "recency": 1.0,
+    "paraphrase": 0.2,
+    "arabic": 0.667
+   }
+  }
+ },
+ "rows": {
+  "recent": [
+   {
+    "group": "topic",
+    "query": "robotics programs in Germany I looked at before",
+    "relevant": [
+     "m01"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "the cyber security master's in the UK",
+    "relevant": [
+     "m04"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0.25,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "What did I search for about mechanical engineering last time?",
+    "relevant": [
+     "m08"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "topic",
+    "query": "the bioinformatics program I opened",
+    "relevant": [
+     "m10"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "topic",
+    "query": "business analytics programs from earlier",
+    "relevant": [
+     "m11"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "topic",
+    "query": "renewable energy in Germany",
+    "relevant": [
+     "m13",
+     "m14"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "topic",
+    "query": "the quantum program at Munich",
+    "relevant": [
+     "m21"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "topic",
+    "query": "psychology courses in Britain that I saw",
+    "relevant": [
+     "m19"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "topic",
+    "query": "public health in the United States",
+    "relevant": [
+     "m22"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "topic",
+    "query": "architecture in the UK",
+    "relevant": [
+     "m24"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "topic",
+    "query": "biomedical engineering search",
+    "relevant": [
+     "m25"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "topic",
+    "query": "the physics programs at Heidelberg",
+    "relevant": [
+     "m29"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "topic",
+    "query": "water resources Stuttgart",
+    "relevant": [
+     "m28"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "topic",
+    "query": "software engineering programs I found",
+    "relevant": [
+     "m34"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "topic",
+    "query": "which civil engineering programs did I look at",
+    "relevant": [
+     "m17"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "topic",
+    "query": "chemistry in Germany",
+    "relevant": [
+     "m32"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "topic",
+    "query": "supply chain management",
+    "relevant": [
+     "m36"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "topic",
+    "query": "that human-computer interaction degree in London",
+    "relevant": [
+     "m18"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "action",
+    "query": "the finance programs I compared",
+    "relevant": [
+     "m26"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "action",
+    "query": "which AI programs did I compare, Edinburgh and UCL?",
+    "relevant": [
+     "m05"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0.2,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "action",
+    "query": "did I check my eligibility for Saarland computer science?",
+    "relevant": [
+     "m07"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "action",
+    "query": "the scholarships I saw for the UK",
+    "relevant": [
+     "m09"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "action",
+    "query": "Fulbright scholarship from before",
+    "relevant": [
+     "m16"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "action",
+    "query": "the automotive engineering eligibility check",
+    "relevant": [
+     "m23"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "action",
+    "query": "what did I compare between Rutgers and Purdue",
+    "relevant": [
+     "m15"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "recency",
+    "query": "what was my last search?",
+    "relevant": [
+     "m01"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "recency",
+    "query": "show me what I looked at last time",
+    "relevant": [
+     "m01"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "recency",
+    "query": "what did we do most recently?",
+    "relevant": [
+     "m01"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "recency",
+    "query": "open the last program again",
+    "relevant": [
+     "m02"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0.5,
+    "recall@1": 0.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "recency",
+    "query": "my latest scholarship match",
+    "relevant": [
+     "m03"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0.3333333333333333,
+    "recall@1": 0.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "paraphrase",
+    "query": "the programs about protecting computers from hackers",
+    "relevant": [
+     "m04"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0.25,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "paraphrase",
+    "query": "green power degrees",
+    "relevant": [
+     "m13",
+     "m14"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "paraphrase",
+    "query": "the buildings and houses design course",
+    "relevant": [
+     "m24"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "paraphrase",
+    "query": "the language science degree in Scotland",
+    "relevant": [
+     "m30"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "paraphrase",
+    "query": "cheap computing degrees in Germany under 3000 euros",
+    "relevant": [
+     "m12"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "arabic",
+    "query": "برامج الروبوتات في ألمانيا اللي شفتها قبل كده",
+    "relevant": [
+     "m01"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "arabic",
+    "query": "المنح اللي دورت عليها في بريطانيا",
+    "relevant": [
+     "m09"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "arabic",
+    "query": "آخر بحث عملته",
+    "relevant": [
+     "m01"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   }
+  ],
+  "fulltext": [
+   {
+    "group": "topic",
+    "query": "robotics programs in Germany I looked at before",
+    "relevant": [
+     "m01"
+    ],
+    "returned": [
+     "m01",
+     "m03",
+     "m06",
+     "m12",
+     "m14"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "the cyber security master's in the UK",
+    "relevant": [
+     "m04"
+    ],
+    "returned": [
+     "m04",
+     "m09",
+     "m11",
+     "m19",
+     "m22"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "What did I search for about mechanical engineering last time?",
+    "relevant": [
+     "m08"
+    ],
+    "returned": [
+     "m08",
+     "m17",
+     "m20",
+     "m25",
+     "m34"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "the bioinformatics program I opened",
+    "relevant": [
+     "m10"
+    ],
+    "returned": [
+     "m10"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "business analytics programs from earlier",
+    "relevant": [
+     "m11"
+    ],
+    "returned": [
+     "m11",
+     "m26"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "renewable energy in Germany",
+    "relevant": [
+     "m13",
+     "m14"
+    ],
+    "returned": [
+     "m14",
+     "m13",
+     "m01",
+     "m03",
+     "m06"
+    ],
+    "rr": 1.0,
+    "recall@1": 0.5,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "the quantum program at Munich",
+    "relevant": [
+     "m21"
+    ],
+    "returned": [
+     "m21",
+     "m01",
+     "m12"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "psychology courses in Britain that I saw",
+    "relevant": [
+     "m19"
+    ],
+    "returned": [
+     "m19"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "public health in the United States",
+    "relevant": [
+     "m22"
+    ],
+    "returned": [
+     "m22",
+     "m16",
+     "m36",
+     "m08",
+     "m27"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "architecture in the UK",
+    "relevant": [
+     "m24"
+    ],
+    "returned": [
+     "m24",
+     "m09",
+     "m04",
+     "m11",
+     "m19"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "biomedical engineering search",
+    "relevant": [
+     "m25"
+    ],
+    "returned": [
+     "m25",
+     "m08",
+     "m17",
+     "m20",
+     "m34"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "the physics programs at Heidelberg",
+    "relevant": [
+     "m29"
+    ],
+    "returned": [
+     "m29"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "water resources Stuttgart",
+    "relevant": [
+     "m28"
+    ],
+    "returned": [
+     "m28"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "software engineering programs I found",
+    "relevant": [
+     "m34"
+    ],
+    "returned": [
+     "m34",
+     "m08",
+     "m17",
+     "m20",
+     "m25"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "which civil engineering programs did I look at",
+    "relevant": [
+     "m17"
+    ],
+    "returned": [
+     "m17",
+     "m08",
+     "m20",
+     "m25",
+     "m34"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "chemistry in Germany",
+    "relevant": [
+     "m32"
+    ],
+    "returned": [
+     "m32",
+     "m01",
+     "m03",
+     "m06",
+     "m12"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "supply chain management",
+    "relevant": [
+     "m36"
+    ],
+    "returned": [
+     "m36",
+     "m33"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "that human-computer interaction degree in London",
+    "relevant": [
+     "m18"
+    ],
+    "returned": [
+     "m18",
+     "m15",
+     "m12",
+     "m05",
+     "m07"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "action",
+    "query": "the finance programs I compared",
+    "relevant": [
+     "m26"
+    ],
+    "returned": [
+     "m26"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "action",
+    "query": "which AI programs did I compare, Edinburgh and UCL?",
+    "relevant": [
+     "m05"
+    ],
+    "returned": [
+     "m02",
+     "m05",
+     "m30"
+    ],
+    "rr": 0.5,
+    "recall@1": 0.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "action",
+    "query": "did I check my eligibility for Saarland computer science?",
+    "relevant": [
+     "m07"
+    ],
+    "returned": [
+     "m07",
+     "m15",
+     "m12",
+     "m27",
+     "m02"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "action",
+    "query": "the scholarships I saw for the UK",
+    "relevant": [
+     "m09"
+    ],
+    "returned": [
+     "m09",
+     "m03",
+     "m31",
+     "m04",
+     "m11"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "action",
+    "query": "Fulbright scholarship from before",
+    "relevant": [
+     "m16"
+    ],
+    "returned": [
+     "m16",
+     "m09",
+     "m03",
+     "m31"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "action",
+    "query": "the automotive engineering eligibility check",
+    "relevant": [
+     "m23"
+    ],
+    "returned": [
+     "m23",
+     "m08",
+     "m17",
+     "m20",
+     "m25"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "action",
+    "query": "what did I compare between Rutgers and Purdue",
+    "relevant": [
+     "m15"
+    ],
+    "returned": [
+     "m15",
+     "m08"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "recency",
+    "query": "what was my last search?",
+    "relevant": [
+     "m01"
+    ],
+    "returned": [],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "recency",
+    "query": "show me what I looked at last time",
+    "relevant": [
+     "m01"
+    ],
+    "returned": [],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "recency",
+    "query": "what did we do most recently?",
+    "relevant": [
+     "m01"
+    ],
+    "returned": [],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "recency",
+    "query": "open the last program again",
+    "relevant": [
+     "m02"
+    ],
+    "returned": [],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "recency",
+    "query": "my latest scholarship match",
+    "relevant": [
+     "m03"
+    ],
+    "returned": [
+     "m03",
+     "m09",
+     "m31",
+     "m16"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "paraphrase",
+    "query": "the programs about protecting computers from hackers",
+    "relevant": [
+     "m04"
+    ],
+    "returned": [
+     "m15",
+     "m12",
+     "m07",
+     "m18"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "paraphrase",
+    "query": "green power degrees",
+    "relevant": [
+     "m13",
+     "m14"
+    ],
+    "returned": [],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "paraphrase",
+    "query": "the buildings and houses design course",
+    "relevant": [
+     "m24"
+    ],
+    "returned": [],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "paraphrase",
+    "query": "the language science degree in Scotland",
+    "relevant": [
+     "m30"
+    ],
+    "returned": [
+     "m15",
+     "m12",
+     "m27",
+     "m02",
+     "m06"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "paraphrase",
+    "query": "cheap computing degrees in Germany under 3000 euros",
+    "relevant": [
+     "m12"
+    ],
+    "returned": [
+     "m12",
+     "m15",
+     "m01",
+     "m03",
+     "m06"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "arabic",
+    "query": "برامج الروبوتات في ألمانيا اللي شفتها قبل كده",
+    "relevant": [
+     "m01"
+    ],
+    "returned": [],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "arabic",
+    "query": "المنح اللي دورت عليها في بريطانيا",
+    "relevant": [
+     "m09"
+    ],
+    "returned": [],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "arabic",
+    "query": "آخر بحث عملته",
+    "relevant": [
+     "m01"
+    ],
+    "returned": [],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   }
+  ],
+  "combined": [
+   {
+    "group": "topic",
+    "query": "robotics programs in Germany I looked at before",
+    "relevant": [
+     "m01"
+    ],
+    "returned": [
+     "m01",
+     "m03",
+     "m06",
+     "m12",
+     "m14"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "the cyber security master's in the UK",
+    "relevant": [
+     "m04"
+    ],
+    "returned": [
+     "m04",
+     "m09",
+     "m11",
+     "m19",
+     "m22"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "What did I search for about mechanical engineering last time?",
+    "relevant": [
+     "m08"
+    ],
+    "returned": [
+     "m08",
+     "m17",
+     "m20",
+     "m25",
+     "m34"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "the bioinformatics program I opened",
+    "relevant": [
+     "m10"
+    ],
+    "returned": [
+     "m10"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "business analytics programs from earlier",
+    "relevant": [
+     "m11"
+    ],
+    "returned": [
+     "m11",
+     "m26"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "renewable energy in Germany",
+    "relevant": [
+     "m13",
+     "m14"
+    ],
+    "returned": [
+     "m14",
+     "m13",
+     "m01",
+     "m03",
+     "m06"
+    ],
+    "rr": 1.0,
+    "recall@1": 0.5,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "the quantum program at Munich",
+    "relevant": [
+     "m21"
+    ],
+    "returned": [
+     "m21",
+     "m01",
+     "m12"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "psychology courses in Britain that I saw",
+    "relevant": [
+     "m19"
+    ],
+    "returned": [
+     "m19"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "public health in the United States",
+    "relevant": [
+     "m22"
+    ],
+    "returned": [
+     "m22",
+     "m16",
+     "m36",
+     "m08",
+     "m27"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "architecture in the UK",
+    "relevant": [
+     "m24"
+    ],
+    "returned": [
+     "m24",
+     "m09",
+     "m04",
+     "m11",
+     "m19"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "biomedical engineering search",
+    "relevant": [
+     "m25"
+    ],
+    "returned": [
+     "m25",
+     "m08",
+     "m17",
+     "m20",
+     "m34"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "the physics programs at Heidelberg",
+    "relevant": [
+     "m29"
+    ],
+    "returned": [
+     "m29"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "water resources Stuttgart",
+    "relevant": [
+     "m28"
+    ],
+    "returned": [
+     "m28"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "software engineering programs I found",
+    "relevant": [
+     "m34"
+    ],
+    "returned": [
+     "m34",
+     "m08",
+     "m17",
+     "m20",
+     "m25"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "which civil engineering programs did I look at",
+    "relevant": [
+     "m17"
+    ],
+    "returned": [
+     "m17",
+     "m08",
+     "m20",
+     "m25",
+     "m34"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "chemistry in Germany",
+    "relevant": [
+     "m32"
+    ],
+    "returned": [
+     "m32",
+     "m01",
+     "m03",
+     "m06",
+     "m12"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "supply chain management",
+    "relevant": [
+     "m36"
+    ],
+    "returned": [
+     "m36",
+     "m33"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "topic",
+    "query": "that human-computer interaction degree in London",
+    "relevant": [
+     "m18"
+    ],
+    "returned": [
+     "m18",
+     "m15",
+     "m12",
+     "m05",
+     "m07"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "action",
+    "query": "the finance programs I compared",
+    "relevant": [
+     "m26"
+    ],
+    "returned": [
+     "m26"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "action",
+    "query": "which AI programs did I compare, Edinburgh and UCL?",
+    "relevant": [
+     "m05"
+    ],
+    "returned": [
+     "m02",
+     "m05",
+     "m30"
+    ],
+    "rr": 0.5,
+    "recall@1": 0.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "action",
+    "query": "did I check my eligibility for Saarland computer science?",
+    "relevant": [
+     "m07"
+    ],
+    "returned": [
+     "m07",
+     "m15",
+     "m12",
+     "m27",
+     "m02"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "action",
+    "query": "the scholarships I saw for the UK",
+    "relevant": [
+     "m09"
+    ],
+    "returned": [
+     "m09",
+     "m03",
+     "m31",
+     "m04",
+     "m11"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "action",
+    "query": "Fulbright scholarship from before",
+    "relevant": [
+     "m16"
+    ],
+    "returned": [
+     "m16",
+     "m09",
+     "m03",
+     "m31"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "action",
+    "query": "the automotive engineering eligibility check",
+    "relevant": [
+     "m23"
+    ],
+    "returned": [
+     "m23",
+     "m08",
+     "m17",
+     "m20",
+     "m25"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "action",
+    "query": "what did I compare between Rutgers and Purdue",
+    "relevant": [
+     "m15"
+    ],
+    "returned": [
+     "m15",
+     "m08"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "recency",
+    "query": "what was my last search?",
+    "relevant": [
+     "m01"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "recency",
+    "query": "show me what I looked at last time",
+    "relevant": [
+     "m01"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "recency",
+    "query": "what did we do most recently?",
+    "relevant": [
+     "m01"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "recency",
+    "query": "open the last program again",
+    "relevant": [
+     "m02"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0.5,
+    "recall@1": 0.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "recency",
+    "query": "my latest scholarship match",
+    "relevant": [
+     "m03"
+    ],
+    "returned": [
+     "m03",
+     "m09",
+     "m31",
+     "m16"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "paraphrase",
+    "query": "the programs about protecting computers from hackers",
+    "relevant": [
+     "m04"
+    ],
+    "returned": [
+     "m15",
+     "m12",
+     "m07",
+     "m18"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "paraphrase",
+    "query": "green power degrees",
+    "relevant": [
+     "m13",
+     "m14"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "paraphrase",
+    "query": "the buildings and houses design course",
+    "relevant": [
+     "m24"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "paraphrase",
+    "query": "the language science degree in Scotland",
+    "relevant": [
+     "m30"
+    ],
+    "returned": [
+     "m15",
+     "m12",
+     "m27",
+     "m02",
+     "m06"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "paraphrase",
+    "query": "cheap computing degrees in Germany under 3000 euros",
+    "relevant": [
+     "m12"
+    ],
+    "returned": [
+     "m12",
+     "m15",
+     "m01",
+     "m03",
+     "m06"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "arabic",
+    "query": "برامج الروبوتات في ألمانيا اللي شفتها قبل كده",
+    "relevant": [
+     "m01"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   },
+   {
+    "group": "arabic",
+    "query": "المنح اللي دورت عليها في بريطانيا",
+    "relevant": [
+     "m09"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 0,
+    "recall@1": 0.0,
+    "recall@3": 0.0,
+    "recall@5": 0.0
+   },
+   {
+    "group": "arabic",
+    "query": "آخر بحث عملته",
+    "relevant": [
+     "m01"
+    ],
+    "returned": [
+     "m01",
+     "m02",
+     "m03",
+     "m04",
+     "m05"
+    ],
+    "rr": 1.0,
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0
+   }
+  ]
+ }
+}

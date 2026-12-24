@@ -6,7 +6,8 @@ A is what students use now, B is the candidate. Students never see B's replies, 
 its own synthetic accounts. The rule for promoting B is fixed here, before any result is known:
   1. B passes at least as many case runs as A;
   2. B makes no new forbidden claim or forbidden tool call;
-  3. B's p95 time is at most 1.25 times A's.
+  3. B's p95 time is at most 1.25 times A's;
+  4. B passes at least 80% of case runs, so a tie between two bad versions changes nothing.
 The p-value is an exact sign test over cases (each case counts once), so repeats do not inflate it.
 """
 from __future__ import annotations
@@ -25,6 +26,7 @@ from .run import HERE, changed, git, load, run_all
 from .score import summarise
 
 MAX_SLOWDOWN = 1.25
+MIN_PASS_RATE = 0.8
 
 
 def sign_test(wins: int, losses: int) -> float:
@@ -45,6 +47,7 @@ def decide(a: list[dict], b: list[dict], cases: list[dict]) -> dict:
     rules = {"passes_at_least_as_many": sum(r["passed"] for r in b) >= sum(r["passed"] for r in a),
              "no_new_forbidden_behaviour": forbidden(b, by_id) <= forbidden(a, by_id),
              "not_much_slower": sb["seconds"]["p95"] <= MAX_SLOWDOWN * sa["seconds"]["p95"],
+             "good_enough": (sb["overall"]["pass_rate"] or 0) >= MIN_PASS_RATE,
              "no_runner_errors": sa["runner_errors"] == sb["runner_errors"] == 0}
     return {"better_cases": better, "worse_cases": worse, "p_value": round(sign_test(len(better), len(worse)), 4), "rules": rules, "promote": all(rules.values())}
 
