@@ -56,7 +56,7 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: http://monitoring:4318
       APP_VERSION: ${APP_VERSION:-local}
     extra_hosts: ["host.docker.internal:host-gateway"]
-    volumes: [secrets:/run/studyqa:ro, ${DOCUMENTS_FOLDER:-./documents}:/app/documents:ro]
+    volumes: ["secrets:/run/studyqa:ro", "${DOCUMENTS_FOLDER:-./documents}:/app/documents:ro"]
     ports: ["127.0.0.1:8000:8000"]
     read_only: true
     tmpfs: ["/tmp:size=64m"]

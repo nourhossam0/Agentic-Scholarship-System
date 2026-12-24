@@ -155,7 +155,7 @@ async def main() -> int:
     p.add_argument("--mix", choices=("normal", "shifted"), default="normal")
     p.add_argument("--fault-share", type=float, default=.2)
     p.add_argument("--model-sessions", type=int, default=None,
-                   help="sessions that use the real model; default 15 with a hosted model, 0 with a slow local one")
+                   help="sessions that use the real model; default 0, because they spend model quota")
     p.add_argument("--incident", choices=tuple(FAULTS))
     p.add_argument("--seconds", type=int, default=150, help="length of the broken and of the recovery phase")
     p.add_argument("--out", type=Path, default=Path("outputs/simulator"))
@@ -171,7 +171,7 @@ async def main() -> int:
         ok = result["turns"].get("recovered_ok", 0) > 0 and not result["turns"].get("recovered_error")
     else:
         ready = bool(health["llm"].get("model"))
-        wanted = a.model_sessions if a.model_sessions is not None else 15 if health.get("hosted") else 0
+        wanted = a.model_sessions or 0
         sessions = generate(a.sessions, a.seed, mix=a.mix, fault_share=a.fault_share, model_sessions=wanted if ready else 0)
         print(f"{len(sessions)} sessions, seed {a.seed}, {sum(s.route == 'model' for s in sessions)} of them use the real model", flush=True)
         records = await run_all(a.app, sessions, a.concurrency)

@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT))
 # Several tests commit accounts, so they only ever run against an explicit, disposable database.
 # Without TEST_DATABASE_URL the database is disabled here (.env cannot override an existing value).
 os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", "")
+os.environ["LLM_API_KEY"] = ""   # tests never spend hosted-model quota, whatever .env says
 os.environ.setdefault("SECRET_KEY", "test-only-secret-key-not-for-production-use")
 
 from mcp_server import db  # noqa: E402
