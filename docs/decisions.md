@@ -50,6 +50,16 @@ It is weak when a question uses other words than the record ("green power" for "
 
 A reply is only shown if every amount, date, long number and link in it appears in a tool result, the profile or the student's message. Otherwise it is replaced by text built directly from the tool results. Unknown stays unknown: a missing fee is never shown as free.
 
+### Admission readiness
+
+One function (`mcp_server/readiness.py`) judges every requirement. The program page, the eligibility tool and the assistant call it, so they cannot disagree.
+
+- Missing data is reported as missing and never counts against the student.
+- An uploaded file changes only the document status, never the academic result.
+- Grades are compared only on the same scale. We do not convert them.
+- A program is called eligible only when its official requirement list is complete. Otherwise the answer is "needs a check".
+- Programs that we could not confirm, closed programs and duplicates stay stored but are not searched or ranked. The older catalogue values stay in the database and are not shown as current.
+
 ## 7. When a person takes over
 
 | Limit | Value |

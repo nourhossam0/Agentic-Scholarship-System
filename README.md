@@ -26,6 +26,7 @@ Passwords are generated on first start and never stored in Git. The database is 
 | `Find 5 computer science programs in Germany` | Search answered without a model |
 | `Which scholarships am I eligible for?` | Each published condition checked against your profile |
 | `Read document offer_letter_poisoned.txt` | A document with planted instructions is blocked |
+| `What documents am I missing for program 4?` | Official requirements compared with your profile and files |
 | `Show program 20` | Official sources disagree, so a review is opened for a person |
 | `What did I search for last time?` | Memory across conversations, with its source |
 
@@ -63,6 +64,7 @@ This lists every reported number with its command. Runs with a hosted model use 
 
 - [Evidence for each grading criterion](docs/evidence.md), with what is still missing
 - [Demo guide](docs/demo.md)
+- [Database quality](docs/database_quality.md): what is confirmed, what is not, and why
 - [Design decisions](docs/decisions.md)
 - [Threat model and red-team results](docs/threat_model.md)
 - [Scholarship source checklist](docs/scholarship_review.md)

@@ -250,6 +250,35 @@ def test_programs_that_need_a_motivation_letter(tx_conn, make_student):
     assert {p["program_id"] for p in data["programs"]} == expected and expected
 
 
+@requires_db
+def test_the_data_version_changes_with_a_requirement(monkeypatch):
+    import asyncio
+    from contextlib import asynccontextmanager
+    import psycopg
+    from psycopg.rows import dict_row
+    from ai_agent import versions
+    from mcp_server.config import get_settings
+
+    async def run():
+        async with await psycopg.AsyncConnection.connect(get_settings().database_url, row_factory=dict_row) as conn:
+            class Pool:
+                @asynccontextmanager
+                async def connection(self, timeout):
+                    yield conn
+            out = []
+            for change in (None, None, "UPDATE program_requirements SET summary = summary || '.' WHERE requirement_id = (SELECT min(requirement_id) FROM program_requirements)"):
+                if change:
+                    await conn.execute(change)
+                monkeypatch.setattr(versions, "_data", (0.0, None))
+                out.append(await versions.data(Pool()))
+            await conn.rollback()
+            return out
+    import selectors
+    with asyncio.Runner(loop_factory=lambda: asyncio.SelectorEventLoop(selectors.SelectSelector())) as runner:
+        first, again, changed = runner.run(run())
+    assert first and first == again != changed
+
+
 # ------------------------------------------------------------------ the assistant and the data file
 @pytest.mark.parametrize("text,arguments", [
     ("What documents am I missing for program 59?", {"program_ids": [59]}),

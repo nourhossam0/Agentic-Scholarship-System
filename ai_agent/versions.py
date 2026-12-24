@@ -8,7 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PARTS = ("ai_agent", "backend", "mcp_server", "prompts")
-IGNORED = "created_at,updated_at,last_verified_at,scholarship_id"   # differ between two loads of the same data
+IGNORED = "created_at,updated_at,last_verified_at,scholarship_id,cost_id,requirement_id,deadline_id"   # differ between two loads of the same data
+TABLES = ("universities", "programs", "scholarships", "program_costs", "program_reviews", "program_requirements", "program_deadlines")
 _data: tuple[float, str | None] = (0.0, None)
 
 
@@ -22,15 +23,15 @@ def code() -> str:
 
 
 async def data(pool) -> str | None:
-    """Universities, programs and scholarships as stored now; refreshed at most once a minute."""
+    """The whole public catalogue as stored now; refreshed at most once a minute."""
     global _data
     if pool is None or time.monotonic() - _data[0] < 60 and _data[1]:
         return _data[1]
     try:
         async with pool.connection(timeout=3) as conn:
             parts = []
-            for table, key in (("universities", "university_id"), ("programs", "program_id"), ("scholarships", "slug, name")):
-                row = await (await conn.execute(f"SELECT count(*) AS n, md5(coalesce(string_agg((to_jsonb(t) - '{{{IGNORED}}}'::text[])::text, '|' ORDER BY {key}), '')) AS h FROM {table} t")).fetchone()
+            for table in TABLES:
+                row = await (await conn.execute(f"""SELECT count(*) AS n, md5(coalesce(string_agg(v, '|' ORDER BY v COLLATE "C"), '')) AS h FROM (SELECT (to_jsonb(x) - '{{{IGNORED}}}'::text[])::text AS v FROM {table} x) t""")).fetchone()
                 parts.append(f"{row['n']}:{row['h']}")
     except Exception:  # noqa: BLE001 - health must answer even when the database does not
         return None

@@ -854,10 +854,11 @@ function bindUpload(root, d, done, programId) {
       const row = await res.json();
       if (!res.ok) throw new ApiError(res.status, row.error);
       toast("File saved");
-      const values = valuesHtml(row);
-      if (!values) return done();
-      root.innerHTML = `<div class="approval"><strong>${esc(row.file_name)}</strong>${values}</div>`;
-      bindValues(root, done);
+      await done();   // the status changes at once, also when the student does not confirm the values
+      const values = programId ? valuesHtml(row) : "", box = document.getElementById("upbox");
+      if (!values || !box) return;   // the documents page lists the values itself
+      box.innerHTML = `<div class="approval"><strong>${esc(row.file_name)}</strong>${values}</div>`;
+      bindValues(box, done);
     } catch (e) { formErrors(f, e); button.disabled = false; }
   });
 }
