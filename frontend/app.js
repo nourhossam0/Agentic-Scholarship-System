@@ -735,7 +735,7 @@ async function programPage(id) {
     ${(p.scholarship_opportunities || []).length ? `<h3>Scholarship opportunities</h3>${p.scholarship_opportunities.map(s => `<details class="card"><summary>${esc(s.name)}${s.coverage ? ' · '+esc(s.coverage) : ''}</summary><p style="white-space:pre-wrap">${esc(s.eligibility || '')}</p><p class="small muted">University opportunity; check program eligibility and current availability. Automatically extracted, awaiting review.</p><a href="${esc(s.source_url)}" target="_blank" rel="noopener">Official source</a>${s.regulation ? ` · <a href="${esc(s.regulation.source_url)}" target="_blank" rel="noopener">Official regulation</a>` : ''}</details>`).join('')}` : ''}
     <h3>Admission requirements</h3>${p.requirements_text ? `<pre class="req" dir="auto">${esc(p.requirements_text)}</pre>` : unknown("No requirements recorded — check the official page.")}
     <h3>Description</h3>${p.description ? `<pre class="req" dir="auto">${esc(p.description)}</pre>` : unknown("No description recorded.")}
-    <p class="small muted">${d.notes.map(esc).join(" ")} Catalogue source: ${p.source_url ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener">StudyQA</a>` : "unknown"}</p>
+    <p class="small muted">${d.notes.map(esc).join(" ")} Catalogue source: ${p.source_url ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${/studyqa/i.test(p.source_url) ? "StudyQA" : "official page"}</a>` : "unknown"}</p>
   </div>`;
   loadFunding(p);
   document.getElementById("elig").addEventListener("click", async () => {

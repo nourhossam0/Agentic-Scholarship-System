@@ -257,3 +257,31 @@ For each scholarship: open the link, compare every line with the page, then set 
 - [ ] Financial need  
   "The GSS is assessed on financial need, not academic merit." ([source](https://www.lse.ac.uk/study-at-lse/Graduate/fees-and-funding/secure/graduate-support-scheme))
 - [ ] Note: Meant to supplement other funding, not to cover the full cost.
+
+## Knight-Hennessy Scholars
+
+- Status: not confirmed
+- [ ] Coverage: Tuition and fees, a stipend for living and study costs, and one yearly trip, for up to three years  
+  "A fellowship applied directly to cover tuition and associated fees" ([source](https://knight-hennessy.stanford.edu/program-overview/funding))
+- [ ] Deadline: Applications for the 2028 cohort open in June 2027.  
+  "The KHS application to join the 2028 cohort will open in June 2027." ([source](https://knight-hennessy.stanford.edu/admission))
+- [ ] Admission to a full-time Stanford graduate degree  
+  "you must apply to, be accepted by, and enroll in a full-time Stanford graduate degree program" ([source](https://knight-hennessy.stanford.edu/admission/before-you-apply/eligibility))
+- [ ] First Bachelor's degree earned within about seven years before enrolment  
+  "If you earned your first/bachelor's degree more than seven years before your intended enrollment date" ([source](https://knight-hennessy.stanford.edu/admission/before-you-apply/eligibility))
+- [ ] Note: Requires a separate application to a Stanford degree program. The rules shown are for the 2027 cohort and can change.
+
+## Fulbright Foreign Student Program
+
+- Status: not confirmed
+- [ ] Coverage: Scholarship for graduate study in the United States; what it covers differs by country  
+  "The Fulbright Foreign Student Program enables graduate students, young professionals and artists from abroad to study and conduct research in the United States." ([source](https://foreign.fulbrightonline.org/about/foreign-student-program))
+- [ ] Deadline: Each country sets its own dates. Choose your country on the official page.  
+  "Program eligibility and selection procedures vary widely by country." ([source](https://foreign.fulbrightonline.org/about/foreign-student-program))
+- [ ] Not a US citizen  
+  "If you are a non-U.S. citizen looking to applying for a Fulbright grant to study in the United States you will apply to the Fulbright Commissions/Foundations or U.S. Embassy in your home country." ([source](https://foreign.fulbrightonline.org/about/foreign-student-program))
+- [ ] Your country is on the program's list  
+  "If your country is not listed in the dropdown menu below, you are not eligible to apply." ([source](https://foreign.fulbrightonline.org/about/foreign-student-program))
+- [ ] The rules of the Fulbright office in your country  
+  "Program eligibility and selection procedures vary widely by country." ([source](https://foreign.fulbrightonline.org/about/foreign-student-program))
+- [ ] Note: Students from Egypt should use the separate Egyptian Fulbright entry.

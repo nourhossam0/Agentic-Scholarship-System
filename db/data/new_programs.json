@@ -1,0 +1,219 @@
+{
+ "universities": [
+  {
+   "university_id": 81,
+   "name": "University of Sheffield",
+   "country": "GB",
+   "city": "Sheffield",
+   "website": "https://www.sheffield.ac.uk/"
+  },
+  {
+   "university_id": 82,
+   "name": "University of Westminster",
+   "country": "GB",
+   "city": "London",
+   "website": "https://www.westminster.ac.uk/"
+  },
+  {
+   "university_id": 83,
+   "name": "London School of Economics and Political Science",
+   "country": "GB",
+   "city": "London",
+   "website": "https://www.lse.ac.uk/"
+  }
+ ],
+ "programs": [
+  {
+   "program_id": 118,
+   "university_id": 81,
+   "name": "Computer Science",
+   "field": "Computer Science",
+   "degree_level": "Master",
+   "language": "English",
+   "duration_months": 12,
+   "application_deadline": null,
+   "deadline_status": "not_published",
+   "requirements": "Minimum 2:1 undergraduate honours degree in a non-computing subject.\nIELTS 6.5 (with 6 in each component) or University equivalent",
+   "description": "This intensive, one-year conversion master's degree is designed for ambitious graduates from any non-computing discipline who wish to receive a grounding in the fundamentals of computer science, software engineering and artificial intelligence.",
+   "program_url": "https://sheffield.ac.uk/postgraduate/taught/courses/2027/computer-science-msc",
+   "checked_at": "2026-12-24T21:45:22+00:00",
+   "evidence": {
+    "duration": "Duration 1 year",
+    "requirements": [
+     "Minimum 2:1 undergraduate honours degree in a non-computing subject.",
+     "IELTS 6.5 (with 6 in each component) or University equivalent"
+    ],
+    "description": "This intensive, one-year conversion master's degree is designed for ambitious graduates from any non-computing discipline who wish to receive a grounding in the fundamentals of computer science, software engineering and artificial intelligence.",
+    "deadline": null
+   }
+  },
+  {
+   "program_id": 119,
+   "university_id": 81,
+   "name": "Advanced Computer Science",
+   "field": "Computer Science",
+   "degree_level": "Master",
+   "language": "English",
+   "duration_months": 12,
+   "application_deadline": null,
+   "deadline_status": "not_published",
+   "requirements": "Minimum 2:1 undergraduate honours degree in a relevant subject.\nIELTS 6.5 (with 6 in each component) or University equivalent",
+   "description": "Our MSc in Advanced Computer Science offers a variety of modules, including software engineering, machine learning, and human-computer interaction, ensuring you stay at the forefront of the field.",
+   "program_url": "https://sheffield.ac.uk/postgraduate/taught/courses/2027/advanced-computer-science-msc",
+   "checked_at": "2026-12-24T21:45:22+00:00",
+   "evidence": {
+    "duration": "Duration 1 year",
+    "requirements": [
+     "Minimum 2:1 undergraduate honours degree in a relevant subject.",
+     "IELTS 6.5 (with 6 in each component) or University equivalent"
+    ],
+    "description": "Our MSc in Advanced Computer Science offers a variety of modules, including software engineering, machine learning, and human-computer interaction, ensuring you stay at the forefront of the field.",
+    "deadline": null
+   }
+  },
+  {
+   "program_id": 120,
+   "university_id": 81,
+   "name": "Data Science",
+   "field": "Data Science",
+   "degree_level": "Master",
+   "language": "English",
+   "duration_months": 12,
+   "application_deadline": null,
+   "deadline_status": "not_published",
+   "requirements": "Minimum 2:1 undergraduate honours degree in any subject.\nIELTS 6.5 (with 6 in each component) or University equivalent",
+   "description": "Open to both STEM and non-STEM graduates, this conversion course welcomes diverse perspectives.",
+   "program_url": "https://sheffield.ac.uk/postgraduate/taught/courses/2027/data-science-msc",
+   "checked_at": "2026-12-24T21:45:23+00:00",
+   "evidence": {
+    "duration": "1 year full-time",
+    "requirements": [
+     "Minimum 2:1 undergraduate honours degree in any subject.",
+     "IELTS 6.5 (with 6 in each component) or University equivalent"
+    ],
+    "description": "Open to both STEM and non-STEM graduates, this conversion course welcomes diverse perspectives.",
+    "deadline": null
+   }
+  },
+  {
+   "program_id": 121,
+   "university_id": 82,
+   "name": "Data Science and Analytics",
+   "field": "Data Science",
+   "degree_level": "Master",
+   "language": "English",
+   "duration_months": 12,
+   "application_deadline": null,
+   "deadline_status": "not_published",
+   "requirements": "A minimum of a lower second class honours degree (2:2) in a scientific or engineering discipline with some exposure to the use of IT, or in an area of computer science or IT with a strong interest in quantitative analysis.\nIf your first language is not English you should have an IELTS 6.5 with no element below 6.0.",
+   "description": "The course stretches the artificial intelligence (AI), machine learning (ML) and decision science themes to business intelligence, data science and business analytics.",
+   "program_url": "https://www.westminster.ac.uk/computer-science-and-engineering-data-science-and-informatics-courses/2027-28/september/full-time/data-science-and-analytics-msc",
+   "checked_at": "2026-12-24T21:45:24+00:00",
+   "evidence": {
+    "duration": "Duration 1 year",
+    "requirements": [
+     "A minimum of a lower second class honours degree (2:2) in a scientific or engineering discipline with some exposure to the use of IT, or in an area of computer science or IT with a strong interest in quantitative analysis.",
+     "If your first language is not English you should have an IELTS 6.5 with no element below 6.0."
+    ],
+    "description": "The course stretches the artificial intelligence (AI), machine learning (ML) and decision science themes to business intelligence, data science and business analytics.",
+    "deadline": null
+   }
+  },
+  {
+   "program_id": 122,
+   "university_id": 82,
+   "name": "Cyber Security and Forensics",
+   "field": "Cybersecurity (Computer Security)",
+   "degree_level": "Master",
+   "language": "English",
+   "duration_months": 12,
+   "application_deadline": null,
+   "deadline_status": "not_published",
+   "requirements": "A minimum of a lower second class honours degree (2:2) in a computing-related discipline.\nIf your first language is not English you should have an IELTS 6.5 with no element below 6.0.",
+   "description": "Our Cyber Security and Forensics MSc is highly relevant to industry needs and is fully certified by the National Cyber Security Centre (NCSC), marking it as a programme of national excellence.",
+   "program_url": "https://www.westminster.ac.uk/computer-science-and-engineering-courses/2027-28/september/full-time/cyber-security-and-forensics-msc",
+   "checked_at": "2026-12-24T21:45:24+00:00",
+   "evidence": {
+    "duration": "Duration 1 year",
+    "requirements": [
+     "A minimum of a lower second class honours degree (2:2) in a computing-related discipline.",
+     "If your first language is not English you should have an IELTS 6.5 with no element below 6.0."
+    ],
+    "description": "Our Cyber Security and Forensics MSc is highly relevant to industry needs and is fully certified by the National Cyber Security Centre (NCSC), marking it as a programme of national excellence.",
+    "deadline": null
+   }
+  },
+  {
+   "program_id": 123,
+   "university_id": 82,
+   "name": "Software Engineering (Conversion)",
+   "field": "Electronic and Software Engineering",
+   "degree_level": "Master",
+   "language": "English",
+   "duration_months": 12,
+   "application_deadline": null,
+   "deadline_status": "not_published",
+   "requirements": "A minimum of a lower second class honours degree (2:2).\nIf your first language is not English you should have an IELTS 6.5 with no element below 6.0.",
+   "description": "Aimed at non-computing graduates, this course provides the core and most advanced practical knowledge and skills that a professional software engineer needs to be successful in today’s IT industry.",
+   "program_url": "https://www.westminster.ac.uk/computer-science-and-engineering-courses/2027-28/september/full-time/software-engineering-conversion-msc",
+   "checked_at": "2026-12-24T21:45:24+00:00",
+   "evidence": {
+    "duration": "Duration 1 year",
+    "requirements": [
+     "A minimum of a lower second class honours degree (2:2).",
+     "If your first language is not English you should have an IELTS 6.5 with no element below 6.0."
+    ],
+    "description": "Aimed at non-computing graduates, this course provides the core and most advanced practical knowledge and skills that a professional software engineer needs to be successful in today’s IT industry.",
+    "deadline": null
+   }
+  },
+  {
+   "program_id": 124,
+   "university_id": 83,
+   "name": "Data Science",
+   "field": "Data Science",
+   "degree_level": "Master",
+   "language": "English",
+   "duration_months": 12,
+   "application_deadline": null,
+   "deadline_status": "rolling",
+   "requirements": "Upper second class honours (2:1) degree or equivalent in a relevant discipline, including a substantial amount of mathematics.\nThe English language requirement for this programme is Standard.\nApplication deadline None – rolling admissions.",
+   "description": "The MSc Data Science degree offers in-depth training at the forefront of machine learning and data science.",
+   "program_url": "https://www.lse.ac.uk/study-at-lse/graduate/msc-data-science",
+   "checked_at": "2026-12-24T21:45:31+00:00",
+   "evidence": {
+    "duration": "Overseas full-time students (12 months)",
+    "requirements": [
+     "Upper second class honours (2:1) degree or equivalent in a relevant discipline, including a substantial amount of mathematics.",
+     "The English language requirement for this programme is Standard."
+    ],
+    "description": "The MSc Data Science degree offers in-depth training at the forefront of machine learning and data science.",
+    "deadline": "Application deadline None – rolling admissions."
+   }
+  },
+  {
+   "program_id": 125,
+   "university_id": 83,
+   "name": "Applied Social Data Science",
+   "field": "Data Science",
+   "degree_level": "Master",
+   "language": "English",
+   "duration_months": 12,
+   "application_deadline": null,
+   "deadline_status": "rolling",
+   "requirements": "Upper second class honours (2:1) degree or equivalent in social science with evidence of quantitative training.\nThe English language requirement for this programme is Standard.\nApplication deadline None – rolling admissions.",
+   "description": "You’ll acquire technical skills in applied data science, computation, programming, and quantitative methods, and learn how to use data to answer interesting and important social science questions.",
+   "program_url": "https://www.lse.ac.uk/study-at-lse/graduate/msc-applied-social-data-science",
+   "checked_at": "2026-12-24T21:45:34+00:00",
+   "evidence": {
+    "duration": "Overseas full-time students (12 months)",
+    "requirements": [
+     "Upper second class honours (2:1) degree or equivalent in social science with evidence of quantitative training.",
+     "The English language requirement for this programme is Standard."
+    ],
+    "description": "You’ll acquire technical skills in applied data science, computation, programming, and quantitative methods, and learn how to use data to answer interesting and important social science questions.",
+    "deadline": "Application deadline None – rolling admissions."
+   }
+  }
+ ]
+}

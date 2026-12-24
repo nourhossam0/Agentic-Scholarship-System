@@ -100,6 +100,26 @@
    "url": "https://www.westminster.ac.uk/study/fees-and-funding/scholarships/postgraduate-sanctuary-scholarship",
    "retrieved_at": "2026-12-24T15:10:38Z",
    "text_sha256": "c3f53f3ceac889387bbd8f0e3c6f8d6eec16cd7b1459b2c00deae5c77e030ed3"
+  },
+  "khs_funding": {
+   "url": "https://knight-hennessy.stanford.edu/program-overview/funding",
+   "retrieved_at": "2026-12-24T21:45:58+00:00",
+   "text_sha256": "11c98355b0bc2f6ed245d091f6e8118c855b6018fb48911f9fdb2ef1ef3717b8"
+  },
+  "khs_eligibility": {
+   "url": "https://knight-hennessy.stanford.edu/admission/before-you-apply/eligibility",
+   "retrieved_at": "2026-12-24T21:47:39+00:00",
+   "text_sha256": "a4cf59e5b9a0b8b04a8c113a0e40b1faab2b6801cd62844a3e619354f27de60c"
+  },
+  "khs_admission": {
+   "url": "https://knight-hennessy.stanford.edu/admission",
+   "retrieved_at": "2026-12-24T21:46:46+00:00",
+   "text_sha256": "450bffb5fb56f05af884b94e0ca12c271d752c724fb8651db668fb109c991d46"
+  },
+  "fulbright_foreign": {
+   "url": "https://foreign.fulbrightonline.org/about/foreign-student-program",
+   "retrieved_at": "2026-12-24T21:45:40+00:00",
+   "text_sha256": "e961dcd5ad448958720767a2a2a2c4ebe713342ee13743def5d8cab9aefcae81"
   }
  },
  "scholarships": [
@@ -1229,6 +1249,115 @@
      "excerpt": "The GSS is assessed on financial need, not academic merit."
     }
    ],
+   "confirmed_by": null,
+   "confirmed_on": null
+  },
+  {
+   "slug": "knight-hennessy",
+   "name": "Knight-Hennessy Scholars",
+   "provider": "Stanford University",
+   "study_countries": [
+    "US"
+   ],
+   "study_levels": [
+    "Master",
+    "PhD"
+   ],
+   "coverage": "Tuition and fees, a stipend for living and study costs, and one yearly trip, for up to three years",
+   "cycle": "2028 cohort",
+   "cycle_status": "upcoming",
+   "university": "Stanford University",
+   "deadline_note": "Applications for the 2028 cohort open in June 2027.",
+   "note": "Requires a separate application to a Stanford degree program. The rules shown are for the 2027 cohort and can change.",
+   "evidence": {
+    "coverage": {
+     "source_url": "https://knight-hennessy.stanford.edu/program-overview/funding",
+     "excerpt": "A fellowship applied directly to cover tuition and associated fees"
+    },
+    "deadline": {
+     "source_url": "https://knight-hennessy.stanford.edu/admission",
+     "excerpt": "The KHS application to join the 2028 cohort will open in June 2027."
+    }
+   },
+   "conditions": [
+    {
+     "kind": "manual",
+     "label": "Admission to a full-time Stanford graduate degree",
+     "source_url": "https://knight-hennessy.stanford.edu/admission/before-you-apply/eligibility",
+     "excerpt": "you must apply to, be accepted by, and enroll in a full-time Stanford graduate degree program"
+    },
+    {
+     "kind": "manual",
+     "label": "First Bachelor's degree earned within about seven years before enrolment",
+     "source_url": "https://knight-hennessy.stanford.edu/admission/before-you-apply/eligibility",
+     "excerpt": "If you earned your first/bachelor's degree more than seven years before your intended enrollment date"
+    }
+   ],
+   "amount": null,
+   "currency": null,
+   "amount_period": null,
+   "opens_on": null,
+   "application_deadline": null,
+   "application_url": null,
+   "confirmed_by": null,
+   "confirmed_on": null
+  },
+  {
+   "slug": "fulbright-foreign-student",
+   "name": "Fulbright Foreign Student Program",
+   "provider": "Fulbright Commissions and U.S. Embassies",
+   "study_countries": [
+    "US"
+   ],
+   "study_levels": [
+    "Master",
+    "PhD"
+   ],
+   "coverage": "Scholarship for graduate study in the United States; what it covers differs by country",
+   "cycle": null,
+   "cycle_status": "see_source",
+   "university": null,
+   "deadline_note": "Each country sets its own dates. Choose your country on the official page.",
+   "note": "Students from Egypt should use the separate Egyptian Fulbright entry.",
+   "evidence": {
+    "coverage": {
+     "source_url": "https://foreign.fulbrightonline.org/about/foreign-student-program",
+     "excerpt": "The Fulbright Foreign Student Program enables graduate students, young professionals and artists from abroad to study and conduct research in the United States."
+    },
+    "deadline": {
+     "source_url": "https://foreign.fulbrightonline.org/about/foreign-student-program",
+     "excerpt": "Program eligibility and selection procedures vary widely by country."
+    }
+   },
+   "conditions": [
+    {
+     "kind": "not_nationality",
+     "label": "Not a US citizen",
+     "none_of": [
+      "US"
+     ],
+     "source_url": "https://foreign.fulbrightonline.org/about/foreign-student-program",
+     "excerpt": "If you are a non-U.S. citizen looking to applying for a Fulbright grant to study in the United States you will apply to the Fulbright Commissions/Foundations or U.S. Embassy in your home country."
+    },
+    {
+     "kind": "manual",
+     "label": "Your country is on the program's list",
+     "source_url": "https://foreign.fulbrightonline.org/about/foreign-student-program",
+     "excerpt": "If your country is not listed in the dropdown menu below, you are not eligible to apply."
+    },
+    {
+     "kind": "manual",
+     "label": "The rules of the Fulbright office in your country",
+     "source_url": "https://foreign.fulbrightonline.org/about/foreign-student-program",
+     "excerpt": "Program eligibility and selection procedures vary widely by country."
+    }
+   ],
+   "amount": null,
+   "currency": null,
+   "amount_period": null,
+   "opens_on": null,
+   "application_deadline": null,
+   "application_url": null,
    "confirmed_by": null,
    "confirmed_on": null
   }

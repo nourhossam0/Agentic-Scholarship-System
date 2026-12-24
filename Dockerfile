@@ -13,7 +13,7 @@ COPY mcp_server mcp_server
 COPY prompts prompts
 COPY research_engine research_engine
 COPY simulator simulator
-COPY scripts/load_scholarships.py scripts/load_program_costs.py scripts/
+COPY scripts/load_new_programs.py scripts/load_scholarships.py scripts/load_program_costs.py scripts/
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin studyqa
 USER 10001
 EXPOSE 8000

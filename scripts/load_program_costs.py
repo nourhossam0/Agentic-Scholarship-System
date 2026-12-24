@@ -65,6 +65,13 @@ def review() -> None:
         cells = [c["program_id"], c["program"], c["university"], GROUP_TEXT[c["applicant_group"]], before, describe(c),
                  f"[page]({c['source_url']}){quote}", c["note"] or ""]
         lines.append("| " + " | ".join(str(x).replace("|", "/") for x in cells) + " |")
+    from scripts.load_new_programs import read as new_programs
+    new = new_programs()
+    names = {u["university_id"]: u["name"] for u in new["universities"]}
+    lines += ["", "## New programs", "", "These programs are not in the database yet. Their fees are in the table above.", "",
+              "| Id | Program | University | Months | Deadline | Entry requirements (official wording) | Source |", "|---|---|---|---|---|---|---|"]
+    lines += [f"| {p['program_id']} | {p['name']} | {names[p['university_id']]} | {p['duration_months']} | {p['deadline_status'].replace('_', ' ')} | "
+              + p["requirements"].replace("\n", " ").replace("|", "/") + f" | [page]({p['program_url']}) |" for p in new["programs"]]
     target = ROOT / "docs" / "program_costs_review.md"
     target.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print(target)

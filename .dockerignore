@@ -10,5 +10,7 @@
 !prompts
 !research_engine
 !simulator
+!scripts/load_new_programs.py
+!scripts/load_program_costs.py
 !scripts/load_scholarships.py
 **/__pycache__

@@ -1,6 +1,8 @@
 """Official costs: data integrity, applicant groups, search, comparison and scholarships per program."""
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from conftest import requires_db
@@ -10,6 +12,7 @@ from mcp_server.tools.program_comparison import ComparisonInput, compare_program
 from mcp_server.tools.program_details import ProgramDetailsInput, get_program_details
 from mcp_server.tools.program_search import ProgramSearchInput, search_programs
 from mcp_server.tools.scholarships import ScholarshipMatchInput, for_program, match_scholarships
+from scripts import load_new_programs, load_scholarships
 from scripts import load_program_costs as loader
 
 COSTS = loader.read()
@@ -50,6 +53,8 @@ def test_yearly_fee_uses_the_group_and_never_guesses():
 
 @pytest.fixture
 def loaded(tx_conn):
+    load_new_programs.load(tx_conn)
+    load_scholarships.load(tx_conn)
     if loader.load(tx_conn) != len(COSTS):
         pytest.skip("this catalogue has other program numbers")
     return tx_conn
@@ -111,3 +116,30 @@ def test_matching_can_be_limited_to_one_program(loaded):
     usable = {s["scholarship_id"] for s in for_program(loaded, 59)}
     result = match_scholarships(ScholarshipMatchInput(profile={"nationality": "Egypt"}, program_id=59, include_closed=True, limit=20))
     assert usable == {m.scholarship_id for m in result.matches} | {m["scholarship_id"] for m in result.not_eligible}
+
+
+def test_every_new_program_is_complete_and_sourced():
+    data = load_new_programs.read()
+    costs = {c["program_id"] for c in COSTS}
+    for p in data["programs"]:
+        assert p["program_url"].startswith("https://") and p["duration_months"] and p["requirements"] and p["program_id"] in costs
+        assert all(line in p["requirements"] for line in p["evidence"]["requirements"])
+        assert p["application_deadline"] is None and p["deadline_status"] in {"rolling", "not_published"}
+
+
+@requires_db
+def test_new_programs_get_the_scholarships_of_their_university(loaded):
+    def names(pid):
+        return {s["name"] for s in for_program(loaded, pid)}
+    assert "LSE Graduate Support Scheme" in names(124) and "LSE Graduate Support Scheme" not in names(121)
+    assert "University of Westminster GREAT Scholarship" in names(121) and "Knight-Hennessy Scholars" in names(110)
+    assert "Knight-Hennessy Scholars" not in names(99)
+    assert load_new_programs.load(loaded) == 0   # a second run adds nothing
+
+
+def test_docker_image_contains_every_loader_that_runs_at_start():
+    root = loader.ROOT
+    started = re.search(r"for loader in \((.*?)\)", (root / "docker" / "entrypoint.py").read_text(encoding="utf-8"))[1]
+    for name in re.findall(r'"(\w+)"', started):
+        for file in ("Dockerfile", ".dockerignore"):
+            assert f"scripts/{name}.py" in (root / file).read_text(encoding="utf-8"), (name, file)
