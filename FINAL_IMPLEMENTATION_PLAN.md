@@ -10,13 +10,13 @@ Approved on 24 December 2026, with all later additions by the user. Deadline: Sa
 | Docker installed, app image built, Groq key checked | **Completed** |
 | 0 Chat timeout fix | **Completed**, tested: the screenshot sentence is answered in 0.7 s without a model |
 | 5b Quota control | **Completed**, tested with a fake server: pause at 75, retries counted, resume, 25 kept |
-| Colleague's Ollama package | Not started |
-| 4 Docker stack, monitoring and alerts live | Not started; the Grafana image may still be missing |
-| 1 Live database update | Not started |
-| 2 Costs and scholarships for every program, three universities | Not started |
+| Colleague's Ollama package | **Built** (`outputs/package/studyqa-e95d0aa.zip`), its command tested without a model; not yet run by the colleague |
+| 4 Docker stack, monitoring and alerts live | Stack, dashboard and 300 simulated sessions **tested**; alert and drift tests running |
+| 1 Live database update | **Completed**: migrations 012-015 and 20 scholarships, each after a backup with a proven restore |
+| 2 Costs and scholarships for every program, three universities | Built and **tested on the test copy**; waits for the user's review of `docs/program_costs_review.md` before going live |
 | 2b New sources and better extraction, reason for each missing fact | Not started |
 | 3 Seed rebuild | Not started |
-| 5 Real-model evaluation, judge and labels | Not started |
+| 5 Real-model evaluation, judge and labels | Held-out cases with Qwen on Groq: 56 of 60 runs done; the rest not started |
 | 6 Colleague's PC, documents, five user tests, rehearsal | Not started |
 
 **Always:** back up before database changes; the user reviews researched values first; no paid use, push or merge without approval.
