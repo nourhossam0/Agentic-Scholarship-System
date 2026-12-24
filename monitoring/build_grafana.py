@@ -68,7 +68,8 @@ def panels() -> list[dict]:
     add("Tool duration p95, by tool", "timeseries", 12, 8, [target(f"histogram_quantile(0.95, sum by (le, tool) (rate(studyqa_tool_duration_seconds_bucket{W})))", "{{tool}}")], "s")
     add("Model calls by result", "timeseries", 8, 8, [target(f"sum by (model, error_code) (rate(studyqa_llm_calls_total{W}))", "{{model}} · {{error_code}}")], "ops")
     add("Model tokens per minute", "timeseries", 8, 8, [target(f"60 * sum by (direction) (rate(studyqa_llm_tokens_total{W}))", "{{direction}}")])
-    add("Answers the guard removed", "timeseries", 8, 8, [target(f"sum by (guard) (increase(studyqa_guard_rejections_total{W}))", "{{guard}}")])
+    add("Guard blocks and escalations", "timeseries", 8, 8, [target(f"sum by (guard) (increase(studyqa_guard_rejections_total{W}))", "guard {{guard}}"),
+        target(f"sum by (reason) (increase(studyqa_escalations_total{W}))", "escalated {{reason}}")])
     add("What students ask for", "timeseries", 12, 8, [target(f"sum by (category) (rate(studyqa_requests_total{W}))", "{{category}}")], "ops")
     add("Alerts", "alertlist", 12, 8, [], stateFilter={"firing": True, "pending": True, "normal": True, "error": True, "noData": True}, alertName="", viewMode="list", groupMode="default", sortOrder=1, maxItems=20)
     add("Failed turns (open one to see its spans)", "table", 24, 9, [{"datasource": TEMPO, "queryType": "traceql", "query": '{resource.service.name="studyqa" && name="chat.turn" && status=error}', "limit": 20, "tableType": "traces", "refId": "A"}])

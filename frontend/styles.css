@@ -114,3 +114,4 @@ pre.req { white-space: pre-wrap; background: #f7f8fc; border-radius: 10px; paddi
 #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 10px; box-shadow: var(--shadow); z-index: 50; }
 
 .crit > .chip { align-self: flex-start; }
+#delconv { margin: 8px 12px 0 0; }

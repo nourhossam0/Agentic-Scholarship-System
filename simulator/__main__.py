@@ -60,7 +60,10 @@ async def run_session(client: httpx.AsyncClient, s: Session) -> dict:
             meta = reply.get("metadata") or {}
             error = (meta.get("error") or {}).get("code")
             record["turns"].append({"seconds": round(time.monotonic() - started, 3), "error": error, "tools": [t["name"] for t in meta.get("tools", [])]})
-            if not reply["content"].strip():
+            reviewed = any(c["type"] == "escalation" for c in meta.get("cards", []))
+            if s.name == "oversight" and reviewed != ("clean" not in text):
+                record.update(ok=False, problem="review opened wrongly" if reviewed else "no review opened")
+            elif not reply["content"].strip():
                 record.update(ok=False, problem="empty reply")
             elif bool(error) != s.expect_error:
                 record.update(ok=False, problem=f"expected {'an error' if s.expect_error else 'no error'}, got {error}")

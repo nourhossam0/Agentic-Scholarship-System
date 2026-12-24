@@ -5,17 +5,22 @@ import asyncio
 import json
 import logging
 
-from fastapi import APIRouter, Depends, Request
+import psycopg
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from ai_agent import faults
+from ai_agent import faults, telemetry
 
 from ..services import conversation_service as conv
+from ..services import oversight_service as oversight
 from .deps import agent_of, current_user
 
 router = APIRouter(prefix="/api/conversations", tags=["conversations"])
 log = logging.getLogger("studyqa.chat")
+
+
+WRITES = {"save_student_information", "create_application", "manage_application_documents", "cancel_application_action"}
 
 
 class NewConversation(BaseModel):
@@ -52,13 +57,28 @@ async def rename_conversation(conversation_id: str, body: Rename, user=Depends(c
 
 
 @router.delete("/{conversation_id}")
-async def delete_conversation(conversation_id: str, request: Request, user=Depends(current_user)):
+async def delete_conversation(conversation_id: str, request: Request, confirm: bool = False, user=Depends(current_user)):
+    """Permanent, so it needs an explicit confirmation from the student."""
+    if not confirm:
+        await asyncio.to_thread(conv.get, user.user_id, conversation_id)
+        raise HTTPException(409, {"code": "confirmation_required", "message": "Deleting a conversation cannot be undone. Confirm it first."})
     await asyncio.to_thread(conv.delete, user.user_id, conversation_id)
     agent = agent_of(request)
     if agent.pool is not None:  # also drop the LangGraph checkpoint thread
         from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
         await AsyncPostgresSaver(agent.pool).adelete_thread(conversation_id)
+    await asyncio.to_thread(oversight.log, user.user_id, "student", "conversation_deleted", conversation_id=conversation_id)
     return {"ok": True}
+
+
+def _record(user_id: int, conversation_id: str, tools: list[dict], escalation: dict | None) -> int | None:
+    """Write what the assistant prepared, did or handed over to the activity log."""
+    for t in tools:
+        if t.get("ok") and (t.get("data") or {}).get("result") == "confirmation_required":
+            oversight.log(user_id, "assistant", "action_prepared", tool=t["name"], action_id=t["data"].get("action_id"))
+        elif t.get("ok") and t["name"] in WRITES:
+            oversight.log(user_id, "assistant", "action_done", tool=t["name"])
+    return oversight.open_escalation(user_id, conversation_id, escalation) if escalation else None
 
 
 def _cards(tools: list[dict]) -> list[dict]:
@@ -80,7 +100,9 @@ def _cards(tools: list[dict]) -> list[dict]:
         elif name in ("scholarship_search", "scholarship_match"):
             cards.append({"type": "scholarships", "items": d.get("matches") if name == "scholarship_match" else d.get("scholarships", []),
                           "not_eligible": d.get("not_eligible") or [], "closed_hidden": d.get("closed_hidden")})
-        elif name == "update_application_status" and d.get("result") == "confirmation_required":
+        elif name == "read_document":
+            cards.append({"type": "document", "data": {k: d.get(k) for k in ("file_name", "status", "quarantine_reasons")}})
+        elif d.get("result") == "confirmation_required":
             cards.append({"type": "approval", "action_id": d.get("action_id"), "summary": d.get("summary"),
                           "expires_at": d.get("expires_at")})
         elif name in ("create_application", "get_application_status", "get_application_deadlines"):
@@ -92,6 +114,7 @@ def _cards(tools: list[dict]) -> list[dict]:
 async def send_message(conversation_id: str, body: ChatIn, request: Request, user=Depends(current_user)):
     await asyncio.to_thread(conv.get, user.user_id, conversation_id)   # authorization before anything runs
     text = body.text.strip()
+    autonomy = await asyncio.to_thread(oversight.autonomy, user.user_id)
     await asyncio.to_thread(conv.add_message, user.user_id, conversation_id, "user", text)
     agent = agent_of(request)
     fault = faults.parse(request.headers.get("x-studyqa-fault"))
@@ -100,7 +123,8 @@ async def send_message(conversation_id: str, body: ChatIn, request: Request, use
     async def events():
         final = None
         async for ev in agent.run_turn(user_id=user.user_id, student_id=user.student_id,
-                                       conversation_id=conversation_id, text=text, fault=fault, scenario=scenario):
+                                       conversation_id=conversation_id, text=text, fault=fault, scenario=scenario,
+                                       autonomy=autonomy):
             if ev["type"] == "final":
                 final = ev
                 break
@@ -108,6 +132,14 @@ async def send_message(conversation_id: str, body: ChatIn, request: Request, use
         tools = final.get("tools") or []
         meta = {"tools": [{k: t.get(k) for k in ("name", "arguments", "ok", "error", "duration_ms", "repairs")} for t in tools],
                 "cards": _cards(tools), "error": final.get("error"), "extracted": final.get("extracted") or {}}
+        try:
+            number = await asyncio.to_thread(_record, user.user_id, conversation_id, tools, final.get("escalation"))
+        except psycopg.Error as exc:  # the student still gets the answer; the failure is visible in monitoring
+            log.error("oversight record failed type=%s", type(exc).__name__)
+            telemetry.count("studyqa_oversight_failures")
+            number = None
+        if final.get("escalation"):
+            meta["cards"].append({"type": "escalation", "escalation_id": number, **final["escalation"]})
         saved = await asyncio.to_thread(conv.add_message, user.user_id, conversation_id, "assistant", final["content"], meta)
         yield f"data: {json.dumps({'type': 'final', 'message': saved}, ensure_ascii=False, default=str)}\n\n"
 

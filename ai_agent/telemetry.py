@@ -23,7 +23,7 @@ ALLOWED = {
     "session.id", "session.synthetic", "session.scenario", "turn.route", "turn.outcome", "error.code", "error.stage", "node.name",
     "tool.name", "tool.ok", "tool.arg_names", "tool.attempt_repairs", "tool.reused", "fault.injected",
     "llm.model", "llm.stage", "llm.tools_offered", "llm.input_tokens", "llm.output_tokens", "llm.tokens_source",
-    "prompt.version", "app.version", "guard.unsupported", "guard.promises", "guard.quarantined", "escalation.reason",
+    "prompt.version", "app.version", "guard.unsupported", "guard.promises", "guard.quarantined", "guard.held", "escalation.reason",
 }
 _SCRUB = (
     (re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"), "<email>"),

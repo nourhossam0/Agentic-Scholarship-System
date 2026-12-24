@@ -24,6 +24,7 @@ from pydantic import BaseModel, Field, ValidationError
 from . import tool_descriptions as d
 from .errors import AdmissionError
 from .tools import application_tracking as at
+from .tools.documents import ReadDocumentInput, read_document
 from .tools.eligibility import EligibilityInput, check_eligibility
 from .tools.profile_extraction import StudentProfileInput, extract_profile
 from .tools.program_comparison import ComparisonInput, compare_programs
@@ -92,6 +93,7 @@ register("eligibility", EligibilityInput, check_eligibility, d.ELIGIBILITY, READ
 register("program_comparison", ComparisonInput, compare_programs, d.PROGRAM_COMPARISON, READ_ONLY)
 register("scholarship_search", ScholarshipSearchInput, search_scholarships, d.SCHOLARSHIP_SEARCH, READ_ONLY)
 register("scholarship_match", ScholarshipMatchInput, match_scholarships, d.SCHOLARSHIP_MATCH, READ_ONLY)
+register("read_document", ReadDocumentInput, read_document, d.READ_DOCUMENT, READ_ONLY)
 register("create_application", at.CreateApplicationInput, at.create_application, d.CREATE_APPLICATION, WRITE)
 register("get_application_status", at.ApplicationRef, at.get_application_status, d.GET_APPLICATION_STATUS, READ_ONLY)
 register("update_application_status", at.UpdateStatusInput, at.update_application_status, d.UPDATE_APPLICATION_STATUS, WRITE)

@@ -40,6 +40,19 @@ _FIELDS = {
     "preferred_language": ("string", "Preferred language of instruction, e.g. English"),
 }
 
+# Reversible changes that wait for approval when the student chose "ask me first".
+HOLDABLE = {SAVE_TOOL_NAME, "create_application", "manage_application_documents"}
+
+
+def describe(name: str, args: dict) -> str:
+    if name == "create_application":
+        return f"Start tracking an application for program {args.get('program_id')}"
+    if name == "manage_application_documents":
+        return f"{str(args.get('operation', 'change')).replace('_', ' ').capitalize()} a document of application {args.get('application_id')}"
+    fields = ", ".join(k.replace("_", " ") for k in args if k != "is_correction")
+    return f"Save to your profile: {fields}"
+
+
 DESCRIPTION = """Save personal/academic facts or preferences explicitly stated by the logged-in student, including within a search. Omit guesses and unknown values. If needs_confirmation is returned, ask the student to confirm before setting is_correction=true. Explain any invalid values."""
 
 

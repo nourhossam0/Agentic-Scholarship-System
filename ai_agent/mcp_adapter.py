@@ -1,4 +1,4 @@
-﻿"""Bridge between the LangGraph agent and the existing MCP server.
+"""Bridge between the LangGraph agent and the existing MCP server.
 
 * Starts the MCP server over stdio and discovers its tools at startup (nothing is hard-coded
   about the catalogue except the security policy below).
@@ -22,6 +22,7 @@ import logging
 import os
 import re
 import time
+import uuid
 from contextlib import AsyncExitStack
 from dataclasses import dataclass, field
 from typing import Any
@@ -55,6 +56,7 @@ POLICIES: dict[str, ToolPolicy] = {
     "eligibility": ToolPolicy(inject_student=True, hidden=_STUDENT),
     "program_comparison": ToolPolicy(inject_student=True, hidden=_STUDENT),
     "scholarship_search": ToolPolicy(),
+    "read_document": ToolPolicy(),
     "scholarship_match": ToolPolicy(inject_student=True, hidden=_STUDENT),
     "create_application": ToolPolicy(inject_student=True, hidden=_STUDENT),
     "get_application_status": ToolPolicy(inject_student=True, hidden=_STUDENT),
@@ -188,6 +190,25 @@ class PendingConfirmations:
         return item[1]
 
 
+class HeldCalls:
+    """Complete tool calls that wait for the student's approval ("ask me first"). Lost on restart, like the codes."""
+
+    def __init__(self):
+        self._calls: dict[str, tuple[int, str, dict, float]] = {}
+
+    def put(self, student_id: int, name: str, arguments: dict, ttl_s: float = 900) -> str:
+        action_id = "held-" + uuid.uuid4().hex
+        self._calls[action_id] = (student_id, name, arguments, time.monotonic() + ttl_s)
+        return action_id
+
+    def pop(self, action_id: str, student_id: int) -> tuple[str, dict] | None:
+        item = self._calls.get(action_id)
+        if not item or item[0] != student_id:
+            return None
+        del self._calls[action_id]
+        return None if item[3] < time.monotonic() else (item[1], item[2])
+
+
 class MCPToolbox:
     def __init__(self, settings: AgentSettings | None = None):
         self.settings = settings or AgentSettings()
@@ -196,6 +217,7 @@ class MCPToolbox:
         self._lock = asyncio.Lock()
         self.tools: dict[str, Any] = {}          # name -> mcp Tool definition (original schema)
         self.pending = PendingConfirmations()
+        self.held = HeldCalls()
         self.server_name: str | None = None
 
     # ------------------------------------------------------------------ lifecycle

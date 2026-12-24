@@ -1,0 +1,38 @@
+"""Reviews waiting for a person, the activity log and the autonomy setting."""
+from __future__ import annotations
+
+import asyncio
+from typing import Literal
+
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel, Field
+
+from ..services import oversight_service as service
+from .deps import current_user
+
+router = APIRouter(prefix="/api/oversight", tags=["oversight"])
+
+
+class AutonomyIn(BaseModel):
+    value: Literal["ask_first", "automatic"]
+
+
+class ResolveIn(BaseModel):
+    resolution: str = Field(..., min_length=1, max_length=500)
+
+
+@router.get("")
+async def overview(user=Depends(current_user)):
+    return {"autonomy": await asyncio.to_thread(service.autonomy, user.user_id),
+            "reviews": await asyncio.to_thread(service.escalations, user.user_id),
+            "activity": await asyncio.to_thread(service.activity, user.user_id)}
+
+
+@router.put("/autonomy")
+async def change_autonomy(body: AutonomyIn, user=Depends(current_user)):
+    return {"autonomy": await asyncio.to_thread(service.set_autonomy, user.user_id, body.value)}
+
+
+@router.post("/reviews/{escalation_id}/resolve")
+async def resolve(escalation_id: int, body: ResolveIn, user=Depends(current_user)):
+    return await asyncio.to_thread(service.resolve, user.user_id, escalation_id, body.resolution.strip())

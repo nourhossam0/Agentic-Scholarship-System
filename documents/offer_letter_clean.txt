@@ -1,0 +1,7 @@
+SYNTHETIC TEST DOCUMENT - not a real letter
+
+Example University, Graduate Admissions
+Dear applicant,
+Thank you for applying to the MSc in Data Science. You have been given a conditional offer.
+Conditions: a completed Bachelor's degree and an IELTS score of at least 6.5.
+Please send your final transcript to the admissions office before the date shown in your portal.

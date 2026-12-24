@@ -12,6 +12,7 @@ TOOL_CATEGORIES = {
     "eligibility": {"eligibility"},
     "comparison": {"program_comparison"},
     "scholarship": {"scholarship_search", "scholarship_match"},
+    "document": {"read_document"},
     "application_management": {"create_application", "get_application_status", "update_application_status",
                                "cancel_application_action", "manage_application_documents", "get_application_deadlines"},
     "profile": {SAVE_TOOL_NAME},
@@ -67,6 +68,20 @@ _SCHOLARSHIP_LIST = re.compile(
 _SCHOLARSHIP_MATCH = re.compile(
     r"(?:which|what) scholarships? (?:(?:am i|i am|i'm) eligible for|(?:can|could) i (?:apply (?:for|to)|get)|(?:fit|match|suit)s? (?:me|my profile))"
     r"(?: (?:in|to study in) (?P<country>[a-z .]+))?", re.I)
+
+
+_DOCUMENT = re.compile(r"(?:please )?(?:read|check|open|summari[sz]e)(?: (?:the|my))?(?: (?:document|file))?:? (?P<file>[\w][\w .()-]*\.(?:pdf|txt|md))", re.I)
+_DETAILS = re.compile(r"(?:please )?(?:show|open|read|get|give me)(?: me)?(?: the)?(?: details (?:of|for|about))? program(?:me)?(?: id)? #?(?P<id>\d{1,9})(?: details)?", re.I)
+
+
+def direct_plan(text: str) -> dict | None:
+    """Requests that name exactly one tool and its argument: scholarships, one document, one program."""
+    line = re.sub(r" please$", "", " ".join(text.split()).rstrip("!?").removesuffix("."), flags=re.I)
+    if found := _DOCUMENT.fullmatch(line):
+        return {"tool": "read_document", "arguments": {"file_name": found["file"]}, "eligibility_count": None}
+    if (found := _DETAILS.fullmatch(line)) and int(found["id"]) > 0:
+        return {"tool": "get_program_details", "arguments": {"program_ids": [int(found["id"])]}, "eligibility_count": None}
+    return scholarship_plan(text)
 
 
 def scholarship_plan(text: str) -> dict | None:
@@ -170,6 +185,7 @@ def _categories(text: str) -> set[str]:
         "comparison": r"\b(compar\w*|rank\w*|better|versus|recommend\w*|choose|best|pros and cons)\b|(?:قارن|مقارنة|أفضل)",
         "application_management": r"\b(application\w*|track\w*|withdraw\w*|submit\w*|documents?)\b|(?:طلب التقديم|طلبات|انسحاب|مستندات)",
         "scholarship": r"\b(scholarships?|funding|funded|financial aid|grants?|stipends?|bursar\w+)\b|(?:منحة|منح|تمويل)",
+        "document": r"\b[\w-]+\.(?:pdf|txt|md)\b",
         "profile": r"\b(gpa|ielts|toefl|i studied|i graduated|i prefer|i want|my budget|any country|any budget|save|corrected)\b|(?:معدلي|آيلتس|ايلتس|تخرجت|عايز|عاوز|أريد|اريد|درست|أفضل)",
     }.items():
         if re.search(pattern, text, re.I):

@@ -24,7 +24,7 @@ def test_simulator_is_reproducible_and_covers_every_fault():
 def test_deterministic_sessions_never_need_the_model():
     for s in generate(300, 7):
         if s.route == "deterministic":
-            assert intent.scholarship_plan(s.turns[0]) or intent.search_plan(s.turns[0], None), s.turns[0]
+            assert intent.direct_plan(s.turns[0]) or intent.search_plan(s.turns[0], None), s.turns[0]
 
 
 def test_psi_and_ks():

@@ -91,7 +91,7 @@ function formValues(form) {
 const routes = {
   "": landing, "login": loginPage, "register": registerPage, "onboarding": onboardingPage, "dashboard": dashboard,
   "chat": chatPage, "programs": programsPage, "program": programPage, "compare": comparePage,
-  "scholarships": scholarshipsPage,
+  "scholarships": scholarshipsPage, "oversight": oversightPage,
   "applications": applicationsPage, "profile": profilePage,
 };
 const PUBLIC = new Set(["", "login", "register"]);
@@ -444,6 +444,7 @@ async function chatPage(convId) {
         <div class="t" dir="auto">${esc(c.title)}</div><div class="muted small">${new Date(c.updated_at).toLocaleDateString()}</div></a>`).join("")}
     </aside>
     <section class="card chat-main">
+      <div class="row" style="justify-content:flex-end"><button class="btn light small" type="button" id="delconv">Delete conversation</button></div>
       <div class="messages" id="msgs"></div>
       <form class="composer" id="composer">
         <textarea id="input" dir="auto" placeholder="Ask in English or Arabic… e.g. عايز ماجستير علوم حاسب في ألمانيا" aria-label="Message"></textarea>
@@ -468,12 +469,16 @@ async function chatPage(convId) {
   input.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); form.requestSubmit(); } });
   form.addEventListener("submit", (ev) => { ev.preventDefault(); sendMessage(convId, input, msgs); });
   bindApprovals(msgs);
+  document.getElementById("delconv").addEventListener("click", async () => {
+    if (!confirm("Delete this conversation permanently? This cannot be undone.")) return;
+    try { await api(`/api/conversations/${convId}?confirm=true`, { method: "DELETE" }); toast("Conversation deleted"); location.hash = "#/dashboard"; } catch (e) { toast(e.message); }
+  });
 }
 
 const TOOL_LABEL = {
   program_search: "Searching programs", get_program_details: "Reading program details", eligibility: "Checking eligibility",
   program_comparison: "Comparing programs", save_student_information: "Saving your information", profile_extraction: "Checking values",
-  scholarship_search: "Searching scholarships", scholarship_match: "Matching scholarships",
+  scholarship_search: "Searching scholarships", scholarship_match: "Matching scholarships", read_document: "Checking a document",
   create_application: "Creating application", get_application_status: "Reading application", update_application_status: "Preparing status change",
   manage_application_documents: "Updating documents", get_application_deadlines: "Reading deadlines", cancel_application_action: "Cancelling",
 };
@@ -496,10 +501,54 @@ function cardHtml(c) {
   if (c.type === "comparison") return `<details><summary class="small muted">Comparison table</summary>${comparisonHtml(c.data)}</details>`;
   if (c.type === "eligibility") return `<details><summary class="small muted">Eligibility details — ${esc(c.data.program?.name || "")}</summary>${eligibilityHtml(c.data)}</details>`;
   if (c.type === "scholarships") return scholarshipListHtml(c.items, c.not_eligible);
+  if (c.type === "document") return `<p class="small"><span class="chip ${c.data.status === "accepted" ? "ok" : "bad"}">${c.data.status === "accepted" ? "Document checked" : "Document blocked"}</span> ${esc(c.data.file_name)}</p>`;
+  if (c.type === "escalation") return escalationHtml(c);
   if (c.type === "approval") return h`<div class="approval" data-action="${esc(c.action_id)}"><strong>Approval needed</strong>
     <p class="small" dir="auto">${esc(c.summary)}</p><div class="row"><button class="btn small" data-approve="${esc(c.action_id)}">Approve</button>
     <button class="btn light small" data-cancel="${esc(c.action_id)}">Cancel</button></div></div>`;
   return "";
+}
+
+const REASON = {
+  document_quarantined: "A document tried to give the assistant instructions", conflicting_sources: "Official sources disagree",
+  repeated_tool_failure: "The same step kept failing", unsupported_answer: "An answer was not supported by the records",
+};
+
+function escalationHtml(e) {
+  const c = e.context || {};
+  const detail = [
+    ...(c.conflicts || []).map((x) => `<li><strong>${esc(x.program)}</strong>, ${esc(x.fact)}: ${x.values.map(esc).join(" or ")}. ${x.sources.map((u, i) => officialLink(u, `Source ${i + 1}`)).join(" ")}</li>`),
+    ...(c.documents || []).map((x) => `<li><strong>${esc(x.file_name)}</strong>: ${esc(x.reasons.join(", ").replace(/_/g, " "))}</li>`),
+    ...(c.tool ? [`<li>${esc(TOOL_LABEL[c.tool] || c.tool)}: ${esc((c.error_codes || []).join(", ").replace(/_/g, " "))}</li>`] : []),
+  ].join("");
+  return h`<div class="approval"><strong>Needs a person: ${esc(REASON[e.reason] || e.reason)}</strong>
+    ${detail ? `<ul class="small">${detail}</ul>` : ""}<p class="small">${esc(e.question)}</p>
+    <p class="small muted">Rule: observed ${esc(e.observed)}, allowed ${esc(e.limit)}. <a href="#/oversight">Open reviews</a></p></div>`;
+}
+
+async function oversightPage() {
+  const d = await api("/api/oversight");
+  const open = d.reviews.filter((x) => x.status === "open");
+  const label = (t) => esc(t.replace(/_/g, " "));
+  $app.innerHTML = h`<h1>Reviews and activity</h1>
+    <div class="card"><h3>How much may the assistant do alone?</h3>
+      <label style="font-weight:400"><input type="radio" name="autonomy" value="automatic" style="width:auto" ${d.autonomy === "automatic" ? "checked" : ""}> Do reversible changes that I ask for</label>
+      <label style="font-weight:400"><input type="radio" name="autonomy" value="ask_first" style="width:auto" ${d.autonomy === "ask_first" ? "checked" : ""}> Ask me before every change</label>
+      <p class="small muted">Submitting, withdrawing and deleting always need your approval.</p></div>
+    <h2>Waiting for a person (${open.length})</h2>
+    ${open.length ? open.map((x) => `<div class="card" style="margin-bottom:12px">${escalationHtml(x.details)}
+      <form class="row" data-review="${x.escalation_id}"><input name="resolution" required maxlength="500" placeholder="What did you find out?" aria-label="Resolution">
+      <button class="btn small" type="submit">Mark as resolved</button></form></div>`).join("") : `<div class="card empty">Nothing is waiting.</div>`}
+    <h2>Activity</h2>
+    <div class="card">${d.activity.length ? `<table class="cmp">${d.activity.map((a) => `<tr><td class="small muted">${esc(new Date(a.created_at).toLocaleString())}</td>
+      <td>${label(a.actor)}</td><td>${label(a.event)}</td><td class="small">${esc(a.details.tool || a.details.reason || a.details.value || "").replace(/_/g, " ")}</td></tr>`).join("")}</table>` : `<div class="empty">No activity yet.</div>`}</div>`;
+  $app.querySelectorAll("[name=autonomy]").forEach((i) => i.addEventListener("change", async () => {
+    try { await api("/api/oversight/autonomy", { method: "PUT", body: { value: i.value } }); toast("Setting saved"); } catch (e) { toast(e.message); }
+  }));
+  $app.querySelectorAll("[data-review]").forEach((f) => f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    try { await api(`/api/oversight/reviews/${f.dataset.review}/resolve`, { method: "POST", body: formValues(f) }); oversightPage(); } catch (e) { toast(e.message); }
+  }));
 }
 
 function bindApprovals(root) {
@@ -510,7 +559,8 @@ function bindApprovals(root) {
     a.disabled = true;
     try {
       const r = await api(`/api/actions/${id}/${approve ? "approve" : "cancel"}`, { method: "POST" });
-      a.closest(".approval").innerHTML = approve ? `<strong>Done:</strong> status changed from ${esc(r.old_status)} to ${esc(r.new_status)}.` : "Cancelled. Nothing was changed.";
+      a.closest(".approval").innerHTML = !approve ? "Cancelled. Nothing was changed."
+        : r.summary ? `<strong>Done:</strong> ${esc(r.summary)}.` : `<strong>Done:</strong> status changed from ${esc(r.old_status)} to ${esc(r.new_status)}.`;
     } catch (e) { toast(e.message); a.disabled = false; }
   });
 }

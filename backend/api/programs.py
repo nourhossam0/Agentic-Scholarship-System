@@ -4,11 +4,13 @@ These pages call the SAME MCP tools as the agent (through the shared MCP client)
 LLM. The authenticated student is injected by the adapter; confirmation needs the approve route."""
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from ..services import oversight_service as oversight
 from .deps import agent_of, current_user
 
 router = APIRouter(prefix="/api", tags=["programs"])
@@ -118,6 +120,7 @@ async def approve(action_id: str, request: Request, user=Depends(current_user)):
     r = await agent_of(request).approve_action(user.student_id, action_id)
     if not r["ok"]:
         raise HTTPException(status_code=_STATUS.get(r["error"].get("code"), 400), detail=r["error"])
+    await asyncio.to_thread(oversight.log, user.user_id, "student", "action_approved", action_id=action_id, tool=(r["data"] or {}).get("tool", "update_application_status"))
     return r["data"]
 
 
@@ -126,4 +129,5 @@ async def cancel(action_id: str, request: Request, user=Depends(current_user)):
     r = await agent_of(request).cancel_action(user.student_id, action_id)
     if not r["ok"]:
         raise HTTPException(status_code=_STATUS.get(r["error"].get("code"), 400), detail=r["error"])
+    await asyncio.to_thread(oversight.log, user.user_id, "student", "action_cancelled", action_id=action_id)
     return r["data"]

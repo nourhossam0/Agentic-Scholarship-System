@@ -17,7 +17,7 @@ from psycopg_pool import AsyncConnectionPool
 from mcp_server.config import get_settings
 
 from . import llm as llm_mod
-from . import intent, telemetry
+from . import intent, local_tools, telemetry
 from .config import AgentSettings
 from .graph import build_graph, partial_response
 from .mcp_adapter import MCPToolbox, MCPUnavailable
@@ -66,7 +66,7 @@ class StudyQAAgent:
                 "startup_error": self.startup_error}
 
     async def run_turn(self, *, user_id: int, student_id: int, conversation_id: str, text: str,
-                       fault: dict | None = None, scenario: str | None = None) -> AsyncIterator[dict]:
+                       fault: dict | None = None, scenario: str | None = None, autonomy: str = "automatic") -> AsyncIterator[dict]:
         """Traced wrapper around one student turn; see _run_turn."""
         started, final, model_used = time.monotonic(), {}, False
         category, language = intent.topic(text)
@@ -75,7 +75,7 @@ class StudyQAAgent:
                                                         "fault.injected": (fault or {}).get("kind")})
         try:
             async with aclosing(self._run_turn(user_id=user_id, student_id=student_id, conversation_id=conversation_id,
-                                               text=text, fault=fault)) as events:
+                                               text=text, fault=fault, autonomy=autonomy)) as events:
                 async for event in events:
                     if event["type"] == "final":
                         final = event
@@ -87,7 +87,7 @@ class StudyQAAgent:
                                error=error, synthetic=scenario is not None)
 
     async def _run_turn(self, *, user_id: int, student_id: int, conversation_id: str, text: str,
-                        fault: dict | None) -> AsyncIterator[dict]:
+                        fault: dict | None, autonomy: str) -> AsyncIterator[dict]:
         """Run one student message. Yields progress events, ending with {'type': 'final', ...}.
         conversation_id must already be verified to belong to user_id (done by the API layer)."""
         if self.graph is None:
@@ -98,7 +98,7 @@ class StudyQAAgent:
         deadline = time.monotonic() + self.settings.request_timeout_s
         hard_deadline = deadline + 2  # allow the graph to checkpoint completed results and finalize
         inputs = {"messages": [HumanMessage(text)], "user_id": user_id, "student_id": student_id,
-                  "conversation_id": conversation_id, "request_deadline": deadline, "fault": fault}
+                  "conversation_id": conversation_id, "request_deadline": deadline, "fault": fault, "autonomy": autonomy}
         final: dict[str, Any] = {}
         results, extracted = [], {}
         error, model_used = None, False
@@ -153,10 +153,17 @@ class StudyQAAgent:
                  (time.monotonic() - deadline + self.settings.request_timeout_s) * 1000,
                  len(results), (error or {}).get("code"))
         yield {"type": "final", "content": final.get("final_response") or "", "model_used": model_used,
-               "error": error, "tools": results, "extracted": extracted}
+               "error": error, "tools": results, "extracted": extracted, "escalation": final.get("escalation")}
 
     async def approve_action(self, student_id: int, action_id: str) -> dict:
         """Student pressed Approve in the UI: execute the prepared change with the server-held code."""
+        if held := self.toolbox.held.pop(action_id, student_id):
+            name, args = held
+            if name == local_tools.SAVE_TOOL_NAME:
+                ok, data, error, _, _ = await local_tools.save_student_information(student_id, args)
+                return {"ok": ok, "data": {"summary": local_tools.describe(name, args), "tool": name, "result": data}, "error": error}
+            r = await self.toolbox.call(name, args, student_id, from_model=False)
+            return {"ok": r.ok, "data": {"summary": local_tools.describe(name, args), "tool": name, "result": r.data}, "error": r.error}
         code = self.toolbox.pending.pop(action_id, student_id)
         if code is None:
             return {"ok": False, "error": {"code": "not_found", "message": "This approval expired or does not exist. Ask the assistant again."}}
@@ -165,6 +172,9 @@ class StudyQAAgent:
         return {"ok": r.ok, "data": r.data, "error": r.error}
 
     async def cancel_action(self, student_id: int, action_id: str) -> dict:
+        if action_id.startswith("held-"):
+            found = self.toolbox.held.pop(action_id, student_id)
+            return {"ok": bool(found), "data": {"result": "cancelled"}, "error": None if found else {"code": "not_found", "message": "This approval expired or does not exist."}}
         self.toolbox.pending.pop(action_id, student_id)
         r = await self.toolbox.call("cancel_application_action", {"action_id": action_id}, student_id, from_model=False)
         return {"ok": r.ok, "data": r.data, "error": r.error}

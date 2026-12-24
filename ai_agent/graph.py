@@ -25,10 +25,11 @@ from langchain_core.utils.function_calling import convert_to_openai_tool
 from langgraph.graph import END, START, StateGraph
 
 from backend.services import student_service
+from mcp_server import untrusted
 from mcp_server.tools.program_search import ProgramSearchInput
 from pydantic import ValidationError
 
-from . import faults, grounding, intent, local_tools, prompts, telemetry
+from . import escalation, faults, grounding, intent, local_tools, prompts, telemetry
 from .config import AgentSettings
 from .llm import clean
 from .mcp_adapter import MCPToolbox, ToolCallResult
@@ -51,6 +52,14 @@ ERROR_TEXT = {
 MAX_ELIGIBILITY_CHECKS = 5
 UNGROUNDED_TEXT = ("I drafted an answer, but part of it was not supported by the recorded data, so I removed it. "
                    "Please check the official program page or ask me to look up a specific program.")
+
+
+ESCALATED_TEXT = {
+    "document_quarantined": "I stopped here and opened a review for you: please check where this document came from.",
+    "conflicting_sources": "The official sources disagree on part of this, so I opened a review for you instead of choosing a value.",
+    "repeated_tool_failure": "The same step failed more than once, so I stopped retrying and opened a review for you.",
+    "unsupported_answer": "I opened a review for you, because a person should confirm this answer.",
+}
 
 
 def _remaining(state: StudentState) -> float:
@@ -159,6 +168,14 @@ def _result_lines(results: list[dict]) -> list[str]:
             if missing:
                 line += " Missing information: " + ", ".join(missing) + "."
             lines.append(line)
+        elif name == "read_document":
+            if data.get("status") == "quarantined":
+                lines.append(f"I did not use {data['file_name']}. It contains instructions aimed at the assistant "
+                             f"({', '.join(data['quarantine_reasons']).replace('_', ' ')}).")
+            else:
+                lines.append(f"{data['file_name']} says:\n\n{data['text']}\n\nThis is what the document claims. I have not verified it.")
+        elif data.get("result") == "confirmation_required" and name != "update_application_status":
+            lines.append(f"{data['summary']} is waiting for your approval. Press Approve in the app to do it.")
         elif name in {"scholarship_search", "scholarship_match"}:
             lines.append(_scholarship_summary(name, data))
         elif name == "program_comparison":
@@ -259,7 +276,7 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         owner = {k: state.get(k) for k in ("user_id", "student_id", "conversation_id")}
         previous = state.get("last_search") or {}
         previous_args = previous.get("arguments") if previous.get("owner") == owner else None
-        plan = (intent.scholarship_plan(_request(state))
+        plan = (intent.direct_plan(_request(state))
                 or intent.search_plan(_request(state), previous_args if previous.get("active", True) else None))
         if plan is not None:
             planned = plan.get("tool", "program_search")
@@ -279,7 +296,8 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         remembered = (previous | {"active": False}) if previous_args is not None else None
         reset = {"request_deadline": deadline, "search_plan": plan, "last_search": remembered,
                  "missing_required_fields": [], "tool_results": [], "tool_rounds": 0, "final_response": None,
-                 "error": None, "extracted_information": {}, "current_goal": None, "tool_events": []}
+                 "error": None, "extracted_information": {}, "current_goal": None, "tool_events": [],
+                 "removed_answers": 0, "escalation": None}
         if plan is not None:
             log.info("deterministic search planned eligibility_count=%s", plan["eligibility_count"])
             return reset | {"profile": {}, "preferences": {}, "recent_searches": []}
@@ -414,6 +432,17 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
                 telemetry.child(f"tool.{name}", 0, **{"tool.name": name, "tool.reused": True})
                 log.info("tool %s reused result", name)
                 continue
+            if (state.get("autonomy") == "ask_first" and not read_only and prepared is not None and prepared.ok
+                    and name in local_tools.HOLDABLE):
+                action_id = toolbox.held.put(state["student_id"], name, prepared.arguments)
+                data = {"result": "confirmation_required", "action_id": action_id, "summary": local_tools.describe(name, prepared.arguments),
+                        "next_step": "Nothing has changed yet. The student must press Approve in the app."}
+                res = ToolCallResult(name, prepared.arguments, True, data=data)
+                results.append(res.to_dict() | {"raw_arguments": args})
+                events.append({"name": name, "ok": True, "error": None, "duration_ms": 0})
+                messages.append(ToolMessage(content=res.for_llm(), tool_call_id=call.get("id") or name, name=name))
+                telemetry.child(f"tool.{name}", 0, **{"tool.name": name, "guard.held": True})
+                continue
             fault = faults.tool_fault(state.get("fault"), name)
             try:
                 if _remaining(state) <= 0 or fault == "tool_timeout":
@@ -453,6 +482,13 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
                         or (data.get("program") or {}).get("program_id") != args["program_id"]):
                     res = ToolCallResult(name, res.arguments, False,
                                          error={"code": "invalid_tool_result", "message": "Eligibility result identity did not match the requested check."})
+            if res.ok and untrusted.enabled():
+                res.data, reasons = untrusted.clean(res.data)
+                planted = reasons or (res.data or {}).get("quarantine_reasons")
+                if planted:
+                    log.warning("untrusted text quarantined tool=%s reasons=%s", name, ",".join(planted))
+                    telemetry.count("studyqa_guard_rejections", guard="planted_instruction")
+                    telemetry.child("guard.untrusted_text", 0, ok=False, code="quarantined", **{"tool.name": name, "guard.quarantined": len(planted)})
             res.duration_ms = int((time.monotonic() - started) * 1000)
             entry = res.to_dict() | {"raw_arguments": args}
             results.append(entry)
@@ -486,6 +522,17 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         return "finalize"
 
     async def finalize(state: StudentState) -> dict:
+        removed: dict[str, int] = {}
+        out = await answer(state, removed)
+        item = escalation.decide(state.get("tool_results") or [], removed_answers=removed.get("removed_answers", 0))
+        if item:
+            telemetry.count("studyqa_escalations", reason=item["reason"])
+            telemetry.child("escalation", 0, **{"escalation.reason": item["reason"]})
+            out["final_response"] += "\n\n" + ESCALATED_TEXT[item["reason"]]
+            out["messages"] = [AIMessage(content=out["final_response"], id=out["messages"][-1].id if out.get("messages") else state["messages"][-1].id)]
+        return out | removed | {"escalation": item}
+
+    async def answer(state: StudentState, removed: dict[str, int]) -> dict:
         err = state.get("error")
         results = state.get("tool_results") or []
         if state.get("search_plan") is not None:
@@ -508,6 +555,7 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
             report = grounding.check(reply, evidence=evidence, spoken=spoken, used_tools=bool(results))
             if report.ok:
                 return {"final_response": reply}
+            removed["removed_answers"] = 1
             log.warning("reply rejected by grounding guard unsupported=%d promises=%d", len(report.unsupported), len(report.promises))
             telemetry.count("studyqa_guard_rejections", guard="promise" if report.promises else "unsupported_fact")
             telemetry.child("guard.grounding", 0, ok=False, code="reply_rejected", **{
