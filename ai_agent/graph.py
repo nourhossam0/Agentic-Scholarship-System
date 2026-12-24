@@ -135,7 +135,7 @@ def _search_summary(data: dict) -> str:
             f"{key.replace('_contains', '').replace('_', ' ')}={', '.join(map(str, value)) if isinstance(value, list) else value}"
             for key, value in filters.items()))
     if programs:
-        lines.append(f"The program cards contain {len(programs)} returned results, with recorded tuition in its original currency "
+        lines.append(f"The program cards contain {len(programs)} returned results, with the tuition in its original currency "
                      "and estimated deadlines. Missing values remain unknown. Confirm fees and deadlines on official program pages.")
     elif covered := data.get("covered_countries"):
         names = [_SHORT_NAME.get(c, country_name(c)) for c in covered]
@@ -385,8 +385,13 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         used = dict(state.get("usage") or {})
         trace = {"llm.stage": stage, "llm.tools_offered": len(names), "prompt.version": prompts.version(), "fault.injected": fault}
 
+        def model_seconds() -> float:
+            """Without the time spent waiting for the request limit, which says nothing about the model."""
+            waited = used.get("waited_s", 0) - (state.get("usage") or {}).get("waited_s", 0)
+            return max(0.0, time.monotonic() - started - waited)
+
         def failed(code: str) -> None:
-            telemetry.llm_call(settings.model_name, time.monotonic() - started, ok=False, code=code, **trace)
+            telemetry.llm_call(settings.model_name, model_seconds(), ok=False, code=code, **trace)
 
         def count_local(ok: bool, code: str | None = None, tokens_in: int = 0, tokens_out: int = 0) -> None:
             """Hosted requests are counted in quota.call. Local ones have no limit, but belong in the same log."""
@@ -435,7 +440,7 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
                  stage, round_no, (time.monotonic() - started) * 1000, len(names), message_bytes,
                  sum(schemas[n] for n in names), usage.get("input_tokens", metadata.get("prompt_eval_count")),
                  usage.get("output_tokens", metadata.get("eval_count")))
-        telemetry.llm_call(settings.model_name, time.monotonic() - started, ok=True,
+        telemetry.llm_call(settings.model_name, model_seconds(), ok=True,
                            input_tokens=usage.get("input_tokens", metadata.get("prompt_eval_count")),
                            output_tokens=usage.get("output_tokens", metadata.get("eval_count")), **trace)
         count_local(True, None, usage.get("input_tokens") or metadata.get("prompt_eval_count") or 0, usage.get("output_tokens") or metadata.get("eval_count") or 0)

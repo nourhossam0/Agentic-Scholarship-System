@@ -13,6 +13,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from ..costs import read_costs, tuition_text, yearly
 from ..db import get_connection
 from ..errors import InvalidInput, NotFound
 from ..normalization import degree_from_title, languages_in
@@ -96,6 +97,7 @@ def check_eligibility(params: EligibilityInput) -> EligibilityResult:
             (params.program_id,)).fetchone()
         if prog is None:
             raise NotFound(f"Program {params.program_id} does not exist.", program_id=params.program_id)
+        prog = dict(prog) | {"costs": read_costs(conn, [params.program_id]).get(params.program_id)}
         caveats: list[str] = []
         if params.student_id is not None:
             student = conn.execute(f"SELECT {', '.join(PROFILE_FIELDS)} FROM students WHERE student_id = %s",
@@ -267,6 +269,14 @@ def _budget(prog, s) -> Criterion:
     amt, cur = prog["tuition_amount"], prog["tuition_currency"]
     budget, bcur = s.get("max_budget"), s.get("preferred_currency")
     req = f"{float(amt)} {cur} (period not recorded)" if amt is not None else None
+    period = " (tuition period is not recorded)."
+    if costs := prog.get("costs"):
+        fee = yearly(costs, s.get("nationality"))
+        req, period = tuition_text(prog, costs, s.get("nationality")), ", compared with the official tuition of one year. Living costs are not included."
+        amt, cur = (Decimal(str(fee[0])), fee[1]) if fee else (None, None)
+        if fee is None:
+            return Criterion(criterion="budget", status="needs_review", affects_eligibility=False, requirement=req,
+                             student_value=_f(budget), explanation="The fee cannot be compared with a yearly budget.")
     if amt is None:
         return Criterion(criterion="budget", status="not_specified", affects_eligibility=False, requirement=None,
                          student_value=_f(budget), explanation="Tuition is not recorded for this program.")
@@ -280,7 +290,7 @@ def _budget(prog, s) -> Criterion:
     ok = Decimal(str(budget)) >= amt
     return Criterion(criterion="budget", status="met" if ok else "not_met", affects_eligibility=False, requirement=req,
                      student_value=f"{float(budget)} {bcur}",
-                     explanation=("Within budget" if ok else "Above budget") + " (tuition period is not recorded).")
+                     explanation=("Within budget" if ok else "Above budget") + period)
 
 
 def _f(v):

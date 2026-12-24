@@ -13,6 +13,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from ..costs import AMOUNT, CURRENCY, JOIN, groups_for, read_costs, tuition_text
 from ..countries import country_by_name, country_code
 from ..db import get_connection
 from ..errors import InvalidInput, UnsupportedFilter
@@ -27,9 +28,11 @@ class ProgramSearchInput(BaseModel):
     university: str | None = Field(None, description="Part of the university name (case-insensitive).")
     field: str | None = Field(None, description="Academic field, matched against the program field and name, e.g. 'data science'.")
     degree_level: str | None = Field(None, description="e.g. 'Master', 'MSc', 'PhD'.")
-    max_tuition: float | None = Field(None, gt=0, description="Upper tuition limit, in tuition_currency.")
+    max_tuition: float | None = Field(None, gt=0, description="Upper limit for the tuition of one year, in tuition_currency.")
     tuition_currency: str | None = Field(None, description="ISO 4217 code (EUR, USD, GBP). Required with max_tuition.")
     include_unknown_tuition: bool = Field(False, description="With max_tuition: also return programs whose tuition is not recorded.")
+    nationality: str | None = Field(None, description="Nationality, because fees can depend on it. Leave empty to use the saved profile.")
+    student_id: int | None = Field(None, gt=0, description="Use the nationality of this stored student profile.")
     language: str | None = Field(None, description="Language of instruction: 'English', 'en', 'German', 'de', ...")
     study_mode: str | None = Field(None, description="Not stored in the database; giving it returns an unsupported_filter error.")
     deadline_after: date | None = Field(None, description="Only deadlines on or after this date (YYYY-MM-DD).")
@@ -39,7 +42,7 @@ class ProgramSearchInput(BaseModel):
     limit: int = Field(20, ge=1, le=100)
     offset: int = Field(0, ge=0)
 
-    @field_validator("country", "university", "field", "degree_level", "tuition_currency", "language", "study_mode")
+    @field_validator("country", "university", "field", "degree_level", "tuition_currency", "nationality", "language", "study_mode")
     @classmethod
     def _strip(cls, v: str | None) -> str | None:
         if v is None:
@@ -77,6 +80,8 @@ class ProgramSummary(BaseModel):
     tuition_amount: float | None
     tuition_currency: str | None
     tuition_period: Literal["not_recorded"] = "not_recorded"
+    tuition_text: str = Field(description="What to tell the student about the fee")
+    costs: list[dict] = Field(default_factory=list, description="Official fee per group of applicants")
     application_deadline: date | None
     program_url: str | None
     source_url: str | None
@@ -114,7 +119,12 @@ def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
         raise UnsupportedFilter("study_mode cannot be filtered: the programs table has no study-mode column.",
                                 filter="study_mode")
     where: list[str] = []
-    args: dict = {}
+    nationality = params.nationality
+    if nationality is None and params.student_id is not None:
+        with get_connection() as conn:
+            row = conn.execute("SELECT nationality FROM students WHERE student_id = %s", (params.student_id,)).fetchone()
+        nationality = row["nationality"] if row else None
+    args: dict = {"groups": groups_for(nationality)}
     applied: dict = {}
     notes: list[str] = []
 
@@ -160,19 +170,19 @@ def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
         cur = normalize_currency(params.tuition_currency or "")
         if not cur:
             raise InvalidInput(f"Invalid currency '{params.tuition_currency}'.", field="tuition_currency")
-        cond = "(p.tuition_currency = %(cur)s AND p.tuition_amount <= %(max_tuition)s)"
+        cond = f"({CURRENCY} = %(cur)s AND {AMOUNT} <= %(max_tuition)s)"
         if params.include_unknown_tuition:
-            cond = f"({cond} OR p.tuition_amount IS NULL)"
+            cond = f"({cond} OR {AMOUNT} IS NULL)"
         where.append(cond)
         args.update(cur=cur, max_tuition=params.max_tuition)
         applied.update(max_tuition=params.max_tuition, tuition_currency=cur, include_unknown_tuition=params.include_unknown_tuition)
-        notes.append("Tuition is compared only within the same currency (no exchange rates are stored) and the "
-                     "database does not record whether the amount is per year, per semester or total.")
+        notes.append("Tuition is compared only within the same currency, per year. Fees per credit, quarter or whole program are not "
+                     "converted, and older catalogue values have no recorded period.")
     elif params.tuition_currency:
         cur = normalize_currency(params.tuition_currency)
         if not cur:
             raise InvalidInput(f"Invalid currency '{params.tuition_currency}'.", field="tuition_currency")
-        where.append("p.tuition_currency = %(cur)s")
+        where.append(f"{CURRENCY} = %(cur)s")
         args["cur"] = applied["tuition_currency"] = cur
     if params.deadline_after or params.deadline_before:
         parts = []
@@ -190,15 +200,15 @@ def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
         where.append(cond)
         applied["include_unknown_deadline"] = params.include_unknown_deadline
 
-    order = {"name": "p.name", "tuition": "p.tuition_amount NULLS LAST, p.name",
+    order = {"name": "p.name", "tuition": f"{AMOUNT} NULLS LAST, p.name",
              "deadline": "p.application_deadline NULLS LAST, p.name", "university": "u.name, p.name"}[params.sort_by]
     where_sql = ("WHERE " + " AND ".join(where)) if where else ""
     sql = f"""
         SELECT p.program_id, p.name, p.field, p.degree_level, p.language, p.duration_months, p.tuition_amount,
                p.tuition_currency, p.application_deadline, p.program_url, p.source_url, p.last_verified_at,
                u.university_id, u.name AS university_name, u.country, u.city, u.website,
-               count(*) OVER () AS total_matches
-        FROM programs p JOIN universities u ON u.university_id = p.university_id
+               cost.groups AS cost_groups, count(*) OVER () AS total_matches
+        FROM programs p JOIN universities u ON u.university_id = p.university_id {JOIN}
         {where_sql}
         ORDER BY {order}
         LIMIT %(limit)s OFFSET %(offset)s"""
@@ -206,7 +216,7 @@ def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
     with get_connection() as conn:
         rows = conn.execute(sql, args).fetchall()
         total = rows[0]["total_matches"] if rows else conn.execute(
-            f"SELECT count(*) AS n FROM programs p JOIN universities u ON u.university_id = p.university_id {where_sql}",
+            f"SELECT count(*) AS n FROM programs p JOIN universities u ON u.university_id = p.university_id {JOIN} {where_sql}",
             args).fetchone()["n"]
         covered = None
         if total == 0 and (asked := set(applied.get("countries") or [applied.get("country")]) - {None}):
@@ -217,6 +227,10 @@ def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
         researched = available_programs(conn, [r['program_id'] for r in rows])
         from research_engine.program_availability import read_availability
         availability = read_availability(conn,[r['program_id'] for r in rows])
+        costs = read_costs(conn, [r["program_id"] for r in rows])
+    by_tuition = params.max_tuition is not None or params.sort_by == "tuition"
+    if by_tuition and country_code(nationality) is None and any((r["cost_groups"] or 0) > 1 for r in rows):
+        notes.append("Some fees depend on nationality. Without it, the highest fee was used. Tell me your nationality for an exact result.")
     if researched:
         notes.append('Structured research is available through program details; filters use legacy catalogue values.')
     if not rows:
@@ -226,7 +240,9 @@ def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
         programs=[ProgramSummary(
             program_id=r["program_id"], name=r["name"], field=r["field"], degree_level=r["degree_level"],
             languages=languages_in(r["language"]), language_raw=r["language"], duration_months=_num(r["duration_months"]),
-            tuition_amount=_num(r["tuition_amount"]), tuition_currency=r["tuition_currency"],
+            tuition_amount=None if r["program_id"] in costs else _num(r["tuition_amount"]),
+            tuition_currency=None if r["program_id"] in costs else r["tuition_currency"],
+            tuition_text=tuition_text(r, costs.get(r["program_id"]), nationality), costs=costs.get(r["program_id"], []),
             application_deadline=r["application_deadline"], program_url=r["program_url"], source_url=r["source_url"],
             last_verified_at=r["last_verified_at"].isoformat() if r["last_verified_at"] else None,
             research_available=r['program_id'] in researched,

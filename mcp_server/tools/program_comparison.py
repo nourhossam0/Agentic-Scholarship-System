@@ -11,6 +11,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from ..costs import AMOUNT, CURRENCY, JOIN, groups_for, read_costs, tuition_text
 from ..db import get_connection
 from ..errors import InvalidInput, NotFound
 from ..normalization import languages_in, normalize_country, normalize_currency, normalize_language
@@ -91,11 +92,14 @@ class ComparisonResult(BaseModel):
 
 def compare_programs(params: ComparisonInput) -> ComparisonResult:
     with get_connection() as conn:
+        student = conn.execute("SELECT nationality FROM students WHERE student_id = %s", (params.student_id,)).fetchone() if params.student_id else None
+        nationality = student["nationality"] if student else None
         rows = conn.execute(
-            """SELECT p.program_id, p.name, p.field, p.degree_level, p.language, p.duration_months, p.tuition_amount,
-                      p.tuition_currency, p.application_deadline, u.name AS university, u.country
-               FROM programs p JOIN universities u USING (university_id) WHERE p.program_id = ANY(%s)""",
-            (params.program_ids,)).fetchall()
+            f"""SELECT p.program_id, p.name, p.field, p.degree_level, p.language, p.duration_months, {AMOUNT} AS tuition_amount,
+                      {CURRENCY} AS tuition_currency, cost.groups AS cost_groups, p.application_deadline, u.name AS university, u.country
+               FROM programs p JOIN universities u USING (university_id) {JOIN} WHERE p.program_id = ANY(%(ids)s)""",
+            {"ids": params.program_ids, "groups": groups_for(nationality)}).fetchall()
+        costs = read_costs(conn, params.program_ids)
         from ..research_observations import read_observations
         observations = read_observations(conn, params.program_ids)
         from research_engine.program_availability import read_availability
@@ -105,7 +109,9 @@ def compare_programs(params: ComparisonInput) -> ComparisonResult:
     if missing_ids:
         raise NotFound(f"Programs not found: {missing_ids}", program_ids=missing_ids)
     progs = [found[i] for i in params.program_ids]
-    notes: list[str] = ["Tuition period (year/semester/total) is not recorded in the database.",
+    for r in rows:
+        r["tuition_text"] = tuition_text(r, costs.get(r["program_id"]), nationality)
+    notes: list[str] = ["Tuition is compared per year. Older catalogue values have no recorded period.",
                         "Deadlines come from an aggregator (StudyQA) and must be confirmed on official sites."]
 
     elig: dict[int, str] = {}
@@ -151,7 +157,7 @@ def _column(p, eligibility) -> ProgramColumn:
         field=p["field"] or NR, degree_level=p["degree_level"] or NR,
         languages=languages_in(p["language"]) or NR,
         duration_months=float(p["duration_months"]) if p["duration_months"] is not None else NR,
-        tuition=f"{float(p['tuition_amount']):,.0f} {p['tuition_currency']}" if p["tuition_amount"] is not None else NR,
+        tuition=p["tuition_text"],
         tuition_amount=float(p["tuition_amount"]) if p["tuition_amount"] is not None else None,
         tuition_currency=p["tuition_currency"],
         application_deadline=p["application_deadline"].isoformat() if p["application_deadline"] else NR,

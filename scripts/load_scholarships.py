@@ -19,15 +19,15 @@ DATA = ROOT / "db" / "data" / "scholarships.json"
 UPSERT = """
 INSERT INTO scholarships (slug, university_id, name, provider, coverage, amount, currency, amount_period, study_countries, study_levels,
     cycle, cycle_status, opens_on, application_deadline, deadline_note, note, application_url, source_url, conditions, evidence,
-    verification_status, confirmed_by, confirmed_on, last_verified_at)
+    verification_status, confirmed_by, confirmed_on, last_verified_at, scope)
 VALUES (%(slug)s, (SELECT university_id FROM universities WHERE name = %(university)s ORDER BY 1 LIMIT 1), %(name)s, %(provider)s,
     %(coverage)s, %(amount)s, %(currency)s, %(amount_period)s, %(study_countries)s, %(study_levels)s, %(cycle)s, %(cycle_status)s,
     %(opens_on)s, %(application_deadline)s, %(deadline_note)s, %(note)s, %(application_url)s, %(source_url)s, %(conditions)s::jsonb,
-    %(evidence)s::jsonb, %(status)s, %(confirmed_by)s, %(confirmed_on)s, %(retrieved_at)s)
+    %(evidence)s::jsonb, %(status)s, %(confirmed_by)s, %(confirmed_on)s, %(retrieved_at)s, %(scope)s)
 ON CONFLICT (slug) DO UPDATE SET {}, updated_at = now()"""
 _COLUMNS = ("university_id name provider coverage amount currency amount_period study_countries study_levels cycle cycle_status opens_on "
             "application_deadline deadline_note note application_url source_url conditions evidence verification_status confirmed_by "
-            "confirmed_on last_verified_at").split()
+            "confirmed_on last_verified_at scope").split()
 
 
 def plain(text: str) -> str:
@@ -48,7 +48,8 @@ def load(conn, data: dict | None = None) -> int:
         source = s["evidence"]["coverage"]["source_url"]
         confirmed = bool(s["confirmed_by"] and s["confirmed_on"])
         conn.execute(sql, s | {"source_url": source, "retrieved_at": retrieved[source], "conditions": json.dumps(s["conditions"]),
-                               "evidence": json.dumps(s["evidence"]), "status": "human_confirmed" if confirmed else "source_text_matched"})
+                               "evidence": json.dumps(s["evidence"]), "scope": s.get("scope", "university" if s["university"] else "general"),
+                               "status": "human_confirmed" if confirmed else "source_text_matched"})
     return len(data["scholarships"])
 
 

@@ -331,7 +331,7 @@ function programCard(p, { actions = true } = {}) {
     <div class="uni">${esc(u.name || "")}${u.country ? " · " + esc(COUNTRY[u.country] || u.country) : ""}</div>
     <dl>
       <dt>Program ID</dt><dd>${p.program_id == null ? unknown() : esc(p.program_id)}</dd>
-      <dt>Tuition</dt><dd>${fmtMoney(p.tuition_amount, p.tuition_currency)}</dd>
+      <dt>Tuition</dt><dd>${p.tuition_text ? esc(p.tuition_text) : fmtMoney(p.tuition_amount, p.tuition_currency)}</dd>
       <dt>Language</dt><dd>${p.languages?.length ? esc(p.languages.join(", ").toUpperCase()) : unknown()}</dd>
       <dt>Degree</dt><dd>${p.degree_level ? esc(p.degree_level) : unknown()}</dd>
       <dt>Duration</dt><dd>${p.duration_months ? `${p.duration_months} months` : unknown()}</dd>
@@ -622,7 +622,7 @@ async function programsPage() {
     <div><label for="country">Country</label><select id="country" name="country"><option value="">Any</option>
       <option value="DE">Germany</option><option value="GB">United Kingdom</option><option value="US">United States</option></select></div>
     <div><label for="language">Language</label><select id="language" name="language"><option value="">Any</option><option>English</option><option>German</option></select></div>
-    <div><label for="max_tuition">Max tuition</label><input id="max_tuition" name="max_tuition" inputmode="decimal" placeholder="Any"></div>
+    <div><label for="max_tuition">Max tuition per year</label><input id="max_tuition" name="max_tuition" inputmode="decimal" placeholder="Any"></div>
     <div><label for="tuition_currency">Currency</label><select id="tuition_currency" name="tuition_currency"><option value="">—</option><option>EUR</option><option>USD</option><option>GBP</option></select></div>
     <div><label for="sort_by">Sort by</label><select id="sort_by" name="sort_by"><option value="name">Name</option><option value="tuition">Tuition</option><option value="deadline">Deadline</option><option value="university">University</option></select></div>
     <div><label><input type="checkbox" name="include_unknown_tuition" style="width:auto"> Include unknown tuition</label></div>
@@ -685,6 +685,27 @@ async function scholarshipsPage() {
   run("match");
 }
 
+const GROUP_NAME = { all: "All students", eu_eea: "EU/EEA students", non_eu_eea: "Students from outside the EU/EEA", home: "UK (home) students", international: "International students" };
+
+function payingHtml(p) {
+  const fees = (p.costs || []).map((c) => `<div class="crit"><div><strong>${esc(GROUP_NAME[c.applicant_group] || c.applicant_group)}: ${esc(c.text)}</strong>
+    ${c.note ? `<div class="small">${esc(c.note)}</div>` : ""}
+    <div class="small muted" dir="auto">${c.excerpt ? `“${esc(c.excerpt)}” ` : ""}${officialLink(c.source_url, "Official fee page")} · checked ${esc(c.checked_on)}</div></div></div>`).join("");
+  return `<h3 style="margin-top:0">Paying for this program</h3>${fees || `<p>${esc(p.tuition_text)}</p>
+    <p class="small muted">We have not checked this fee on the official page yet. ${officialLink(p.program_url, "Ask the university")}</p>`}`;
+}
+
+async function loadFunding(p) {
+  const box = document.getElementById("funding");
+  try {
+    const d = await api("/api/scholarships/match", { method: "POST", body: { filters: { program_id: p.program_id, include_closed: true, limit: 20 } } });
+    const none = `<p>We have no scholarship recorded that fits this program and your profile. Plan for the full cost: ${esc(p.tuition_text)}, plus living costs.</p>`;
+    const missing = d.missing_information?.length ? `<p class="small">Add to your <a href="#/profile">profile</a> for a better match: ${esc(d.missing_information.join(", "))}.</p>` : "";
+    box.innerHTML = `<h4>Scholarships you can check</h4>${d.matches.length ? "" : none}${missing}${scholarshipListHtml(d.matches, d.not_eligible)}
+      <p class="small muted">Meeting the listed conditions does not guarantee an award.</p>`;
+  } catch (e) { box.innerHTML = `<div class="form-error">${errorText(e)}</div>`; }
+}
+
 async function programPage(id) {
   const d = await api(`/api/programs/${Number(id)}`);
   const p = d.programs[0];
@@ -695,7 +716,7 @@ async function programPage(id) {
     <h1 dir="auto">${esc(p.name)}</h1>
     <p class="muted">${esc(p.university.name)} · ${esc(COUNTRY[p.university.country] || p.university.country || "")}${p.university.city ? " · " + esc(p.university.city) : ""}</p>
     <div class="grid three">
-      <div><div class="muted small">Tuition</div><div class="stat" style="font-size:1.2rem">${fmtMoney(p.tuition_amount, p.tuition_currency)}</div><div class="small muted">period not recorded</div></div>
+      <div><div class="muted small">Tuition</div><div>${esc(p.tuition_text)}</div></div>
       <div><div class="muted small">Deadline</div><div class="stat" style="font-size:1.2rem">${fmtDate(p.application_deadline)}</div><div class="small muted">${p.application_deadline ? "estimate from StudyQA — confirm officially" : ""}</div></div>
       <div><div class="muted small">Language · Duration</div><div class="stat" style="font-size:1.2rem">${p.languages.length ? esc(p.languages.join(", ").toUpperCase()) : unknown()} · ${p.duration_months ? p.duration_months + " mo" : unknown()}</div></div>
     </div>
@@ -706,6 +727,7 @@ async function programPage(id) {
       <button class="btn light small" id="track">Track application</button>
     </div>
     <div id="eligbox"></div>
+    <section id="paying" class="card">${payingHtml(p)}<div id="funding"><span class="typing"><i></i><i></i><i></i></span></div></section>
     ${programFieldHtml(p)}
     ${p.availability_evidence ? `<div class="card"><strong>Official closure notice</strong><p>${esc(p.availability_evidence.excerpt)}</p><a href="${esc(p.availability_evidence.source_url)}" target="_blank" rel="noopener">Official source</a></div>` : ''}
     ${enrichmentProvenanceHtml(p)}
@@ -715,6 +737,7 @@ async function programPage(id) {
     <h3>Description</h3>${p.description ? `<pre class="req" dir="auto">${esc(p.description)}</pre>` : unknown("No description recorded.")}
     <p class="small muted">${d.notes.map(esc).join(" ")} Catalogue source: ${p.source_url ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener">StudyQA</a>` : "unknown"}</p>
   </div>`;
+  loadFunding(p);
   document.getElementById("elig").addEventListener("click", async () => {
     const box = document.getElementById("eligbox");
     box.innerHTML = `<span class="typing"><i></i><i></i><i></i></span>`;

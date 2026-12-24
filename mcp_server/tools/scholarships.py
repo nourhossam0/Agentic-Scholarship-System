@@ -41,6 +41,7 @@ class ScholarshipMatchInput(BaseModel):
     profile: dict[str, Any] | None = Field(None, description="Or pass profile fields inline (same names as profile_extraction)")
     scholarship_ids: list[int] | None = Field(None, min_length=1, max_length=10, description="Only these scholarships. Omit to check all.")
     study_country: str | None = Field(None, description="Where the student wants to study, e.g. 'Germany', 'UK'.")
+    program_id: int | None = Field(None, gt=0, description="Only scholarships that can be used for this program.")
     include_closed: bool = Field(False, description="Also match scholarships whose current cycle is closed.")
     limit: int = Field(5, ge=1, le=20)
 
@@ -161,6 +162,19 @@ def _rows(country: str | None, today: date, *, level: str | None = None, query: 
     return sorted(rows, key=lambda r: (_ORDER[application_state(r, today)], r["application_deadline"] or date.max, r["name"]))
 
 
+def for_program(conn, program_id: int) -> list[dict]:
+    """Scholarships of this program or its university, then the general ones for its country and level.
+
+    A scholarship of another university is never returned, also when that university is not in the catalogue."""
+    return conn.execute("""SELECT s.scholarship_id, s.name, (s.scope = 'university') AS own_university
+        FROM scholarships s, programs p JOIN universities u USING (university_id)
+        WHERE p.program_id = %s AND (s.program_id = p.program_id
+            OR s.program_id IS NULL AND s.university_id = p.university_id
+            OR s.scope = 'general' AND (u.country = ANY(s.study_countries) OR s.study_countries = '{}'))
+          AND (s.study_levels = '{}' OR p.degree_level IS NULL OR lower(p.degree_level) = ANY(SELECT lower(l) FROM unnest(s.study_levels) l))
+        ORDER BY own_university DESC, s.name""", (program_id,)).fetchall()
+
+
 def _split_closed(rows: list[dict], include_closed: bool, today: date) -> tuple[list[dict], int]:
     if include_closed:
         return rows, 0
@@ -258,7 +272,15 @@ def match_scholarships(params: ScholarshipMatchInput) -> MatchResult:
         student, ignored = _student_from_profile(params.profile or {})
         notes += ignored
     country = _country(params.study_country, "study_country")
+    usable = None
+    if params.program_id is not None:
+        with get_connection() as conn:
+            if conn.execute("SELECT 1 FROM programs WHERE program_id = %s", (params.program_id,)).fetchone() is None:
+                raise NotFound(f"Program {params.program_id} does not exist.", program_id=params.program_id)
+            usable = [r["scholarship_id"] for r in for_program(conn, params.program_id)]
     rows = _rows(country, today, ids=params.scholarship_ids)
+    if usable is not None:
+        rows = sorted((r for r in rows if r["scholarship_id"] in usable), key=lambda r: usable.index(r["scholarship_id"]))
     if params.scholarship_ids and (absent := sorted(set(params.scholarship_ids) - {r["scholarship_id"] for r in rows})):
         raise NotFound(f"Scholarship(s) {absent} do not exist for this request.", scholarship_ids=absent)
     # A scholarship that the student named is always assessed, even when its cycle is closed.

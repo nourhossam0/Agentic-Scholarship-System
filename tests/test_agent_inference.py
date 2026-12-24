@@ -117,7 +117,7 @@ def test_simple_search_skips_all_inference_and_keeps_full_results(toolbox):
     assert "Found 20" in final["content"] and final["error"] is None
     assert len(final["tools"][0]["data"]["programs"]) == 20
     assert len(_cards(final["tools"])[0]["programs"]) == 20
-    assert final["tools"][0]["arguments"] == {"country": "DE", "field": "computer science", "limit": 20}
+    assert final["tools"][0]["arguments"] == {"country": "DE", "field": "computer science", "limit": 20, "student_id": 7}
     assert "1234.56" not in final["content"]  # the card renders this directly
     result = ToolCallResult("program_search", {}, True, search_data()).for_llm()
     assert "remaining_program_ids" in result and "program_url" not in result and "Computer Science 20" not in result
@@ -153,7 +153,7 @@ def test_followup_retains_search_filters_and_ids(toolbox):
     assert len(final["tools"]) == 1 and final["tools"][0]["data"]["applied_filters"]["country"] == "GB"
     assert final["tools"][0]["arguments"] == {"country": "GB", "field": "computer science", "degree_level": "Master",
                                              "limit": 12, "max_tuition": 5000.0, "tuition_currency": "EUR",
-                                             "language": "en", "offset": 0}
+                                             "language": "en", "offset": 0, "student_id": 7}
     assert _cards(final["tools"])[0]["programs"][0]["tuition_currency"] == "EUR"
     assert "GBP" not in final["content"]
 
@@ -308,7 +308,7 @@ def test_search_context_from_model_search_keeps_unchanged_filters(toolbox):
     final = asyncio.run(go())
     assert len(model.invocations) == 2
     assert final["tools"][0]["arguments"] == {"country": "CA", "field": "Physics", "limit": 4,
-                                             "offset": 0, "sort_by": "deadline"}
+                                             "offset": 0, "sort_by": "deadline", "student_id": 7}
 
 
 def test_subsequent_tools_contracts_and_ambiguous_fallback(toolbox):

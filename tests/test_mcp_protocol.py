@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import sys
 
 from mcp import Client
@@ -27,7 +28,7 @@ def run(coro):
 
 
 def stdio_params(env: dict | None = None) -> StdioServerParameters:
-    return StdioServerParameters(command=sys.executable, args=["-m", "mcp_server.server"], cwd=str(ROOT), env=env)
+    return StdioServerParameters(command=sys.executable, args=["-m", "mcp_server.server"], cwd=str(ROOT), env=env or dict(os.environ))   # else the server would read .env, the live database
 
 
 def test_stdio_startup_and_discovery():

@@ -40,7 +40,7 @@ def test_discovery_and_conversion():
             schema = t.args_schema
             assert schema["type"] == "object" and "student_id" not in schema["properties"]
         assert "actor" not in lc["update_application_status"].args_schema["properties"]
-        assert set(tb.tools["program_search"].input_schema["properties"]) == set(lc["program_search"].args_schema["properties"])
+        assert set(tb.tools["program_search"].input_schema["properties"]) - {"student_id"} == set(lc["program_search"].args_schema["properties"])
         from langchain_core.utils.function_calling import convert_to_openai_tool
         oa = convert_to_openai_tool(lc["program_search"])
         assert oa["function"]["parameters"]["properties"]["limit"]["type"] == "integer"

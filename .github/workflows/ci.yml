@@ -29,6 +29,7 @@ jobs:
           psql "$DATABASE_URL" -q -v ON_ERROR_STOP=1 -f db/seed/01_schema.sql -f db/seed/02_catalogue.sql
           python db/migrate.py
           python scripts/load_scholarships.py
+          python scripts/load_program_costs.py
       - run: python -m pytest -q -m "not llm"
 
   secrets:

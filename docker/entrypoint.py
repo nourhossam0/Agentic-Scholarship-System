@@ -23,8 +23,9 @@ os.environ["SECRET_KEY"] = secret("session")
 sys.path.insert(0, "/app")
 sys.argv = ["db/migrate.py"]
 runpy.run_path("/app/db/migrate.py", run_name="__main__")
-sys.argv = ["scripts/load_scholarships.py"]
-runpy.run_path("/app/scripts/load_scholarships.py", run_name="__main__")
+for loader in ("load_scholarships", "load_program_costs"):
+    sys.argv = [f"scripts/{loader}.py"]
+    runpy.run_path(f"/app/scripts/{loader}.py", run_name="__main__")
 with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
     conn.execute(Path("/app/db/grants.sql").read_text())
 if len(os.environ.get("RUN_COMMAND", "").split()) > 0:

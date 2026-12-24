@@ -7,6 +7,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from ..costs import read_costs, tuition_text
 from ..db import get_connection
 from ..errors import NotFound
 from ..normalization import languages_in
@@ -94,6 +95,9 @@ def get_program_details(p: ProgramDetailsInput) -> dict:
             (p.program_ids,)).fetchall()
         # Migration 005 is optional for legacy catalogues. Only the newest audit
         # can describe the current value; never fall back to an older matching row.
+        costs = read_costs(conn, p.program_ids)
+        from .scholarships import for_program
+        funding = {r["program_id"]: for_program(conn, r["program_id"]) for r in rows}
         exists = conn.execute("SELECT to_regclass('public.research_promotion_audit') IS NOT NULL AS present").fetchone()["present"]
         audits = (conn.execute(
             """SELECT DISTINCT ON (program_id) program_id, new_value, evidence_snapshot
@@ -159,8 +163,10 @@ def get_program_details(p: ProgramDetailsInput) -> dict:
             "enrichment_provenance": provenance,
             "languages": languages_in(r["language"]), "language_raw": r["language"],
             "duration_months": float(r["duration_months"]) if r["duration_months"] is not None else None,
-            "tuition_amount": float(r["tuition_amount"]) if r["tuition_amount"] is not None else None,
-            "tuition_currency": r["tuition_currency"], "tuition_period": "not_recorded",
+            "tuition_text": tuition_text(r, costs.get(pid)), "costs": costs.get(pid, []),
+            "tuition_amount": float(r["tuition_amount"]) if r["tuition_amount"] is not None and pid not in costs else None,
+            "tuition_currency": None if pid in costs else r["tuition_currency"], "tuition_period": "not_recorded",
+            "scholarships_to_check": [{"scholarship_id": s["scholarship_id"], "name": s["name"]} for s in funding[pid]],
             "application_deadline": r["application_deadline"].isoformat() if r["application_deadline"] else None,
             "deadline_status": "estimated" if r["application_deadline"] else "missing",
             "requirements_text": req, "requirements_truncated": req_cut,
@@ -169,7 +175,7 @@ def get_program_details(p: ProgramDetailsInput) -> dict:
             "last_verified_at": r["last_verified_at"].isoformat() if r["last_verified_at"] else None,
             "university": {"university_id": r["university_id"], "name": r["university_name"], "country": r["country"],
                            "city": r["city"], "website": r["website"]},
-            "unavailable_data": [k for k, v in {"field": r["field"], "tuition": r["tuition_amount"],
+            "unavailable_data": [k for k, v in {"field": r["field"], "tuition": r["tuition_amount"] if pid not in costs else next((c["status"] for c in costs[pid] if c["status"] in ("fee", "no_tuition")), None),
                                                 "application_deadline": r["application_deadline"],
                                                 "duration": r["duration_months"], "requirements": r["requirements"],
                                                 "language": r["language"]}.items() if v is None],

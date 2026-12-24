@@ -40,6 +40,7 @@ log = logging.getLogger("studyqa.mcp")
 @dataclass(frozen=True)
 class ToolPolicy:
     inject_student: bool = False          # set student_id from the authenticated session
+    fill_student: bool = False            # the same, but the tool also works without a student
     hidden: frozenset[str] = frozenset()   # arguments the model never sees
     pinned: dict = field(default_factory=dict)  # arguments forced to fixed values
     exposed: bool = True                   # offered to the model at all
@@ -47,7 +48,7 @@ class ToolPolicy:
 
 _STUDENT = frozenset({"student_id"})
 POLICIES: dict[str, ToolPolicy] = {
-    "program_search": ToolPolicy(),
+    "program_search": ToolPolicy(fill_student=True, hidden=_STUDENT),   # fees can depend on the saved nationality
     "get_program_details": ToolPolicy(),
     # Not offered to the model: chat saves go through save_student_information (backend-validated);
     # profile_extraction stays a working MCP tool for other clients and the backend.
@@ -146,7 +147,7 @@ _DROP_KEYS = {"program_url", "source_url", "website", "last_verified_at", "langu
 def compact_search(data: dict) -> dict:
     programs = data.get("programs", [])
     fields = ("program_id", "name", "field", "degree_level", "languages", "duration_months",
-              "tuition_amount", "tuition_currency", "application_deadline", "research_available", "availability_status")
+              "tuition_text", "application_deadline", "research_available", "availability_status")
     rows = [
         compact({**{k: p.get(k) for k in fields}, "university": {
             k: p.get("university", {}).get(k) for k in ("name", "country", "city")}})
@@ -303,6 +304,8 @@ class MCPToolbox:
                 outcome.errors.append("this tool needs a logged-in student")
             elif not (name in {"eligibility", "scholarship_match"} and "profile" in outcome.arguments):
                 outcome.arguments["student_id"] = student_id
+        if pol.fill_student and student_id is not None:
+            outcome.arguments["student_id"] = student_id
         return outcome
 
     async def call(self, name: str, raw_args: Any, student_id: int | None, *, from_model: bool = True) -> ToolCallResult:

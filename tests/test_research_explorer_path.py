@@ -175,7 +175,7 @@ def test_detail_works_when_audit_table_is_absent(monkeypatch):
         def execute(self, sql, *args):
             if 'to_regclass' in sql: return Cursor({'present': False})
             assert 'research_promotion_audit' not in sql
-            return Cursor([record])
+            return Cursor([] if 'program_costs' in sql or 'FROM scholarships' in sql else [record])
     @contextmanager
     def fake_connection():
         yield LegacyConnection()
