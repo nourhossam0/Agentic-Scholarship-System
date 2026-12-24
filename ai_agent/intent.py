@@ -177,6 +177,13 @@ def _categories(text: str) -> set[str]:
     return categories
 
 
+def topic(text: str) -> tuple[str, str]:
+    """(category, language) for monitoring: coarse labels that reveal nothing about the student."""
+    found = _categories(text)
+    order = ("scholarship", "application_management", "eligibility", "comparison", "database_search", "profile")
+    return next((c for c in order if c in found), "other"), "ar" if re.search(r"[\u0600-\u06ff]", text) else "en"
+
+
 def initial_tools(text: str, available: set[str]) -> set[str]:
     if simple_search(text) is not None and "program_search" in available:
         return {"program_search"}

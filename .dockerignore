@@ -8,5 +8,6 @@
 !mcp_server
 !prompts
 !research_engine
+!simulator
 !scripts/load_scholarships.py
 **/__pycache__

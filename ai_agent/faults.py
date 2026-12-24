@@ -8,7 +8,8 @@ from __future__ import annotations
 import os
 import time
 
-KINDS = {"tool_timeout", "tool_error", "bad_result", "model_down", "model_timeout"}
+SLOW_SECONDS = 8
+KINDS = {"tool_slow", "tool_timeout", "tool_error", "bad_result", "model_down", "model_timeout"}
 _global: dict[str, tuple[str, float]] = {}   # target ("*" or a tool name) -> (kind, expires)
 
 
@@ -53,7 +54,7 @@ def _active(turn: dict | None, target: str, kinds: set[str]) -> str | None:
 
 
 def tool_fault(turn: dict | None, name: str) -> str | None:
-    return _active(turn, name, {"tool_timeout", "tool_error", "bad_result"})
+    return _active(turn, name, {"tool_slow", "tool_timeout", "tool_error", "bad_result"})
 
 
 def model_fault(turn: dict | None) -> str | None:

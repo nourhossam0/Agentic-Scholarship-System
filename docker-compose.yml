@@ -74,9 +74,29 @@ services:
 
   monitoring:   # Grafana + Tempo + Loki + Prometheus + OpenTelemetry collector
     image: grafana/otel-lgtm:0.44.0
-    ports: ["127.0.0.1:3000:3000"]
-    volumes: [monitoring:/data]
+    ports: ["127.0.0.1:3000:3000", "127.0.0.1:4318:4318"]
+    environment:
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/grafana/conf/provisioning/dashboards/studyqa/studyqa.json
+    volumes:
+      - monitoring:/data
+      - ./monitoring/grafana/provider.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/studyqa.yaml:ro
+      - ./monitoring/grafana/studyqa.json:/otel-lgtm/grafana/conf/provisioning/dashboards/studyqa/studyqa.json:ro
+      - ./monitoring/grafana/alerts.yaml:/otel-lgtm/grafana/conf/provisioning/alerting/studyqa.yaml:ro
     mem_limit: 1200m
+    networks: [edge]
+
+  simulator:   # docker compose run --rm simulator            (add options such as --incident tool_error)
+    image: studyqa-app
+    profiles: [tools]
+    depends_on:
+      app: {condition: service_healthy}
+    entrypoint: ["python", "-m", "simulator", "--app", "http://app:8000"]
+    volumes: ["./outputs/simulator:/app/outputs/simulator"]
+    user: "0:0"   # writes the report into the mounted folder
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 192m
     networks: [edge]
 
 networks:

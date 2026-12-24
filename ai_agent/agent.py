@@ -17,7 +17,7 @@ from psycopg_pool import AsyncConnectionPool
 from mcp_server.config import get_settings
 
 from . import llm as llm_mod
-from . import telemetry
+from . import intent, telemetry
 from .config import AgentSettings
 from .graph import build_graph, partial_response
 from .mcp_adapter import MCPToolbox, MCPUnavailable
@@ -62,13 +62,15 @@ class StudyQAAgent:
     async def status(self) -> dict:
         h = await llm_mod.health(self.settings)
         return {"mcp": self.toolbox.connected, "mcp_tools": self.toolbox.exposed_tools(), "llm": h,
-                "model": self.settings.model_name, "ready": bool(self.graph and self.toolbox.connected and h["model"]),
+                "model": self.settings.model_name, "hosted": self.settings.hosted, "ready": bool(self.graph and self.toolbox.connected and h["model"]),
                 "startup_error": self.startup_error}
 
     async def run_turn(self, *, user_id: int, student_id: int, conversation_id: str, text: str,
                        fault: dict | None = None, scenario: str | None = None) -> AsyncIterator[dict]:
         """Traced wrapper around one student turn; see _run_turn."""
         started, final, model_used = time.monotonic(), {}, False
+        category, language = intent.topic(text)
+        telemetry.count("studyqa_requests", category=category, language=language, synthetic=str(scenario is not None).lower())
         span = telemetry.start_turn(conversation_id, **{"session.synthetic": scenario is not None, "session.scenario": scenario,
                                                         "fault.injected": (fault or {}).get("kind")})
         try:

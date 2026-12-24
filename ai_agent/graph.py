@@ -420,6 +420,8 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
                     raise TimeoutError
                 if fault == "tool_error":
                     raise RuntimeError("injected tool failure")
+                if fault == "tool_slow":
+                    await asyncio.sleep(min(faults.SLOW_SECONDS, max(0, _remaining(state) - 5)))
                 async with asyncio.timeout(min(settings.tool_timeout_s, _remaining(state))):
                     if name == local_tools.SAVE_TOOL_NAME:
                         ok, data, error, repairs, clean_args = await local_tools.save_student_information(state["student_id"], args)

@@ -1,0 +1,241 @@
+{
+ "apiVersion": 1,
+ "groups": [
+  {
+   "orgId": 1,
+   "name": "studyqa",
+   "folder": "StudyQA",
+   "interval": "10s",
+   "rules": [
+    {
+     "uid": "studyqa-tool-errors",
+     "title": "Tool error rate above 10%",
+     "condition": "over",
+     "for": "20s",
+     "noDataState": "OK",
+     "execErrState": "Error",
+     "labels": {
+      "service": "studyqa"
+     },
+     "annotations": {
+      "summary": "share of tool calls that failed in 2 minutes: {{ $values.value.Value }} (limit 0.1)",
+      "runbook": "Open Tempo, filter status=error, and read tool.name and error.code. Check the MCP server and the database."
+     },
+     "data": [
+      {
+       "refId": "value",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "datasourceUid": "prometheus",
+       "model": {
+        "refId": "value",
+        "expr": "sum(increase(studyqa_tool_calls_total{ok=\"false\"}[2m])) / clamp_min(sum(increase(studyqa_tool_calls_total[2m])), 1)",
+        "instant": true,
+        "datasource": {
+         "type": "prometheus",
+         "uid": "prometheus"
+        }
+       }
+      },
+      {
+       "refId": "over",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "over",
+        "type": "threshold",
+        "expression": "value",
+        "datasource": {
+         "type": "__expr__",
+         "uid": "__expr__"
+        },
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            0.1
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "studyqa-slow-tools",
+     "title": "Slow answers without a model (p95 above 5 s)",
+     "condition": "over",
+     "for": "20s",
+     "noDataState": "OK",
+     "execErrState": "Error",
+     "labels": {
+      "service": "studyqa"
+     },
+     "annotations": {
+      "summary": "p95 seconds for deterministic turns: {{ $values.value.Value }} (limit 5)",
+      "runbook": "Compare the tool.* spans in a slow trace. A slow tool points to the database; a gap points to the host."
+     },
+     "data": [
+      {
+       "refId": "value",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "datasourceUid": "prometheus",
+       "model": {
+        "refId": "value",
+        "expr": "histogram_quantile(0.95, sum by (le) (rate(studyqa_turn_duration_seconds_bucket{route=\"deterministic\"}[2m])))",
+        "instant": true,
+        "datasource": {
+         "type": "prometheus",
+         "uid": "prometheus"
+        }
+       }
+      },
+      {
+       "refId": "over",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "over",
+        "type": "threshold",
+        "expression": "value",
+        "datasource": {
+         "type": "__expr__",
+         "uid": "__expr__"
+        },
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            5
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "studyqa-model-unavailable",
+     "title": "Language model unavailable",
+     "condition": "over",
+     "for": "20s",
+     "noDataState": "OK",
+     "execErrState": "Error",
+     "labels": {
+      "service": "studyqa"
+     },
+     "annotations": {
+      "summary": "failed model calls in 2 minutes: {{ $values.value.Value }} (limit 3)",
+      "runbook": "Check LLM_BASE_URL, the key and the provider quota. Plain searches keep working without a model."
+     },
+     "data": [
+      {
+       "refId": "value",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "datasourceUid": "prometheus",
+       "model": {
+        "refId": "value",
+        "expr": "sum(increase(studyqa_llm_calls_total{ok=\"false\"}[2m]))",
+        "instant": true,
+        "datasource": {
+         "type": "prometheus",
+         "uid": "prometheus"
+        }
+       }
+      },
+      {
+       "refId": "over",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "over",
+        "type": "threshold",
+        "expression": "value",
+        "datasource": {
+         "type": "__expr__",
+         "uid": "__expr__"
+        },
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            3
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "studyqa-drift",
+     "title": "Request mix has drifted (PSI above 0.25)",
+     "condition": "over",
+     "for": "20s",
+     "noDataState": "OK",
+     "execErrState": "Error",
+     "labels": {
+      "service": "studyqa"
+     },
+     "annotations": {
+      "summary": "population stability index against the baseline window: {{ $values.value.Value }} (limit 0.25)",
+      "runbook": "Read the drift report, export the new requests, and add cases to the evaluation set."
+     },
+     "data": [
+      {
+       "refId": "value",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "datasourceUid": "prometheus",
+       "model": {
+        "refId": "value",
+        "expr": "max(last_over_time(studyqa_drift_psi[10m]))",
+        "instant": true,
+        "datasource": {
+         "type": "prometheus",
+         "uid": "prometheus"
+        }
+       }
+      },
+      {
+       "refId": "over",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "over",
+        "type": "threshold",
+        "expression": "value",
+        "datasource": {
+         "type": "__expr__",
+         "uid": "__expr__"
+        },
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            0.25
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
