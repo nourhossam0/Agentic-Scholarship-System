@@ -28,6 +28,7 @@ from langgraph.graph import END, START, StateGraph
 from backend.services import student_service
 from mcp_server import untrusted
 from mcp_server.countries import country_name
+from mcp_server.readiness import DOCUMENT_TYPES
 from mcp_server.tools.program_search import ProgramSearchInput
 from pydantic import ValidationError
 
@@ -135,8 +136,8 @@ def _search_summary(data: dict) -> str:
             f"{key.replace('_contains', '').replace('_', ' ')}={', '.join(map(str, value)) if isinstance(value, list) else value}"
             for key, value in filters.items()))
     if programs:
-        lines.append(f"The program cards contain {len(programs)} returned results, with the tuition in its original currency "
-                     "and estimated deadlines. Missing values remain unknown. Confirm fees and deadlines on official program pages.")
+        lines.append(f"The program cards contain {len(programs)} returned results, with the tuition in its original currency. "
+                     "Missing values remain unknown. Confirm fees and deadlines on official program pages.")
     elif covered := data.get("covered_countries"):
         names = [_SHORT_NAME.get(c, country_name(c)) for c in covered]
         listed = " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
@@ -172,6 +173,40 @@ def _scholarship_summary(name: str, data: dict) -> str:
     return "\n".join(lines + data.get("notes", []))
 
 
+def _bullets(title: str, values: list[str]) -> list[str]:
+    return [f"{title}:\n" + "\n".join(f"- {v}" for v in values)] if values else []
+
+
+def _readiness_summary(data: dict) -> str:
+    """The answer to "what do I still need", written from the same assessment that the program page shows."""
+    lines = []
+    if data["mode"] == "programs":
+        for p in data["programs"]:
+            s = p["summary"]
+            lines.append(f"**{p['name']}** (ID {p['program_id']}), {p['university']}")
+            if s:
+                verdict = {"eligible": "You meet the published academic and language rules.", "not_eligible": "At least one published rule is not met.",
+                           "needs_review": "The published rules cannot all be checked from your data."}[s["overall"]]
+                lines += [verdict, "\n".join(f"- {label}: {s[key]['done']} of {s[key]['required']} done" for key, label in (
+                    ("academic", "Academic rules"), ("language", "Language rules"), ("documents", "Documents available"), ("additional", "Other steps checked"))
+                    if s[key]["required"])]
+                lines += _bullets("Not met", s["not_satisfied"]) + _bullets("Missing documents", s["missing_documents"])
+                lines += _bullets("Missing in your profile", s["missing_information"]) + _bullets("Needs a check by you or the university", s["to_verify"])
+                lines += _bullets("Next steps", [x["label"] for x in s["next_steps"]])
+            lines += p["notes"]
+        return "\n\n".join(filter(None, lines))
+    total = data["total_matches"]
+    if data["mode"] == "document":
+        name = DOCUMENT_TYPES[data["document_type"]]
+        lines.append(f"{total} program(s) with verified requirements ask for a {name}.")
+        lines.append("\n".join(f"- {p['name']} (ID {p['program_id']}), {p['university']}: {p['document']['status_text'].lower()}" for p in data["programs"]))
+    else:
+        lines.append(f"I compared your profile and documents with {total} program(s) that have a complete verified list.")
+        fit = {"eligible": "published rules met", "needs_review": "some rules need a check", "not_eligible": "a rule is not met"}
+        lines.append("\n".join(f"- {p['name']} (ID {p['program_id']}), {p['university']}: {p['outstanding']} missing item(s), {fit[p['overall']]}" for p in data["programs"]))
+    return "\n\n".join(filter(None, lines + data["notes"]))
+
+
 def _result_lines(results: list[dict]) -> list[str]:
     completed = [r for r in results if r["ok"]]
     lines = []
@@ -190,6 +225,8 @@ def _result_lines(results: list[dict]) -> list[str]:
             if missing:
                 line += " Missing information: " + ", ".join(missing) + "."
             lines.append(line)
+        elif name == "application_readiness":
+            lines.append(_readiness_summary(data))
         elif name == "read_document":
             if data.get("status") == "quarantined":
                 lines.append(f"I did not use {data['file_name']}. It contains instructions aimed at the assistant "
@@ -241,6 +278,12 @@ def _result_lines(results: list[dict]) -> list[str]:
                 lines.append("Some profile values could not be saved.")
         elif name == "get_program_details":
             for p in data.get("programs", []):
+                if p.get("review"):
+                    rules = [r["requirement"] + ("" if r["applies"] == "mandatory" else f" ({r['applies']})") for r in p["admission_requirements"]]
+                    status = p["review"]["status_text"]
+                    lines.append(f"{p['name']} (ID {p['program_id']})" + (f": {status} {p['review']['reason']}" if status else ""))
+                    lines += _bullets("Requirements from the official page", rules) or [p["review"]["requirements_text"] or "Requirements not recorded."]
+                    continue
                 requirement = p.get("requirements_text") or "Requirements not recorded."
                 excerpt = requirement[:500] + (" ...(excerpt)" if len(requirement) > 500 else "")
                 lines.append(f"{p['name']} (ID {p['program_id']}): {excerpt}")

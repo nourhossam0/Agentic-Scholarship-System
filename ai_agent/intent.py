@@ -11,6 +11,7 @@ from .local_tools import RECALL_TOOL_NAME, SAVE_TOOL_NAME
 TOOL_CATEGORIES = {
     "database_search": {"program_search", "get_program_details"},
     "eligibility": {"eligibility"},
+    "readiness": {"application_readiness"},
     "comparison": {"program_comparison"},
     "scholarship": {"scholarship_search", "scholarship_match"},
     "document": {"read_document"},
@@ -94,6 +95,39 @@ _RECALL = re.compile(
     r"(?: (?:about|for|in) [a-z][a-z -]{0,60}?)?(?: (?:last time|before|earlier|previously|recently))?", re.I)
 
 
+_READY = re.compile(
+    r"(?:what|which) (?:documents?|requirements?|papers|files|information)(?: and (?:documents?|requirements?|information))? "
+    r"(?:am i (?:still )?missing|do i (?:still )?(?:need|miss)|are (?:still )?missing) (?:for|to apply (?:for|to)) (?:the )?program(?:me)?(?: id)? #?(?P<a>\d{1,9})|"
+    r"(?:am i ready to apply|what (?:should|do) i (?:do next|need)(?: to apply)?|what are my next steps|show my readiness) (?:for|to) (?:the )?program(?:me)?(?: id)? #?(?P<b>\d{1,9})", re.I)
+_CLOSEST = re.compile(
+    r"(?:which|what) programs? (?:have|has|need|require)s? the (?:fewest|least)(?: number of)? (?:missing |outstanding |further |remaining )?(?:requirements?|documents?|steps?)"
+    r"(?: (?:for me|left))?(?: in (?P<country>[a-z .]+?))?(?: for me)?|(?:which|what) programs? am i (?:closest to|most ready for)(?: in (?P<country2>[a-z .]+))?", re.I)
+_NEEDS_DOCUMENT = re.compile(
+    r"(?:which|what) (?:of the )?(?:programs?|courses?) (?:need|require|ask for|want)s? (?:a |an |the )?(?P<doc>[a-z -]+?)s?(?: in (?P<country>[a-z .]+))?", re.I)
+_DOCUMENT_WORDS = {"motivation letter": "motivation_letter", "letter of motivation": "motivation_letter", "statement of purpose": "motivation_letter",
+                   "personal statement": "motivation_letter", "recommendation letter": "recommendation_letter", "letter of recommendation": "recommendation_letter",
+                   "letters of recommendation": "recommendation_letter", "reference": "recommendation_letter", "cv": "cv", "resume": "cv",
+                   "transcript": "transcript", "portfolio": "portfolio", "essay": "essay", "passport": "passport"}
+
+
+def readiness_plan(line: str) -> dict | None:
+    """Questions about missing requirements that name one program, one document, or the whole catalogue."""
+    if found := _READY.fullmatch(line):
+        return {"program_ids": [int(found["a"] or found["b"])]}
+    if found := _CLOSEST.fullmatch(line):
+        arguments, place = {}, found["country"] or found["country2"]
+    elif (found := _NEEDS_DOCUMENT.fullmatch(line)) and found["doc"].lower() in _DOCUMENT_WORDS:
+        arguments, place = {"document_type": _DOCUMENT_WORDS[found["doc"].lower()], "limit": 50}, found["country"]
+    else:
+        return None
+    if place:
+        country = _country(place)
+        if not country:
+            return None
+        arguments["country"] = country
+    return arguments
+
+
 def direct_plan(text: str) -> dict | None:
     """Requests that name exactly one tool and its argument: scholarships, one document, one program."""
     line = re.sub(r" please$", "", " ".join(text.split()).rstrip("!?").removesuffix("."), flags=re.I)
@@ -101,6 +135,8 @@ def direct_plan(text: str) -> dict | None:
         return {"tool": "read_document", "arguments": {"file_name": found["file"]}, "eligibility_count": None}
     if (found := _DETAILS.fullmatch(line)) and int(found["id"]) > 0:
         return {"tool": "get_program_details", "arguments": {"program_ids": [int(found["id"])]}, "eligibility_count": None}
+    if (arguments := readiness_plan(re.sub(r"\bprogramme(s?)\b", r"program\1", line, flags=re.I))) is not None:
+        return {"tool": "application_readiness", "arguments": arguments, "eligibility_count": None}
     if _RECALL.fullmatch(line):
         return {"tool": RECALL_TOOL_NAME, "arguments": {"query": line}, "eligibility_count": None}
     return scholarship_plan(text)
@@ -206,6 +242,7 @@ def _categories(text: str) -> set[str]:
     for category, pattern in {
         "database_search": r"\b(find|search|list|show|requirements?|details?|i want a master'?s?)\b|(?:ابحث|دور|اعرض|برامج|ماجستير)",
         "eligibility": r"\b(eligib\w*|qualify|chances|fit|suit\w*|can i apply|get into|international students)\b|(?:مؤهل|أهلية|فرص القبول|ينفع أقدم)",
+        "readiness": r"\b(ready|readiness|missing|outstanding|next steps?|still need|transcripts?|motivation letters?|statement of purpose|recommendation letters?|cv|required documents?)\b|(?:ناقص|خطاب الدافع|الأوراق المطلوبة|المستندات المطلوبة)",
         "comparison": r"\b(compar\w*|rank\w*|better|versus|recommend\w*|choose|best|pros and cons)\b|(?:قارن|مقارنة|أفضل)",
         "application_management": r"\b(application\w*|(?<!can i )appl(?:y|ied|ying)|track\w*|withdraw\w*|cancel\w*|submit\w*|documents?|my deadlines?)\b|(?:طلب التقديم|طلبات|انسحاب|مستندات|قدم ?لي|التقديم|إلغاء|الغي|ألغي)",
         "scholarship": r"\b(scholarships?|funding|funded|financial aid|grants?|stipends?|bursar\w+)\b|(?:منحة|منح|تمويل)",

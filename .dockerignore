@@ -12,5 +12,6 @@
 !simulator
 !scripts/load_new_programs.py
 !scripts/load_program_costs.py
+!scripts/load_program_requirements.py
 !scripts/load_scholarships.py
 **/__pycache__

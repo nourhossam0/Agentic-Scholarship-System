@@ -17,6 +17,7 @@ from ..costs import read_costs, tuition_text, yearly
 from ..db import get_connection
 from ..errors import InvalidInput, NotFound
 from ..normalization import degree_from_title, languages_in
+from .. import readiness
 from .profile_extraction import PROFILE_FIELDS, StudentProfileInput, extract_profile
 
 Status = Literal["met", "not_met", "needs_review", "not_specified"]
@@ -60,6 +61,7 @@ class EligibilityResult(BaseModel):
     caveats: list[str]
     research_observations: list[dict] = Field(default_factory=list)
     availability_evidence: dict | None = None
+    readiness: dict | None = Field(None, description="Documents, missing information and next steps, from the verified requirements")
 
 
 def _evidence(text: str, m: re.Match) -> str:
@@ -108,20 +110,61 @@ def check_eligibility(params: EligibilityInput) -> EligibilityResult:
             student, notes = _student_from_profile(params.profile or {})
             caveats.extend(notes)
         from ..research_observations import read_observations
+        ready = readiness.evaluate(conn, params.program_id, dict(student), params.student_id)
+        if ready:   # an unverified older fee or requirement text must not decide anything
+            prog |= {"review_status": ready["program_status"]} | ({} if prog["costs"] else {"tuition_amount": None})
+            prog["application_deadline"] = next((date.fromisoformat(d["closes_on"]) for d in ready["deadlines"] if d["open"]), None)
         observations = read_observations(conn, [params.program_id]).get(params.program_id, [])
         from research_engine.program_availability import read_availability
         availability = read_availability(conn,[params.program_id]).get(params.program_id)
-    result = _evaluate(prog, dict(student), params.student_id, caveats)
+    result = _structured(prog, dict(student), params.student_id, caveats, ready) if ready else _evaluate(prog, dict(student), params.student_id, caveats)
     result.research_observations = observations
     if availability:
         result.availability_evidence = availability
         result.overall = 'needs_review'
         result.caveats.append('An official programme closure notice was retrieved; check availability before applying.')
-    if observations:
+    if observations and not (ready and ready["complete"]):
         result.caveats.append('Automated structured research may contain additional conditional requirements; review before making an eligibility decision.')
         if result.overall == 'eligible':
             result.overall = 'needs_review'
     return result
+
+
+_CRITERION = {"degree": "prior_degree", "field": "academic_background", "excluded_field": "academic_background", "gpa": "gpa", "ielts": "english_language",
+              "toefl": "english_language", "english_level": "english_language", "english_proof": "english_language", "german_level": "german_language"}
+_PROFILE_FIELD = {"degree": "bachelor_degree", "field": "bachelor_field", "excluded_field": "bachelor_field", "ielts": "ielts_score or toefl_score",
+                  "toefl": "ielts_score or toefl_score", "english_proof": "ielts_score or toefl_score"}
+
+
+def _structured(prog: dict, s: dict, student_id: int | None, caveats: list[str], ready: dict) -> EligibilityResult:
+    """The verdict from the verified requirements. Documents are reported in `readiness`: an upload never changes eligibility."""
+    to_status = {"satisfied": "met", "not_satisfied": "not_met", "optional": "not_specified", "not_applicable": "not_specified"}
+    values = {"gpa": {"gpa": _f(s.get("gpa")), "gpa_scale": _f(s.get("gpa_scale"))}, "degree": s.get("bachelor_degree"), "field": s.get("bachelor_field"),
+              "ielts": _f(s.get("ielts_score")), "toefl": s.get("toefl_score"), "english_level": s.get("english_level"), "german_level": s.get("german_level")}
+    criteria, missing = [], set()
+    for i in ready["items"]:
+        if i["category"] not in ("academic", "language"):
+            continue
+        criteria.append(Criterion(criterion=_CRITERION.get(i["kind"], "other_requirement"), status=to_status.get(i["status"], "needs_review"),
+                                  affects_eligibility=i["status"] not in ("optional", "conditional", "not_applicable"), requirement=i["requirement"],
+                                  student_value=values.get(i["kind"]), explanation=i["explanation"]))
+        if i["status"] == "missing_information":
+            missing.add(_PROFILE_FIELD.get(i["kind"], "gpa_scale" if i["kind"] == "gpa" and s.get("gpa") is not None else i["kind"]))
+    if not criteria:
+        criteria.append(Criterion(criterion="official_requirements", status="needs_review", affects_eligibility=True, requirement=None,
+                                  explanation="We have no verified requirements for this program, so it cannot be judged."))
+    criteria.append(_budget(prog, s))
+    due = next((d for d in ready["deadlines"] if d["open"]), None)
+    criteria.append(Criterion(criterion="deadline", affects_eligibility=False, status="met" if due else "not_specified", requirement=due and due["closes_on"],
+                              explanation=("The official page gives this deadline" + ("." if due["year_stated"] else " without a year; this is its next date."))
+                              if due else "We have no current official deadline. Check the official page."))
+    summary = ready["summary"]
+    return EligibilityResult(
+        program={"program_id": prog["program_id"], "name": prog["name"], "university": prog["university"], "country": prog["country"],
+                 "degree_level": prog["degree_level"], "program_url": ready["official_url"] or prog["program_url"]},
+        student_id=student_id, overall=summary["overall"], criteria=criteria, missing_information=sorted(missing), caveats=caveats + ready["notes"],
+        readiness={k: summary[k] for k in ("academic", "language", "documents", "additional", "missing_documents", "to_verify", "outstanding")}
+        | {"requirements_status": ready["requirements_status"], "next_steps": [x["label"] for x in summary["next_steps"]]})
 
 
 def _evaluate(prog: dict, s: dict, student_id: int | None, caveats: list[str]) -> EligibilityResult:

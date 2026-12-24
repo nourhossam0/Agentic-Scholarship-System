@@ -1,6 +1,6 @@
 """Export a shareable catalogue seed (schema + public catalogue rows) from DATABASE_URL. Read-only.
 
-Student, account, session, conversation, application and checkpoint ROWS are never exported.
+Student, uploaded document, account, session, conversation, application and checkpoint ROWS are never exported.
 Usage: python scripts/build_seed.py
 """
 from __future__ import annotations
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from mcp_server.config import get_settings  # noqa: E402
 
-PUBLIC_DATA = ("universities", "programs", "program_costs", "scholarships", "schema_migrations", "research_program_candidates",
+PUBLIC_DATA = ("universities", "programs", "program_costs", "program_reviews", "program_requirements", "program_deadlines", "scholarships", "schema_migrations", "research_program_candidates",
                "research_program_observations", "research_enrichment_audit", "research_program_availability",
                "research_scholarship_evidence", "research_scholarship_regulation_audit")
 LOCAL_ONLY = ("checkpoints", "checkpoint_blobs", "checkpoint_writes", "checkpoint_migrations")  # LangGraph creates these

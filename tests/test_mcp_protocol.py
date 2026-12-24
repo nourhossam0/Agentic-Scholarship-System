@@ -14,7 +14,7 @@ from conftest import ROOT, requires_db
 EXPECTED_TOOLS = {"program_search", "get_program_details", "profile_extraction", "eligibility", "program_comparison", "create_application",
                   "get_application_status", "update_application_status", "confirm_application_action",
                   "cancel_application_action", "manage_application_documents", "get_application_deadlines",
-                  "scholarship_search", "scholarship_match", "read_document"}
+                  "scholarship_search", "scholarship_match", "read_document", "application_readiness"}
 
 
 def _error_payload(result) -> dict:

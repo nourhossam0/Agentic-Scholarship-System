@@ -14,11 +14,12 @@ from mcp_server.tools.profile_extraction import PROFILE_FIELDS, StudentProfileIn
 
 ACADEMIC_FIELDS = ["bachelor_degree", "bachelor_field", "university_name", "gpa", "gpa_scale", "graduation_year",
                    "english_level", "ielts_score", "toefl_score"]
+LANGUAGE_DETAILS = ["ielts_lowest", "german_level"]   # useful for some programs only, so not part of the completeness count
 PERSONAL_FIELDS = ["name", "email", "age", "nationality"]
 PREFERENCE_FIELDS = ["preferred_countries", "preferred_fields", "desired_degree", "max_budget", "preferred_currency",
                      "preferred_language"]
 # Changing an existing value of these needs an explicit correction / confirmation from the student.
-SENSITIVE_FIELDS = set(ACADEMIC_FIELDS) | {"name", "email", "age", "nationality"}
+SENSITIVE_FIELDS = set(ACADEMIC_FIELDS + LANGUAGE_DETAILS) | {"name", "email", "age", "nationality"}
 UNRESTRICTED_KEYS = {"country": ["preferred_countries"], "budget": ["max_budget"], "language": ["preferred_language"],
                      "field": ["preferred_fields"], "university": [], "deadline": []}
 

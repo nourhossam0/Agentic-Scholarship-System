@@ -20,7 +20,7 @@ from ai_agent import telemetry
 from ai_agent.agent import StudyQAAgent
 from mcp_server.errors import AdmissionError
 
-from .api import auth, conversations, demo, oversight, programs, students
+from .api import auth, conversations, demo, documents, oversight, programs, students
 from .api.deps import csrf_protect
 from .services.auth_service import AuthError
 
@@ -74,7 +74,7 @@ async def health(request: Request):
     return await request.app.state.agent.status()
 
 
-for r in (auth.router, students.router, conversations.router, programs.router, oversight.router, demo.router):
+for r in (auth.router, students.router, conversations.router, programs.router, documents.router, oversight.router, demo.router):
     app.include_router(r)
 
 app.mount("/static", StaticFiles(directory=FRONTEND), name="static")

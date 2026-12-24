@@ -90,9 +90,11 @@ def test_search_reads_the_saved_nationality(loaded, make_student):
 @requires_db
 def test_official_cost_replaces_the_old_value_everywhere(loaded):
     p = get_program_details(ProgramDetailsInput(program_ids=[50]))["programs"][0]
-    assert p["tuition_amount"] is None and "46,000 GBP per year" in p["tuition_text"]
+    assert p["tuition_amount"] is None and "48,300 GBP per year" in p["tuition_text"]
     table = compare_programs(ComparisonInput(program_ids=[50, 97])).programs
-    assert "46,000" in table[0].tuition and "older catalogue value" in table[1].tuition
+    assert "48,300" in table[0].tuition and "48,300" not in table[1].tuition
+    # A reviewed program without an official fee never falls back to the old value.
+    assert table[1].tuition.startswith("Not verified") and table[1].tuition_amount is None
 
 
 @requires_db

@@ -17,6 +17,7 @@ from ..costs import AMOUNT, CURRENCY, JOIN, groups_for, read_costs, tuition_text
 from ..countries import country_by_name, country_code
 from ..db import get_connection
 from ..errors import InvalidInput, UnsupportedFilter
+from ..readiness import DEADLINE, DEADLINE_JOIN, VISIBLE
 from ..normalization import (language_regex, languages_in, normalize_country, normalize_currency,
                              normalize_degree_level, normalize_language)
 
@@ -83,6 +84,8 @@ class ProgramSummary(BaseModel):
     tuition_text: str = Field(description="What to tell the student about the fee")
     costs: list[dict] = Field(default_factory=list, description="Official fee per group of applicants")
     application_deadline: date | None
+    current_name: str | None = Field(None, description="The name the university uses now, when it changed")
+    requirements_status: str | None = Field(None, description="How much of the official admission requirements we have")
     program_url: str | None
     source_url: str | None
     last_verified_at: str | None
@@ -118,7 +121,7 @@ def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
     if params.study_mode:
         raise UnsupportedFilter("study_mode cannot be filtered: the programs table has no study-mode column.",
                                 filter="study_mode")
-    where: list[str] = []
+    where: list[str] = [VISIBLE]
     nationality = params.nationality
     if nationality is None and params.student_id is not None:
         with get_connection() as conn:
@@ -149,7 +152,7 @@ def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
         args["university"] = _contains(params.university)
         applied["university_contains"] = params.university
     if params.field:
-        where.append("(p.field ILIKE %(field)s ESCAPE '!' OR p.name ILIKE %(field)s ESCAPE '!')")
+        where.append("(p.field ILIKE %(field)s ESCAPE '!' OR p.name ILIKE %(field)s ESCAPE '!' OR review.current_name ILIKE %(field)s ESCAPE '!')")
         args["field"] = _contains(params.field)
         applied["field_contains"] = params.field
         notes.append("Field is matched against programs.field and the program name, because programs.field is empty for many programs.")
@@ -177,7 +180,7 @@ def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
         args.update(cur=cur, max_tuition=params.max_tuition)
         applied.update(max_tuition=params.max_tuition, tuition_currency=cur, include_unknown_tuition=params.include_unknown_tuition)
         notes.append("Tuition is compared only within the same currency, per year. Fees per credit, quarter or whole program are not "
-                     "converted, and older catalogue values have no recorded period.")
+                     "converted. Programs without a verified fee are left out.")
     elif params.tuition_currency:
         cur = normalize_currency(params.tuition_currency)
         if not cur:
@@ -187,28 +190,29 @@ def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
     if params.deadline_after or params.deadline_before:
         parts = []
         if params.deadline_after:
-            parts.append("p.application_deadline >= %(dl_after)s")
+            parts.append(f"{DEADLINE} >= %(dl_after)s")
             args["dl_after"] = params.deadline_after
             applied["deadline_after"] = params.deadline_after.isoformat()
         if params.deadline_before:
-            parts.append("p.application_deadline <= %(dl_before)s")
+            parts.append(f"{DEADLINE} <= %(dl_before)s")
             args["dl_before"] = params.deadline_before
             applied["deadline_before"] = params.deadline_before.isoformat()
         cond = "(" + " AND ".join(parts) + ")"
         if params.include_unknown_deadline:
-            cond = f"({cond} OR p.application_deadline IS NULL)"
+            cond = f"({cond} OR {DEADLINE} IS NULL)"
         where.append(cond)
         applied["include_unknown_deadline"] = params.include_unknown_deadline
 
     order = {"name": "p.name", "tuition": f"{AMOUNT} NULLS LAST, p.name",
-             "deadline": "p.application_deadline NULLS LAST, p.name", "university": "u.name, p.name"}[params.sort_by]
+             "deadline": f"{DEADLINE} NULLS LAST, p.name", "university": "u.name, p.name"}[params.sort_by]
     where_sql = ("WHERE " + " AND ".join(where)) if where else ""
     sql = f"""
         SELECT p.program_id, p.name, p.field, p.degree_level, p.language, p.duration_months, p.tuition_amount,
-               p.tuition_currency, p.application_deadline, p.program_url, p.source_url, p.last_verified_at,
+               p.tuition_currency, {DEADLINE} AS application_deadline, coalesce(review.official_url, p.program_url) AS program_url, p.source_url,
+               review.status AS review_status, review.current_name, review.requirements_status, p.last_verified_at,
                u.university_id, u.name AS university_name, u.country, u.city, u.website,
                cost.groups AS cost_groups, count(*) OVER () AS total_matches
-        FROM programs p JOIN universities u ON u.university_id = p.university_id {JOIN}
+        FROM programs p JOIN universities u ON u.university_id = p.university_id {JOIN} {DEADLINE_JOIN}
         {where_sql}
         ORDER BY {order}
         LIMIT %(limit)s OFFSET %(offset)s"""
@@ -216,7 +220,7 @@ def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
     with get_connection() as conn:
         rows = conn.execute(sql, args).fetchall()
         total = rows[0]["total_matches"] if rows else conn.execute(
-            f"SELECT count(*) AS n FROM programs p JOIN universities u ON u.university_id = p.university_id {JOIN} {where_sql}",
+            f"SELECT count(*) AS n FROM programs p JOIN universities u ON u.university_id = p.university_id {JOIN} {DEADLINE_JOIN} {where_sql}",
             args).fetchone()["n"]
         covered = None
         if total == 0 and (asked := set(applied.get("countries") or [applied.get("country")]) - {None}):
@@ -240,9 +244,10 @@ def search_programs(params: ProgramSearchInput) -> ProgramSearchResult:
         programs=[ProgramSummary(
             program_id=r["program_id"], name=r["name"], field=r["field"], degree_level=r["degree_level"],
             languages=languages_in(r["language"]), language_raw=r["language"], duration_months=_num(r["duration_months"]),
-            tuition_amount=None if r["program_id"] in costs else _num(r["tuition_amount"]),
-            tuition_currency=None if r["program_id"] in costs else r["tuition_currency"],
+            tuition_amount=None if r["program_id"] in costs or r["review_status"] else _num(r["tuition_amount"]),
+            tuition_currency=None if r["program_id"] in costs or r["review_status"] else r["tuition_currency"],
             tuition_text=tuition_text(r, costs.get(r["program_id"]), nationality), costs=costs.get(r["program_id"], []),
+            current_name=r["current_name"], requirements_status=r["requirements_status"],
             application_deadline=r["application_deadline"], program_url=r["program_url"], source_url=r["source_url"],
             last_verified_at=r["last_verified_at"].isoformat() if r["last_verified_at"] else None,
             research_available=r['program_id'] in researched,

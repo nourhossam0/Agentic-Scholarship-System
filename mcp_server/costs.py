@@ -1,6 +1,7 @@
 """What a program costs for a group of applicants, from the official pages stored in program_costs.
 
-A program with official costs is described only by them. Otherwise the older catalogue value is shown and named as such.
+A program with official costs is described only by them. When we reviewed a program and found no official fee, its older
+catalogue value is kept in the database but never shown, filtered or compared. Unreviewed programs show it, named as such.
 """
 from __future__ import annotations
 
@@ -17,9 +18,13 @@ YEARLY = "CASE WHEN c.status = 'no_tuition' THEN 0 WHEN c.period = 'year' THEN c
 # One row per program: the highest yearly fee of the groups that apply. A fee per credit, quarter or whole program is not converted.
 JOIN = f"""LEFT JOIN LATERAL (
     SELECT count(*) AS n, count(DISTINCT c.applicant_group) AS groups, CASE WHEN bool_and({YEARLY} IS NOT NULL) THEN max({YEARLY}) END AS yearly
-    FROM program_costs c WHERE c.program_id = p.program_id AND c.applicant_group = ANY(%(groups)s)) cost ON true"""
-AMOUNT = "CASE WHEN cost.n > 0 THEN cost.yearly ELSE p.tuition_amount END"
-CURRENCY = "CASE WHEN cost.n > 0 THEN CASE u.country WHEN 'DE' THEN 'EUR' WHEN 'GB' THEN 'GBP' WHEN 'US' THEN 'USD' END ELSE p.tuition_currency END"
+    FROM program_costs c WHERE c.program_id = p.program_id AND c.applicant_group = ANY(%(groups)s)) cost ON true
+    LEFT JOIN program_reviews review ON review.program_id = p.program_id"""
+AMOUNT = "CASE WHEN cost.n > 0 THEN cost.yearly WHEN review.program_id IS NULL THEN p.tuition_amount END"
+CURRENCY = "CASE WHEN cost.n > 0 THEN CASE u.country WHEN 'DE' THEN 'EUR' WHEN 'GB' THEN 'GBP' WHEN 'US' THEN 'USD' END WHEN review.program_id IS NULL THEN p.tuition_currency END"
+
+
+UNVERIFIED = "Not verified. Check the official page."
 
 
 def groups_for(nationality: str | None) -> list[str]:
@@ -70,6 +75,8 @@ def tuition_text(program: dict, costs: list[dict] | None, nationality: str | Non
         if len(mine) == 1:
             return mine[0]["text"]
         return "; ".join(f"{c['text']} for {GROUP_TEXT[c['applicant_group']]}" for c in mine)
+    if program.get("review_status"):
+        return UNVERIFIED
     if program["tuition_amount"] is not None:
         return f"{float(program['tuition_amount']):,.0f} {program['tuition_currency']} (older catalogue value, period not recorded)"
     return "Not recorded yet"

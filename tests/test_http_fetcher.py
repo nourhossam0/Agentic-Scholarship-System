@@ -334,3 +334,12 @@ def test_http_fragment_redirect(network, location, fragment):
     assert result.final_url == "https://example.org/next"
     assert result.navigation_url == result.final_url + fragment
     assert all(not request.url.fragment for request in network.requests)
+
+
+def test_robots_delay_above_the_groups_and_full_address_rules():
+    from research_engine.robots import policy_interval
+    body = b"Crawl-delay: 10\nUser-agent: *\nDisallow: http://old.example.org/stats\nDisallow: /private\n"
+    assert policy_interval(body, "bot", b"/course") == (10.0, True)
+    assert policy_interval(body, "bot", b"/private/x") == (10.0, False)
+    with pytest.raises(Exception):
+        policy_interval(b"Disallow: /course\nUser-agent: *\n", "bot", b"/course")

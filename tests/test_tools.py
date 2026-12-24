@@ -200,6 +200,7 @@ def test_comparison_without_preferences_has_no_ranking(tx_conn, program_ids):
 
 
 def test_comparison_ranking_is_explained(tx_conn):
+    tx_conn.execute("DELETE FROM program_reviews")   # compare two old values of programs without a review
     usd = tx_conn.execute("""SELECT program_id FROM programs WHERE tuition_currency = 'USD' AND tuition_amount IS NOT NULL
                              ORDER BY tuition_amount LIMIT 2""").fetchall()
     ids = [r["program_id"] for r in usd]

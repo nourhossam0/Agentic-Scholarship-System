@@ -30,6 +30,7 @@ from .tools.profile_extraction import StudentProfileInput, extract_profile
 from .tools.program_comparison import ComparisonInput, compare_programs
 from .tools.program_details import ProgramDetailsInput, get_program_details
 from .tools.program_search import ProgramSearchInput, search_programs
+from .tools.readiness import ReadinessInput, check_readiness
 from .tools.scholarships import ScholarshipMatchInput, ScholarshipSearchInput, match_scholarships, search_scholarships
 
 # stdout carries the MCP protocol; logs must go to stderr.
@@ -90,6 +91,7 @@ register("program_search", ProgramSearchInput, search_programs, d.PROGRAM_SEARCH
 register("get_program_details", ProgramDetailsInput, get_program_details, d.GET_PROGRAM_DETAILS, READ_ONLY)
 register("profile_extraction", StudentProfileInput, extract_profile, d.PROFILE_EXTRACTION, WRITE)
 register("eligibility", EligibilityInput, check_eligibility, d.ELIGIBILITY, READ_ONLY)
+register("application_readiness", ReadinessInput, check_readiness, d.APPLICATION_READINESS, READ_ONLY)
 register("program_comparison", ComparisonInput, compare_programs, d.PROGRAM_COMPARISON, READ_ONLY)
 register("scholarship_search", ScholarshipSearchInput, search_scholarships, d.SCHOLARSHIP_SEARCH, READ_ONLY)
 register("scholarship_match", ScholarshipMatchInput, match_scholarships, d.SCHOLARSHIP_MATCH, READ_ONLY)

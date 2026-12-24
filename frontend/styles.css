@@ -115,3 +115,7 @@ pre.req { white-space: pre-wrap; background: #f7f8fc; border-radius: 10px; paddi
 
 .crit > .chip { align-self: flex-start; }
 #delconv { margin: 8px 12px 0 0; }
+.crit .grow { flex: 1; } .crit .btn { margin-top: 6px; }
+.section { margin-bottom: 14px; }
+.grid.four { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+h4 { color: var(--navy); margin: 1.1em 0 .3em; }

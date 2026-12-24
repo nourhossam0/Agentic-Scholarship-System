@@ -35,6 +35,16 @@ from mcp_server.server import mcp  # noqa: E402
 OUT = ROOT / "MCP_Tools_Documentation.pdf"
 
 INFO = {
+    "application_readiness": {
+        "purpose": "Compare the student with the verified admission requirements of programs: academic rules, language, documents and "
+                   "extra steps, each with a status, an explanation and the official source. Without program_ids it ranks programs by open requirements.",
+        "rules": ["Missing data never counts against the student; it is reported as missing.",
+                  "An uploaded file proves only that it exists. The content of a file is never returned.",
+                  "Grades are compared only on the same scale.",
+                  "Only programs with a complete official list are ranked.",
+                  "program_ids 1-5 ids; limit 1-50; unknown parameters are rejected."],
+        "tables": "students, student_documents (metadata), programs, universities, program_reviews, program_requirements, program_deadlines (read)",
+    },
     "program_search": {
         "purpose": "Find Master's programs matching filters. Returns each program with its university, tuition, "
                    "languages and deadline, plus the filters that were applied and notes on data limits.",

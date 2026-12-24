@@ -18,14 +18,14 @@ ARGUMENTS: all optional. Pass ONLY what the student actually asked for. If the s
 - Booleans must be true/false, numbers must be numbers (not strings).
 - study_mode is NOT stored: do not send it.
 RETURNS: total_matches, programs[] (program_id, name, university{name,country,city}, tuition_amount + tuition_currency or null, languages, duration_months, application_deadline or null), applied_filters, notes.
-INTERPRET: tuition_amount null means UNKNOWN, not free. Deadlines are estimates from StudyQA. total_matches=0 means nothing matched: say so and suggest relaxing a filter; never invent programs. Use program_id values for follow-up tools."""
+INTERPRET: tuition_amount null means UNKNOWN, not free. A null deadline is unknown. total_matches=0 means nothing matched: say so and suggest relaxing a filter; never invent programs. Use program_id values for follow-up tools."""
 
-GET_PROGRAM_DETAILS = """Get the full stored record for 1-5 programs: admission requirements text, description, tuition, language, duration, deadline, links.
+GET_PROGRAM_DETAILS = """Get the full stored record for 1-5 programs: verified admission requirements, description, tuition, language, duration, deadline, links.
 USE when the student asks about a specific program's details or requirements, or before explaining eligibility in depth.
 DO NOT use to discover programs (use program_search first to get program_id values).
 ARGUMENTS: program_ids (list of integers, required); max_text_chars (integer, optional).
-RETURNS: programs[] with requirements_text, description, tuition (null = unknown), application_deadline + deadline_status ("estimated"/"missing"), program_url, unavailable_data[].
-INTERPRET: quote requirements only from requirements_text; if a value is null or listed in unavailable_data, say it is not recorded. Never add requirements that are not in the text."""
+RETURNS: programs[] with admission_requirements[] (requirement, applies mandatory/optional/conditional, source), review (is the program confirmed, how complete is the list), official_deadlines[], tuition_text, program_url, unavailable_data[].
+INTERPRET: quote requirements only from admission_requirements (or requirements_text when it is present); if a value is null or listed in unavailable_data, say it is not recorded. Never add requirements that are not listed."""
 
 PROFILE_EXTRACTION = """Validate and normalize student profile values (GPA, GPA scale, IELTS, TOEFL, countries, degree, budget ...) WITHOUT saving them.
 USE only to check whether values a student gave are valid, e.g. "is IELTS 6.3 valid?".
@@ -38,8 +38,15 @@ ELIGIBILITY = """Check the logged-in student's stored profile against ONE progra
 USE when the student asks "am I eligible / can I apply / do I meet the requirements" for a specific program.
 DO NOT use for general searches. Needs a program_id: if the program is not identified, use program_search first or ask which program.
 ARGUMENTS: program_id (integer). The student is identified automatically; do not ask for or send a student id. Optionally profile (object) for a hypothetical check with values the student just gave.
-RETURNS: overall = eligible | not_eligible | needs_review; criteria[] each with status met | not_met | needs_review | not_specified, the requirement evidence text and an explanation; missing_information[]; caveats[].
-INTERPRET: needs_review is NOT a rejection: explain which item needs a human check. Missing student data (e.g. no GPA) gives needs_review; mention which value would help, without demanding it. Only IELTS/TOEFL minimums are compared automatically. Always remind the student to confirm on the official page."""
+RETURNS: overall = eligible | not_eligible | needs_review; criteria[] each with status met | not_met | needs_review | not_specified, the requirement and an explanation; missing_information[]; readiness (documents and next steps); caveats[].
+INTERPRET: needs_review is NOT a rejection: explain which item needs a human check. Missing student data (e.g. no GPA) gives needs_review; mention which value would help, without demanding it. A GPA is compared only on the same scale. Always remind the student to confirm on the official page."""
+
+APPLICATION_READINESS = """Compare the logged-in student's profile AND uploaded documents with the verified requirements of programs.
+USE when the student asks which documents or requirements are missing, what to do next, whether they are ready to apply, which programs need the fewest further steps, or which programs ask for a document such as a motivation letter.
+DO NOT use for a general program search (use program_search).
+ARGUMENTS: program_ids (up to 5) for known programs; leave it out to rank all programs. document_type (e.g. "motivation_letter") for programs that ask for it; country; limit. The student is identified automatically.
+RETURNS: per program: summary (overall, missing_documents, missing_information, to_verify, next_steps) and items with status, explanation and source_url; or a ranked list.
+INTERPRET: "uploaded" means the file exists, not that its content was verified. "conditional" applies only in some cases. A complete file set does not make a student eligible, and nothing here is a chance of admission. Say when notes report an incomplete official list."""
 
 PROGRAM_COMPARISON = """Compare 2-10 known programs side by side: tuition, country, language, duration, deadline, advantages, disadvantages, unavailable data.
 USE when the student asks to compare programs or choose between programs whose program_id values are known (from earlier results).

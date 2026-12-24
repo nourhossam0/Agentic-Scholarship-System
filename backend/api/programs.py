@@ -47,6 +47,18 @@ async def eligibility(program_id: int, request: Request, user=Depends(current_us
     return await _call(request, "eligibility", {"program_id": program_id}, user.student_id)
 
 
+@router.get("/programs/{program_id}/readiness")
+async def readiness(program_id: int, request: Request, user=Depends(current_user)):
+    data = await _call(request, "application_readiness", {"program_ids": [program_id]}, user.student_id)
+    return data["programs"][0]
+
+
+@router.get("/readiness")
+async def closest_programs(request: Request, country: str | None = None, document_type: str | None = None, user=Depends(current_user)):
+    args = {k: v for k, v in {"country": country, "document_type": document_type}.items() if v}
+    return await _call(request, "application_readiness", args | {"limit": 20}, user.student_id)
+
+
 @router.post("/scholarships/search")
 async def scholarships(body: SearchIn, request: Request, user=Depends(current_user)):
     return await _call(request, "scholarship_search", body.filters, user.student_id)

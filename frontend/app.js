@@ -92,7 +92,7 @@ const routes = {
   "": landing, "login": loginPage, "register": registerPage, "onboarding": onboardingPage, "dashboard": dashboard,
   "chat": chatPage, "programs": programsPage, "program": programPage, "compare": comparePage,
   "scholarships": scholarshipsPage, "oversight": oversightPage,
-  "applications": applicationsPage, "profile": profilePage,
+  "applications": applicationsPage, "documents": documentsPage, "profile": profilePage,
 };
 const PUBLIC = new Set(["", "login", "register"]);
 
@@ -200,7 +200,7 @@ const ACADEMIC = [
   ["age", "Age", "number", "e.g. 23"], ["gpa", "GPA", "number", "e.g. 3.4"], ["gpa_scale", "GPA scale (maximum)", "number", "e.g. 4"],
   ["bachelor_field", "Academic field / major", "text", "e.g. Computer Science"], ["university_name", "Current or previous university", "text", "e.g. Cairo University"],
   ["bachelor_degree", "Degree title", "text", "e.g. BSc Computer Engineering"], ["graduation_year", "Graduation year", "number", "e.g. 2024"],
-  ["ielts_score", "IELTS score", "number", "0–9"], ["toefl_score", "TOEFL iBT score", "number", "0–120"],
+  ["ielts_score", "IELTS score", "number", "0–9"], ["ielts_lowest", "Lowest IELTS part score", "number", "e.g. 6"], ["toefl_score", "TOEFL iBT score", "number", "0–120"],
 ];
 
 function onboardingPage() {
@@ -328,6 +328,7 @@ function programCard(p, { actions = true } = {}) {
   return h`<div class="pcard">
     ${p.availability_status === 'closure_announced' ? '<p class="small muted">Official closure notice · verify availability</p>' : ''}
     <h4 dir="auto">${esc(p.name)}</h4>
+    ${p.current_name ? `<div class="small">Now called: ${esc(p.current_name)}</div>` : ""}
     <div class="uni">${esc(u.name || "")}${u.country ? " · " + esc(COUNTRY[u.country] || u.country) : ""}</div>
     <dl>
       <dt>Program ID</dt><dd>${p.program_id == null ? unknown() : esc(p.program_id)}</dd>
@@ -335,7 +336,7 @@ function programCard(p, { actions = true } = {}) {
       <dt>Language</dt><dd>${p.languages?.length ? esc(p.languages.join(", ").toUpperCase()) : unknown()}</dd>
       <dt>Degree</dt><dd>${p.degree_level ? esc(p.degree_level) : unknown()}</dd>
       <dt>Duration</dt><dd>${p.duration_months ? `${p.duration_months} months` : unknown()}</dd>
-      <dt>Deadline</dt><dd>${fmtDate(p.application_deadline)}${p.application_deadline ? ' <span class="chip warn">estimate</span>' : ""}</dd>
+      <dt>Deadline</dt><dd>${fmtDate(p.application_deadline)}${p.application_deadline ? ` <span class="chip ${p.requirements_status ? "ok" : "warn"}">${p.requirements_status ? "official page" : "estimate"}</span>` : ""}</dd>
     </dl>
     ${actions ? `<div class="actions"><a class="btn light small" href="#/program/${p.program_id}">Details</a>
       <button class="btn light small" data-compare="${p.program_id}">+ Compare</button></div>` : ""}
@@ -477,6 +478,7 @@ async function chatPage(convId) {
 
 const TOOL_LABEL = {
   program_search: "Searching programs", get_program_details: "Reading program details", eligibility: "Checking eligibility",
+  application_readiness: "Checking requirements and documents",
   program_comparison: "Comparing programs", recall_memory: "Recalling earlier work", save_student_information: "Saving your information", profile_extraction: "Checking values",
   scholarship_search: "Searching scholarships", scholarship_match: "Matching scholarships", read_document: "Checking a document",
   create_application: "Creating application", get_application_status: "Reading application", update_application_status: "Preparing status change",
@@ -500,6 +502,7 @@ function cardHtml(c) {
   }
   if (c.type === "comparison") return `<details><summary class="small muted">Comparison table</summary>${comparisonHtml(c.data)}</details>`;
   if (c.type === "eligibility") return `<details><summary class="small muted">Eligibility details — ${esc(c.data.program?.name || "")}</summary>${eligibilityHtml(c.data)}</details>`;
+  if (c.type === "readiness") return `<p class="small">${c.programs.slice(0, 10).map((p) => `<a href="#/program/${Number(p.program_id)}">${esc(p.name)}</a>`).join(" · ")}</p>`;
   if (c.type === "scholarships") return scholarshipListHtml(c.items, c.not_eligible);
   if (c.type === "memory") return c.items.length ? `<p class="small muted">Sources: ${c.items.map((m) => `<a href="#/chat/${esc(m.conversation_id)}">${esc(m.conversation)}, ${esc(m.created_at)}</a>`).join(" · ")}</p>` : "";
   if (c.type === "document") return `<p class="small"><span class="chip ${c.data.status === "accepted" ? "ok" : "bad"}">${c.data.status === "accepted" ? "Document checked" : "Document blocked"}</span> ${esc(c.data.file_name)}</p>`;
@@ -714,10 +717,11 @@ async function programPage(id) {
   <a href="#/programs" class="small">← Back to programs</a>
   <div class="card" style="margin-top:10px">
     <h1 dir="auto">${esc(p.name)}</h1>
+    ${p.review?.current_name ? `<p>The university now calls this program <strong dir="auto">${esc(p.review.current_name)}</strong>.</p>` : ""}
     <p class="muted">${esc(p.university.name)} · ${esc(COUNTRY[p.university.country] || p.university.country || "")}${p.university.city ? " · " + esc(p.university.city) : ""}</p>
     <div class="grid three">
       <div><div class="muted small">Tuition</div><div>${esc(p.tuition_text)}</div></div>
-      <div><div class="muted small">Deadline</div><div class="stat" style="font-size:1.2rem">${fmtDate(p.application_deadline)}</div><div class="small muted">${p.application_deadline ? "estimate from StudyQA — confirm officially" : ""}</div></div>
+      <div><div class="muted small">Deadline</div><div class="stat" style="font-size:1.2rem">${fmtDate(p.application_deadline)}</div><div class="small muted">${{ official: "next date on the official page", estimated: "estimate, confirm officially" }[p.deadline_status] || "not verified"}</div></div>
       <div><div class="muted small">Language · Duration</div><div class="stat" style="font-size:1.2rem">${p.languages.length ? esc(p.languages.join(", ").toUpperCase()) : unknown()} · ${p.duration_months ? p.duration_months + " mo" : unknown()}</div></div>
     </div>
     <div class="row" style="margin:16px 0">
@@ -727,17 +731,19 @@ async function programPage(id) {
       <button class="btn light small" id="track">Track application</button>
     </div>
     <div id="eligbox"></div>
-    <section id="paying" class="card">${payingHtml(p)}<div id="funding"><span class="typing"><i></i><i></i><i></i></span></div></section>
+    ${p.review ? `<section id="readiness" class="card section"><span class="typing"><i></i><i></i><i></i></span></section>` : ""}
+    <section id="paying" class="card section">${payingHtml(p)}<div id="funding"><span class="typing"><i></i><i></i><i></i></span></div></section>
     ${programFieldHtml(p)}
     ${p.availability_evidence ? `<div class="card"><strong>Official closure notice</strong><p>${esc(p.availability_evidence.excerpt)}</p><a href="${esc(p.availability_evidence.source_url)}" target="_blank" rel="noopener">Official source</a></div>` : ''}
     ${enrichmentProvenanceHtml(p)}
     ${researchObservationsHtml(p)}
     ${(p.scholarship_opportunities || []).length ? `<h3>Scholarship opportunities</h3>${p.scholarship_opportunities.map(s => `<details class="card"><summary>${esc(s.name)}${s.coverage ? ' · '+esc(s.coverage) : ''}</summary><p style="white-space:pre-wrap">${esc(s.eligibility || '')}</p><p class="small muted">University opportunity; check program eligibility and current availability. Automatically extracted, awaiting review.</p><a href="${esc(s.source_url)}" target="_blank" rel="noopener">Official source</a>${s.regulation ? ` · <a href="${esc(s.regulation.source_url)}" target="_blank" rel="noopener">Official regulation</a>` : ''}</details>`).join('')}` : ''}
-    <h3>Admission requirements</h3>${p.requirements_text ? `<pre class="req" dir="auto">${esc(p.requirements_text)}</pre>` : unknown("No requirements recorded — check the official page.")}
+    ${p.review ? "" : `<h3>Admission requirements</h3>` + (p.requirements_text ? `<pre class="req" dir="auto">${esc(p.requirements_text)}</pre>` : unknown("No requirements recorded — check the official page."))}
     <h3>Description</h3>${p.description ? `<pre class="req" dir="auto">${esc(p.description)}</pre>` : unknown("No description recorded.")}
     <p class="small muted">${d.notes.map(esc).join(" ")} Catalogue source: ${p.source_url ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${/studyqa/i.test(p.source_url) ? "StudyQA" : "official page"}</a>` : "unknown"}</p>
   </div>`;
   loadFunding(p);
+  if (p.review) loadReadiness(p.program_id);
   document.getElementById("elig").addEventListener("click", async () => {
     const box = document.getElementById("eligbox");
     box.innerHTML = `<span class="typing"><i></i><i></i><i></i></span>`;
@@ -748,6 +754,143 @@ async function programPage(id) {
     try { await api("/api/applications", { method: "POST", body: { program_id: p.program_id } }); toast("Application tracking started"); location.hash = "#/applications"; }
     catch (e) { toast(e.message); }
   });
+}
+
+// ------------------------------------------------------------------ requirements, readiness and documents
+const READY_CHIP = { satisfied: "ok", not_satisfied: "bad", missing_document: "bad", missing_information: "warn", uploaded: "ok", needs_review: "warn" };
+const READY_GROUPS = [["academic", "Academic eligibility"], ["language", "Language proficiency"], ["document", "Application documents"], ["additional", "Additional requirements"]];
+const VERDICT = { eligible: ["ok", "You meet the published academic and language rules"], not_eligible: ["bad", "At least one published rule is not met"],
+  needs_review: ["warn", "Some published rules still need a check"] };
+const DOC_STATUS = { uploaded: ["", "Uploaded, not verified"], read: ["warn", "Values found, please check them"], unreadable: ["warn", "No readable text"],
+  quarantined: ["bad", "Set aside"], confirmed: ["ok", "Checked by you"] };
+const FIELD_NAME = { gpa: "GPA", gpa_scale: "GPA scale", bachelor_degree: "Degree", bachelor_field: "Field of study", graduation_year: "Graduation year",
+  ielts_score: "IELTS", ielts_lowest: "Lowest IELTS part", toefl_score: "TOEFL", english_level: "English level", german_level: "German level" };
+
+function readinessItem(i) {
+  const action = !i.action ? "" : i.action.type === "upload"
+    ? `<button class="btn light small" type="button" data-upload="${esc(i.action.document_type)}">${esc(i.action.label)}</button>`
+    : `<a class="btn light small" href="#/profile">${esc(i.action.label)}</a>`;
+  return `<div class="crit" data-status="${esc(i.status)}"><span class="chip ${READY_CHIP[i.status] || ""}">${esc(i.status_text)}</span>
+    <div class="grow"><strong dir="auto">${esc(i.requirement)}</strong><div class="small">${esc(i.explanation)}</div>
+    <details class="small muted"><summary>Official wording</summary><span dir="auto">“${esc(i.excerpt)}”</span> ${officialLink(i.source_url, "Source")} · checked ${esc(i.checked_on)}</details>
+    ${action}</div></div>`;
+}
+
+function readinessHtml(r) {
+  const s = r.summary, [cls, text] = VERDICT[s?.overall] || ["warn", "Not checked yet"];
+  const part = (key, label) => (s[key].required ? `<div><div class="muted small">${label}</div><div class="stat">${s[key].done} of ${s[key].required}</div></div>` : "");
+  const steps = s?.next_steps.length ? `<h4>Next steps</h4><ol class="small">${s.next_steps.map((x) => `<li>${esc(x.label)}</li>`).join("")}</ol>` : "";
+  const dates = (r.deadlines || []).map((d) => `<li>${esc(d.intake)}: ${esc(d.closes_on)}${d.year_stated ? "" : " (the page gives no year)"}${d.applicant_group === "all" ? "" : ", " + esc(GROUP_NAME[d.applicant_group].toLowerCase())}
+    ${d.open ? "" : '<span class="chip bad">passed</span>'} ${officialLink(d.source_url, "Source")}${d.note ? `<div class="muted">${esc(d.note)}</div>` : ""}</li>`).join("");
+  return h`<h3 style="margin-top:0">Admission requirements and application readiness</h3>
+    ${r.program_status && r.program_status !== "active" ? `<div class="form-error">${esc(r.notes[0])}</div>` : ""}
+    ${r.items.length ? `<p><span class="chip ${cls}" id="verdict">${esc(text)}</span></p>
+    <div class="grid four" id="ready-counts">${part("academic", "Academic rules met")}${part("language", "Language rules met")}${part("documents", "Documents available")}${part("additional", "Other steps checked")}</div>${steps}` : ""}
+    <div id="upbox"></div>
+    ${READY_GROUPS.map(([key, title]) => { const mine = r.items.filter((i) => i.category === key); return mine.length ? `<h4>${title}</h4>${mine.map(readinessItem).join("")}` : ""; }).join("")}
+    ${dates ? `<h4>Official deadlines</h4><ul class="small">${dates}</ul>` : ""}
+    <p class="small muted">${r.notes.slice(r.program_status && r.program_status !== "active" ? 1 : 0).map(esc).join(" ")} ${officialLink(r.official_url, "Official program page")} · checked ${esc(r.checked_on)}</p>`;
+}
+
+async function loadReadiness(id) {
+  const box = document.getElementById("readiness");
+  if (!box) return;
+  try { box.innerHTML = readinessHtml(await api(`/api/programs/${id}/readiness`)); } catch (e) { box.innerHTML = `<div class="form-error">${errorText(e)}</div>`; return; }
+  box.onclick = async (ev) => {
+    const b = ev.target.closest("[data-upload]");
+    if (!b) return;
+    const up = document.getElementById("upbox");
+    const d = await api("/api/documents");
+    up.innerHTML = uploadFormHtml(d, { type: b.dataset.upload, programId: id });
+    bindUpload(up, d, () => loadReadiness(id), id);
+    up.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+}
+
+function uploadFormHtml(d, { type = "", programId = null, replaces = null } = {}) {
+  return h`<form class="approval" data-docform><strong>${replaces ? "Replace the file" : "Add a file"}</strong><div class="form-error" hidden></div>
+    <div class="fields"><div><label for="doctype">Type</label><select id="doctype" name="doctype">${Object.entries(d.types).map(([k, v]) => `<option value="${esc(k)}" ${k === type ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></div>
+      <div><label for="docfile">File <span class="opt">(PDF, TXT, PNG or JPG, up to 5 MB)</span></label><input id="docfile" name="docfile" type="file" accept=".pdf,.txt,.png,.jpg,.jpeg" required></div></div>
+    ${programId ? `<label style="font-weight:400"><input type="checkbox" name="only" style="width:auto" ${d.program_specific.includes(type) ? "checked" : ""}> Use this file for this program only</label>` : ""}
+    <div class="row" style="margin-top:10px"><button class="btn small" type="submit" data-replaces="${replaces || ""}">Upload</button><button class="btn light small" type="button" data-close>Close</button></div>
+    <p class="small muted">Only you can open your files. They stay on this server and are not sent to the AI model.</p></form>`;
+}
+
+function valuesHtml(d) {
+  const rows = Object.entries(d.extracted || {});
+  if (!rows.length || d.status !== "read") return "";
+  return `<form data-values="${Number(d.document_id)}"><p class="small">We read these values. Check them against your file. Only ticked values go to your profile.</p>
+    ${rows.map(([k, v]) => `<label style="font-weight:400"><input type="checkbox" name="field" value="${esc(k)}" style="width:auto" checked> ${esc(FIELD_NAME[k] || k)}: <strong dir="auto">${esc(v.value)}</strong> <span class="small muted" dir="auto">“${esc(v.excerpt)}”</span></label>`).join("")}
+    <button class="btn small" type="submit">Confirm</button></form>`;
+}
+
+function bindValues(root, done) {
+  root.querySelectorAll("[data-values]").forEach((f) => f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const fields = [...f.querySelectorAll("[name=field]:checked")].map((i) => i.value);
+    try {
+      const r = await api(`/api/documents/${f.dataset.values}/confirm`, { method: "POST", body: { fields } });
+      if (!r.saved) return toast(r.invalid_fields.map((x) => `${FIELD_NAME[x.field] || x.field}: ${x.reason}`).join("; "));
+      toast("Confirmed"); done();
+    } catch (e) { toast(e.message); }
+  }));
+}
+
+function bindUpload(root, d, done, programId) {
+  const f = root.querySelector("[data-docform]");
+  f.querySelector("[data-close]").addEventListener("click", () => (root.innerHTML = ""));
+  f.doctype.addEventListener("change", () => { if (f.only) f.only.checked = d.program_specific.includes(f.doctype.value); });
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const file = f.docfile.files[0], button = f.querySelector("[type=submit]");
+    if (!file) return formErrors(f, { message: "Choose a file." });
+    if (file.size > 5000000) return formErrors(f, { message: "The file is larger than 5 MB." });
+    const q = new URLSearchParams({ document_type: f.doctype.value, file_name: file.name });
+    if (f.only?.checked) q.set("program_id", programId);
+    if (button.dataset.replaces) q.set("replaces", button.dataset.replaces);
+    button.disabled = true;
+    try {
+      const res = await fetch(`/api/documents?${q}`, { method: "POST", credentials: "same-origin", headers: { "x-studyqa-request": "1", "Content-Type": "application/octet-stream" }, body: file });
+      const row = await res.json();
+      if (!res.ok) throw new ApiError(res.status, row.error);
+      toast("File saved");
+      const values = valuesHtml(row);
+      if (!values) return done();
+      root.innerHTML = `<div class="approval"><strong>${esc(row.file_name)}</strong>${values}</div>`;
+      bindValues(root, done);
+    } catch (e) { formErrors(f, e); button.disabled = false; }
+  });
+}
+
+async function documentsPage() {
+  const d = await api("/api/documents");
+  $app.innerHTML = h`<div class="row spread"><h1>Your documents</h1><button class="btn" id="add">Add a file</button></div>
+    <p class="muted">Upload a file once and use it for every program. A motivation letter belongs to one program, so add it from the program's page.</p>
+    <div id="upbox"></div>
+    ${d.documents.length ? d.documents.map((x) => { const [cls, text] = DOC_STATUS[x.status]; return `<div class="card" style="margin-bottom:12px" data-doc="${Number(x.document_id)}">
+      <div class="row spread"><div><strong dir="auto">${esc(x.file_name)}</strong><div class="small muted">${esc(x.type_name)} · ${Math.max(1, Math.round(x.size_bytes / 1000))} KB · ${esc(x.updated_at.slice(0, 10))}
+        ${x.program_id ? ` · for <a href="#/program/${Number(x.program_id)}">program ${Number(x.program_id)}</a>` : ""}</div></div><span class="chip ${cls}">${text}</span></div>
+      ${x.note ? `<p class="small">${esc(x.note)}</p>` : ""}${valuesHtml(x)}
+      <div class="row" style="margin-top:8px"><a class="btn light small" href="/api/documents/${Number(x.document_id)}/file">Download</a>
+        <button class="btn light small" data-replace="${Number(x.document_id)}" data-type="${esc(x.document_type)}" data-program="${x.program_id || ""}">Replace</button>
+        ${["uploaded", "unreadable"].includes(x.status) ? `<button class="btn light small" data-checked="${Number(x.document_id)}">I checked this file</button>` : ""}
+        <button class="btn light small" data-delete="${Number(x.document_id)}">Delete</button></div></div>`; }).join("") : `<div class="card empty">No files yet.</div>`}`;
+  const up = document.getElementById("upbox");
+  document.getElementById("add").addEventListener("click", () => { up.innerHTML = uploadFormHtml(d, { type: "transcript" }); bindUpload(up, d, documentsPage); });
+  bindValues($app, documentsPage);
+  $app.querySelectorAll("[data-replace]").forEach((b) => b.addEventListener("click", () => {
+    const programId = Number(b.dataset.program) || null;
+    up.innerHTML = uploadFormHtml(d, { type: b.dataset.type, replaces: b.dataset.replace, programId });
+    if (programId) up.querySelector("[name=only]").checked = true;
+    bindUpload(up, d, documentsPage, programId); up.scrollIntoView({ block: "center" });
+  }));
+  $app.querySelectorAll("[data-checked]").forEach((b) => b.addEventListener("click", async () => {
+    try { await api(`/api/documents/${b.dataset.checked}/confirm`, { method: "POST", body: { fields: [] } }); documentsPage(); } catch (e) { toast(e.message); }
+  }));
+  $app.querySelectorAll("[data-delete]").forEach((b) => b.addEventListener("click", async () => {
+    if (!confirm("Delete this file permanently? This cannot be undone.")) return;
+    try { await api(`/api/documents/${b.dataset.delete}?confirm=true`, { method: "DELETE" }); toast("File deleted"); documentsPage(); } catch (e) { toast(e.message); }
+  }));
 }
 
 // ------------------------------------------------------------------ compare
@@ -775,7 +918,7 @@ async function comparePage() {
 async function applicationsPage(appId) {
   if (appId) return applicationDetail(Number(appId));
   const d = await api("/api/applications");
-  const cls = { verified: "ok", estimated: "warn", missing: "bad" };
+  const cls = { verified: "ok", official: "ok", estimated: "warn", missing: "bad" };
   $app.innerHTML = h`<h1>Applications</h1>
     <p class="muted">Tracking only — StudyQA never submits anything to universities. Start tracking from a program's page.</p>
     ${d.deadlines.length ? `<div class="grid two">${d.deadlines.map((a) => `<a class="card" href="#/applications/${a.application_id}" style="text-decoration:none">
@@ -790,6 +933,7 @@ async function applicationDetail(id) {
   const a = await api(`/api/applications/${id}`);
   $app.innerHTML = h`<a href="#/applications" class="small">← Applications</a>
   <div class="card" style="margin-top:10px"><h1 dir="auto">${esc(a.program.name)}</h1><p class="muted">${esc(a.program.university)}</p>
+    <p><a href="#/program/${Number(a.program.program_id)}">Requirements and documents for this program</a></p>
     <p>Status: <span class="chip">${esc(a.status.replace(/_/g, " "))}</span> · Deadline: ${a.deadline.deadline ? esc(a.deadline.deadline) : unknown()} <span class="chip">${esc(a.deadline.deadline_status)}</span></p>
     <div class="row">${a.allowed_next_statuses.map((s) => `<button class="btn light small" data-status="${s.status}">${esc(s.status.replace(/_/g, " "))}${s.requires_confirmation ? " (needs approval)" : ""}</button>`).join("") || '<span class="muted">Final status — no further changes.</span>'}</div>
     <div id="approvals"></div>
@@ -831,7 +975,7 @@ async function profilePage() {
     <div class="fields">${inp("bachelor_field", "Field / major", pr.bachelor_field)}${inp("university_name", "University", pr.university_name)}
       ${inp("bachelor_degree", "Degree title", pr.bachelor_degree)}${inp("graduation_year", "Graduation year", pr.graduation_year)}
       ${inp("gpa", "GPA", pr.gpa)}${inp("gpa_scale", "GPA scale", pr.gpa_scale, "leave empty if unknown")}
-      ${inp("ielts_score", "IELTS", pr.ielts_score)}${inp("toefl_score", "TOEFL iBT", pr.toefl_score)}${inp("english_level", "English level (CEFR)", pr.english_level, "e.g. C1")}</div>
+      ${inp("ielts_score", "IELTS", pr.ielts_score)}${inp("toefl_score", "TOEFL iBT", pr.toefl_score)}${inp("ielts_lowest", "Lowest IELTS part score", pr.ielts_lowest)}${inp("english_level", "English level (CEFR)", pr.english_level, "e.g. C1")}${inp("german_level", "German level (CEFR)", pr.german_level, "e.g. A1")}</div>
     <h3 style="margin-top:18px">Preferences</h3>
     <div class="fields">${inp("preferred_countries", "Preferred countries (comma separated)", (pr.preferred_countries || []).join(", "), "e.g. Germany, UK")}
       ${inp("preferred_fields", "Fields of interest (comma separated)", (pr.preferred_fields || []).join(", "))}
@@ -846,7 +990,7 @@ async function profilePage() {
     const v = formValues(f), values = {}, clear = [];
     const lists = ["preferred_countries", "preferred_fields"];
     const all = ["name", "email", "age", "nationality", "bachelor_field", "university_name", "bachelor_degree", "graduation_year", "gpa", "gpa_scale",
-      "ielts_score", "toefl_score", "english_level", "max_budget", "preferred_currency", "preferred_language", "desired_degree", ...lists];
+      "ielts_score", "ielts_lowest", "toefl_score", "english_level", "german_level", "max_budget", "preferred_currency", "preferred_language", "desired_degree", ...lists];
     for (const k of all) {
       if (v[k] !== undefined) values[k] = lists.includes(k) ? v[k].split(",").map((s) => s.trim()).filter(Boolean) : v[k];
       else if (pr[k] !== null && pr[k] !== undefined && !(Array.isArray(pr[k]) && !pr[k].length) && !["name", "email"].includes(k)) clear.push(k);

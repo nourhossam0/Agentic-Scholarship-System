@@ -55,6 +55,7 @@ POLICIES: dict[str, ToolPolicy] = {
     "profile_extraction": ToolPolicy(hidden=frozenset({"student_id", "save", "clear_fields"}), pinned={"save": False},
                                      exposed=False),
     "eligibility": ToolPolicy(inject_student=True, hidden=_STUDENT),
+    "application_readiness": ToolPolicy(inject_student=True, hidden=_STUDENT),
     "program_comparison": ToolPolicy(inject_student=True, hidden=_STUDENT),
     "scholarship_search": ToolPolicy(),
     "read_document": ToolPolicy(),
@@ -110,6 +111,10 @@ class ToolCallResult:
         if not self.ok:
             return json.dumps({"ok": False, "error": self.error}, ensure_ascii=False, separators=(",", ":"))
         data = compact_search(self.data) if self.name == "program_search" and isinstance(self.data, dict) else compact(self.data)
+        if self.name == "application_readiness" and isinstance(data, dict):
+            for original, program in zip(self.data.get("programs", []), data.get("programs", [])):
+                if "items" in original:   # the page shows the wording and links; the model needs the outcome
+                    program["items"] = [{k: i[k] for k in ("requirement", "status_text", "explanation", "source_url")} for i in original["items"]]
         if self.name == 'get_program_details' and isinstance(data, dict):
             for original, program in zip(self.data.get('programs', []), data.get('programs', [])):
                 if original.get('program_url'):

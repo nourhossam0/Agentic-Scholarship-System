@@ -5,7 +5,7 @@ missing and which are invalid. Saving updates only fields that were supplied and
 a value is cleared only when its name is listed in clear_fields.
 
 Table: students(student_id, name, email, nationality, bachelor_degree, bachelor_field,
-university_name, gpa, gpa_scale, graduation_year, english_level, ielts_score, toefl_score,
+university_name, gpa, gpa_scale, graduation_year, english_level, ielts_score, toefl_score, ielts_lowest, german_level,
 preferred_countries text[], preferred_fields text[], desired_degree, max_budget,
 preferred_currency, updated_at).
 """
@@ -27,7 +27,7 @@ from ..normalization import (degree_from_title, normalize_country, normalize_cur
 PROFILE_FIELDS = ["name", "email", "nationality", "bachelor_degree", "bachelor_field", "university_name", "gpa",
                   "gpa_scale", "graduation_year", "english_level", "ielts_score", "toefl_score",
                   "preferred_countries", "preferred_fields", "desired_degree", "max_budget", "preferred_currency",
-                  "age", "preferred_language"]
+                  "age", "preferred_language", "ielts_lowest", "german_level"]
 CLEARABLE = set(PROFILE_FIELDS) - {"name", "email"}
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$")
 _ADJECTIVES = {"egyptian": "EG", "german": "DE", "american": "US", "british": "GB", "canadian": "CA", "irish": "IE",
@@ -55,6 +55,8 @@ class StudentProfileInput(BaseModel):
     english_level: Scalar = Field(None, description="CEFR level A1-C2 or 'Native'")
     ielts_score: Scalar = Field(None, description="0-9 in steps of 0.5")
     toefl_score: Scalar = Field(None, description="TOEFL iBT 0-120")
+    ielts_lowest: Scalar = Field(None, description="Lowest of the four IELTS part scores, 0-9 in steps of 0.5")
+    german_level: Scalar = Field(None, description="CEFR level A1-C2 or 'Native'")
     preferred_countries: list[Scalar] | None = None
     preferred_fields: list[Scalar] | None = None
     desired_degree: Scalar = Field(None, description="e.g. 'Master'")
@@ -148,12 +150,12 @@ def _validate_field(name: str, v: Any, warnings: list[str]) -> Any:
         if not (1950 <= y <= date.today().year + 6):
             raise ValueError(f"must be between 1950 and {date.today().year + 6}")
         return y
-    if name == "english_level":
+    if name in {"english_level", "german_level"}:
         lvl = normalize_english_level(_text(v))
         if not lvl:
             raise ValueError("must be a CEFR level (A1-C2) or 'Native'")
         return lvl
-    if name == "ielts_score":
+    if name in {"ielts_score", "ielts_lowest"}:
         d = _decimal(v)
         if not (0 <= d <= 9) or (d * 2) != (d * 2).to_integral_value():
             raise ValueError("must be between 0 and 9 in steps of 0.5")
@@ -274,6 +276,7 @@ def extract_profile(params: StudentProfileInput) -> ProfileExtractionResult:
         if params.student_id and current is None:
             raise NotFound(f"Student {params.student_id} does not exist.", student_id=params.student_id)
         _check_gpa(valid, current, invalid)
+        _check_ielts(valid, current, invalid)
         if invalid:
             return finish("not_saved_invalid_fields", params.student_id, current)
 
@@ -306,6 +309,12 @@ def extract_profile(params: StudentProfileInput) -> ProfileExtractionResult:
                                constraint=exc.diag.constraint_name) from None
         stored = _load_student(conn, params.student_id)
         return finish("updated", params.student_id, stored, params.clear_fields)
+
+
+def _check_ielts(valid: dict, current: dict | None, invalid: list[InvalidField]) -> None:
+    overall = valid.get("ielts_score", (current or {}).get("ielts_score"))
+    if valid.get("ielts_lowest") is not None and overall is not None and valid["ielts_lowest"] > overall:
+        invalid.append(InvalidField(field="ielts_lowest", value=float(valid.pop("ielts_lowest")), reason=f"cannot be above the overall score {overall}"))
 
 
 def _check_gpa(valid: dict, current: dict | None, invalid: list[InvalidField]) -> None:

@@ -35,7 +35,7 @@ def test_create_application(app, tx_conn):
     row = tx_conn.execute("SELECT required_documents, completed_documents FROM applications WHERE application_id = %s",
                           (app["app_id"],)).fetchone()
     assert row["required_documents"] == ["CV", "Transcript"] and row["completed_documents"] == []
-    assert s["deadline"]["deadline_status"] in {"estimated", "missing"}
+    assert s["deadline"]["deadline_status"] in {"official", "missing"}   # program 1 has a review with official deadlines
 
 
 def test_create_application_errors(app, make_student):
@@ -170,6 +170,7 @@ def test_documents_lifecycle(app, tx_conn):
 
 
 def test_deadlines_verified_estimated_missing(tx_conn, make_student):
+    tx_conn.execute("DELETE FROM program_reviews")   # programs that nobody reviewed keep their estimated date
     sid = make_student()
     with_dl = tx_conn.execute("SELECT program_id FROM programs WHERE application_deadline IS NOT NULL ORDER BY program_id LIMIT 2").fetchall()
     no_dl = tx_conn.execute("SELECT program_id FROM programs WHERE application_deadline IS NULL ORDER BY program_id LIMIT 1").fetchone()
@@ -179,7 +180,7 @@ def test_deadlines_verified_estimated_missing(tx_conn, make_student):
     at.create_application(at.CreateApplicationInput(student_id=sid, program_id=with_dl[1]["program_id"]))
     at.create_application(at.CreateApplicationInput(student_id=sid, program_id=no_dl["program_id"]))
     r = at.get_application_deadlines(at.DeadlinesInput(student_id=sid))
-    assert r["counts"] == {"verified": 1, "estimated": 1, "missing": 1}
+    assert r["counts"] == {"verified": 1, "official": 0, "estimated": 1, "missing": 1}
     v = next(d for d in r["deadlines"] if d["deadline_status"] == "verified")
     assert v["deadline"] == verified_date.isoformat() and v["days_remaining"] == 30
     assert r["deadlines"][-1]["deadline_status"] == "missing"     # unknown deadlines last

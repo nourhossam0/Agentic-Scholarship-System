@@ -23,7 +23,7 @@ os.environ["SECRET_KEY"] = secret("session")
 sys.path.insert(0, "/app")
 sys.argv = ["db/migrate.py"]
 runpy.run_path("/app/db/migrate.py", run_name="__main__")
-for loader in ("load_new_programs", "load_scholarships", "load_program_costs"):
+for loader in ("load_new_programs", "load_scholarships", "load_program_costs", "load_program_requirements"):
     sys.argv = [f"scripts/{loader}.py"]
     runpy.run_path(f"/app/scripts/{loader}.py", run_name="__main__")
 with psycopg.connect(os.environ["DATABASE_URL"]) as conn:

@@ -26,8 +26,10 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from ..config import get_settings
+from ..costs import groups_for
 from ..db import get_connection
 from ..errors import AdmissionError, AuthorizationFailed, Conflict, InvalidInput, NotFound, TransitionNotAllowed
+from ..readiness import DEADLINE, DEADLINE_JOIN
 
 STATUSES = ["draft", "in_preparation", "ready_to_submit", "submitted", "under_review", "interview",
             "admitted", "waitlisted", "rejected", "withdrawn", "enrolled"]
@@ -139,12 +141,20 @@ def _iso(v):
     return v.isoformat() if v is not None else None
 
 
+def _groups(conn, student_id: int) -> list[str]:
+    row = conn.execute("SELECT nationality FROM students WHERE student_id = %s", (student_id,)).fetchone()
+    return groups_for(row["nationality"] if row else None)
+
+
 def _own_application(conn, application_id: int, student_id: int, lock: bool = False) -> dict:
     row = conn.execute(
-        f"""SELECT a.*, p.name AS program_name, p.application_deadline AS program_deadline, p.program_url,
+        f"""SELECT a.*, p.name AS program_name, {DEADLINE} AS program_deadline, review.official_url AS review_url,
+                   coalesce(review.official_url, p.program_url) AS program_url,
                    p.source_url AS program_source_url, u.name AS university
             FROM applications a JOIN programs p USING (program_id) JOIN universities u USING (university_id)
-            WHERE a.application_id = %s {'FOR UPDATE OF a' if lock else ''}""", (application_id,)).fetchone()
+                LEFT JOIN program_reviews review ON review.program_id = p.program_id {DEADLINE_JOIN}
+            WHERE a.application_id = %(application)s {'FOR UPDATE OF a' if lock else ''}""",
+        {"application": application_id, "groups": _groups(conn, student_id)}).fetchone()
     # Same error for "missing" and "someone else's" so application ids cannot be probed.
     if row is None or row["student_id"] != student_id:
         raise NotFound(f"Application {application_id} was not found for student {student_id}.",
@@ -157,6 +167,9 @@ def _deadline_info(row: dict) -> dict:
         dl, kind = row["application_deadline"], "verified"
         source = {"url": row["deadline_source_url"], "verified_by": row["deadline_verified_by"],
                   "verified_at": _iso(row["deadline_verified_at"])}
+    elif row.get("program_deadline") and row.get("review_url"):
+        dl, kind = row["program_deadline"], "official"
+        source = {"url": row["review_url"], "note": "Next deadline on the university's page. Confirm the year and your group of applicants there."}
     elif row.get("program_deadline"):
         dl, kind = row["program_deadline"], "estimated"
         source = {"url": row.get("program_source_url"),
@@ -429,14 +442,15 @@ def get_application_deadlines(p: DeadlinesInput) -> dict:
         if p.application_id:
             _own_application(conn, p.application_id, p.student_id)
         rows = conn.execute(
-            """SELECT a.application_id, a.status, a.application_deadline, a.deadline_source_url, a.deadline_verified_at,
-                      a.deadline_verified_by, p.program_id, p.name AS program_name, p.application_deadline AS program_deadline,
+            f"""SELECT a.application_id, a.status, a.application_deadline, a.deadline_source_url, a.deadline_verified_at,
+                      a.deadline_verified_by, p.program_id, p.name AS program_name, {DEADLINE} AS program_deadline, review.official_url AS review_url,
                       p.source_url AS program_source_url, u.name AS university
                FROM applications a JOIN programs p USING (program_id) JOIN universities u USING (university_id)
-               WHERE a.student_id = %s AND (%s::bigint IS NULL OR a.application_id = %s)
-                 AND (%s OR a.status NOT IN ('rejected', 'withdrawn', 'enrolled'))
+                   LEFT JOIN program_reviews review ON review.program_id = p.program_id {DEADLINE_JOIN}
+               WHERE a.student_id = %(student)s AND (%(application)s::bigint IS NULL OR a.application_id = %(application)s)
+                 AND (%(closed)s OR a.status NOT IN ('rejected', 'withdrawn', 'enrolled'))
                ORDER BY a.application_id""",
-            (p.student_id, p.application_id, p.application_id, p.include_closed)).fetchall()
+            {"student": p.student_id, "application": p.application_id, "closed": p.include_closed, "groups": _groups(conn, p.student_id)}).fetchall()
     items = []
     for r in rows:
         info = _deadline_info(r)
@@ -445,7 +459,7 @@ def get_application_deadlines(p: DeadlinesInput) -> dict:
         items.append({"application_id": r["application_id"], "program_id": r["program_id"], "program": r["program_name"],
                       "university": r["university"], "status": r["status"], **info})
     items.sort(key=lambda i: (i["deadline"] is None, i["deadline"] or ""))
-    counts = {k: sum(1 for i in items if i["deadline_status"] == k) for k in ("verified", "estimated", "missing")}
+    counts = {k: sum(1 for i in items if i["deadline_status"] == k) for k in ("verified", "official", "estimated", "missing")}
     notes = []
     if not rows:
         notes.append("The student has no matching applications.")

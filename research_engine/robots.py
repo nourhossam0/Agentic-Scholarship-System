@@ -47,6 +47,7 @@ def policy_interval(body: bytes, agent: str, raw_path: bytes) -> tuple[float, bo
         raise FetchError("robots_unavailable")
     groups = []
     agents, rules = [], []
+    general = []  # a delay written above the first group; some WordPress sites do this, so it applies to everyone
     for line in text.splitlines():
         line = line.partition("#")[0].strip()
         if not line:
@@ -63,6 +64,9 @@ def policy_interval(body: bytes, agent: str, raw_path: bytes) -> tuple[float, bo
                 agents, rules = [], []
             agents.append(value.lower())
         elif key in ("allow", "disallow", "crawl-delay", "request-rate"):
+            if not agents and key in ("crawl-delay", "request-rate"):
+                general.append((key, value))
+                continue
             if not agents:
                 raise FetchError("robots_unavailable")
             rules.append((key, value))
@@ -71,6 +75,7 @@ def policy_interval(body: bytes, agent: str, raw_path: bytes) -> tuple[float, bo
     selected = [rules for names, rules in groups if product in names]
     if not selected:
         selected = [rules for names, rules in groups if "*" in names]
+    selected.append(general)
     path = normalize(raw_path.decode("ascii"))
     best = (-1, True)
     interval = 0.0
@@ -78,6 +83,8 @@ def policy_interval(body: bytes, agent: str, raw_path: bytes) -> tuple[float, bo
         for key, value in rules:
             if key in ("allow", "disallow"):
                 if value:
+                    if value.lower().startswith(("http://", "https://")):
+                        continue  # a full address is not a path rule (RFC 9309)
                     pattern = normalize(value)
                     if not pattern.startswith(("/", "*")):
                         raise FetchError("robots_unavailable")

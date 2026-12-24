@@ -11,6 +11,7 @@ from ..costs import read_costs, tuition_text
 from ..db import get_connection
 from ..errors import NotFound
 from ..normalization import languages_in
+from ..readiness import DOCUMENT_TYPES, GAP_TEXT, PROGRAM_STATUS_TEXT, read_deadlines, read_requirements, read_reviews
 
 
 class ProgramDetailsInput(BaseModel):
@@ -96,6 +97,7 @@ def get_program_details(p: ProgramDetailsInput) -> dict:
         # Migration 005 is optional for legacy catalogues. Only the newest audit
         # can describe the current value; never fall back to an older matching row.
         costs = read_costs(conn, p.program_ids)
+        reviews, rules, deadlines = (read(conn, p.program_ids) for read in (read_reviews, read_requirements, read_deadlines))
         from .scholarships import for_program
         funding = {r["program_id"]: for_program(conn, r["program_id"]) for r in rows}
         exists = conn.execute("SELECT to_regclass('public.research_promotion_audit') IS NOT NULL AS present").fetchone()["present"]
@@ -135,6 +137,12 @@ def get_program_details(p: ProgramDetailsInput) -> dict:
         r = found.get(pid)
         if r is None:
             continue
+        review = reviews.get(pid)
+        r["review_status"] = review and review["status"]
+        due = next((d for d in deadlines.get(pid, []) if d["open"]), None)
+        if review:   # the older catalogue values stay in the database, but an official record replaces them here
+            r |= {"tuition_amount": None, "tuition_currency": None, "requirements": None, "application_deadline": None,
+                  "program_url": review["official_url"] or r["program_url"]}
         req, req_cut = _cut(r["requirements"], p.max_text_chars)
         desc, desc_cut = _cut(r["description"], p.max_text_chars)
         provenance = []
@@ -167,8 +175,13 @@ def get_program_details(p: ProgramDetailsInput) -> dict:
             "tuition_amount": float(r["tuition_amount"]) if r["tuition_amount"] is not None and pid not in costs else None,
             "tuition_currency": None if pid in costs else r["tuition_currency"], "tuition_period": "not_recorded",
             "scholarships_to_check": [{"scholarship_id": s["scholarship_id"], "name": s["name"]} for s in funding[pid]],
-            "application_deadline": r["application_deadline"].isoformat() if r["application_deadline"] else None,
-            "deadline_status": "estimated" if r["application_deadline"] else "missing",
+            "application_deadline": due["closes_on"] if due else r["application_deadline"].isoformat() if r["application_deadline"] else None,
+            "deadline_status": "official" if due else "estimated" if r["application_deadline"] else "missing",
+            "review": review and review | {"status_text": PROGRAM_STATUS_TEXT.get(review["status"]), "requirements_text": GAP_TEXT.get(review["requirements_status"])},
+            "official_deadlines": [{k: d[k] for k in ("intake", "applicant_group", "closes_on", "year_stated", "open", "note", "source_url")} for d in deadlines.get(pid, [])],
+            "admission_requirements": [{"requirement": x["summary"], "category": x["category"], "applies": x["applies"], "condition": x["condition"],
+                                        "applicant_group": x["applicant_group"], "one_of": x["any_of"], "document": DOCUMENT_TYPES.get(x["document_type"]),
+                                        "source_url": x["source_url"], "checked_on": x["checked_on"].isoformat()} for x in rules.get(pid, [])],
             "requirements_text": req, "requirements_truncated": req_cut,
             "description": desc, "description_truncated": desc_cut,
             "program_url": r["program_url"], "source_url": r["source_url"],
@@ -176,11 +189,11 @@ def get_program_details(p: ProgramDetailsInput) -> dict:
             "university": {"university_id": r["university_id"], "name": r["university_name"], "country": r["country"],
                            "city": r["city"], "website": r["website"]},
             "unavailable_data": [k for k, v in {"field": r["field"], "tuition": r["tuition_amount"] if pid not in costs else next((c["status"] for c in costs[pid] if c["status"] in ("fee", "no_tuition")), None),
-                                                "application_deadline": r["application_deadline"],
-                                                "duration": r["duration_months"], "requirements": r["requirements"],
+                                                "application_deadline": due or r["application_deadline"],
+                                                "duration": r["duration_months"], "requirements": rules.get(pid) or r["requirements"],
                                                 "language": r["language"]}.items() if v is None],
         })
-    notes = ["Catalogue data may come from StudyQA (an aggregator); requirements, tuition and deadlines must be confirmed on the official program page."]
+    notes = ["Requirements, fees and deadlines come from official pages where a source is shown. Other values come from an older catalogue. Confirm everything on the official page before you apply."]
     if missing:
         notes.append(f"Programs not found: {missing}")
     return {"programs": programs, "not_found": missing, "notes": notes}

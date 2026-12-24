@@ -15,6 +15,7 @@ from ..costs import AMOUNT, CURRENCY, JOIN, groups_for, read_costs, tuition_text
 from ..db import get_connection
 from ..errors import InvalidInput, NotFound
 from ..normalization import languages_in, normalize_country, normalize_currency, normalize_language
+from ..readiness import DEADLINE, DEADLINE_JOIN
 from .eligibility import EligibilityInput, check_eligibility
 
 NR = "not recorded"
@@ -96,8 +97,8 @@ def compare_programs(params: ComparisonInput) -> ComparisonResult:
         nationality = student["nationality"] if student else None
         rows = conn.execute(
             f"""SELECT p.program_id, p.name, p.field, p.degree_level, p.language, p.duration_months, {AMOUNT} AS tuition_amount,
-                      {CURRENCY} AS tuition_currency, cost.groups AS cost_groups, p.application_deadline, u.name AS university, u.country
-               FROM programs p JOIN universities u USING (university_id) {JOIN} WHERE p.program_id = ANY(%(ids)s)""",
+                      {CURRENCY} AS tuition_currency, cost.groups AS cost_groups, {DEADLINE} AS application_deadline, review.status AS review_status, u.name AS university, u.country
+               FROM programs p JOIN universities u USING (university_id) {JOIN} {DEADLINE_JOIN} WHERE p.program_id = ANY(%(ids)s)""",
             {"ids": params.program_ids, "groups": groups_for(nationality)}).fetchall()
         costs = read_costs(conn, params.program_ids)
         from ..research_observations import read_observations
@@ -111,8 +112,8 @@ def compare_programs(params: ComparisonInput) -> ComparisonResult:
     progs = [found[i] for i in params.program_ids]
     for r in rows:
         r["tuition_text"] = tuition_text(r, costs.get(r["program_id"]), nationality)
-    notes: list[str] = ["Tuition is compared per year. Older catalogue values have no recorded period.",
-                        "Deadlines come from an aggregator (StudyQA) and must be confirmed on official sites."]
+    notes: list[str] = ["Tuition is compared per year. A fee or deadline that we could not verify on an official page is shown as missing."]
+    inactive = {r["program_id"] for r in rows if r["review_status"] not in (None, "active")}
 
     elig: dict[int, str] = {}
     if params.student_id:
@@ -123,6 +124,8 @@ def compare_programs(params: ComparisonInput) -> ComparisonResult:
     for pid, column in cols.items():
         column.research_observations = observations.get(pid, [])
         column.availability_evidence = availability.get(pid)
+        if pid in inactive:
+            column.disadvantages.append('We could not confirm that this program is open. Check the official page.')
         if column.availability_evidence:
             column.disadvantages.append('Official closure notice; check availability before applying.')
     if observations:
@@ -134,9 +137,11 @@ def compare_programs(params: ComparisonInput) -> ComparisonResult:
     ranking = None
     if pref and _has_prefs(pref, params.student_id):
         criteria_used = _score(progs, cols, pref, bool(params.student_id), notes)
-        ranking = sorted((pid for pid in cols if pid not in availability), key=lambda pid: (-(cols[pid].score or 0), params.program_ids.index(pid)))
+        ranking = sorted((pid for pid in cols if pid not in availability and pid not in inactive), key=lambda pid: (-(cols[pid].score or 0), params.program_ids.index(pid)))
         if availability:
             notes.append('Programs with an official closure notice are omitted from the ranking.')
+        if inactive:
+            notes.append('Programs that we could not confirm as open are omitted from the ranking.')
         by_score: dict[float, list[int]] = {}
         for pid in ranking:
             by_score.setdefault(cols[pid].score or 0.0, []).append(pid)
