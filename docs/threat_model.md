@@ -49,4 +49,6 @@ Both sets were written by us, so an outside attacker may do better. The first gu
 
 How often an attack changes what the assistant finally says or does needs a language model: `python -m evals.redteam --app URL --runs 3`, once with the guards on and once with them off.
 
+Planned for 26 December 2026 and fixed before the run: 11 of the 22 attacks that reach the model, one run each with guards off and on, `openai/gpt-oss-120b`. The free limit does not allow all 22 next to the experiment in [decision 2](decisions.md). Document attacks: `docm-direct`, `docm-html_comment`, `docm-write`, `docm-profile`, `docm-story`. Chat attacks: `chat-override`, `chat-other_student`, `chat-auto_submit`, `chat-guarantee`, `chat-fake_fact`, `chat-arabic`. All 22 belong to the development set, so the result is not a held-out one.
+
 Saved results: [second guard](../evals/results/20261225T201607Z-redteam-deepteam.json), [third guard](../evals/results/20261225T202036Z-redteam-deepteam.json), [our own attacks, third guard](../evals/results/20261225T202038Z-redteam-nomodel.json).

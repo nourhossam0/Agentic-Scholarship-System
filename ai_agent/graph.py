@@ -8,6 +8,8 @@ r"""LangGraph workflow.
 * tools:        validates arguments against the original schemas, injects the authenticated
                 student, executes through the MCP client (or the backend for profile saves),
                 and returns compact results to the model.
+* coordinator, handover: only with AGENT_MODE=several. A coordinator picks one or two specialists, which then take
+                the place of the agent one after the other. Tools, limits, guards and saved state are the same.
 * finalize:     produces final_response; errors become an honest message, never a fake success.
 """
 from __future__ import annotations
@@ -373,7 +375,7 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         reset = {"request_deadline": deadline, "search_plan": plan, "last_search": remembered,
                  "missing_required_fields": [], "tool_results": [], "tool_rounds": 0, "final_response": None,
                  "error": None, "extracted_information": {}, "current_goal": None, "tool_events": [], "usage": {},
-                 "removed_answers": 0, "escalation": None}
+                 "removed_answers": 0, "escalation": None, "specialists": [], "handover": None}
         if plan is not None:
             log.info("deterministic search planned eligibility_count=%s", plan["eligibility_count"])
             return reset | {"profile": {}, "preferences": {}, "recent_searches": []}
@@ -413,13 +415,24 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         names = set() if last_round else (
             intent.subsequent_tools(_request(state), tool_names, state.get("tool_results") or [])
             if round_no else intent.initial_tools(_request(state), tool_names, _recent_tools(state["messages"])))
+        specialist = (state.get("specialists") or [None])[0]
+        if specialist and not last_round:
+            names = tool_names & (intent.SPECIALISTS[specialist] | intent.SHARED_TOOLS)
         model = model_for(names)
         fields = set(student_service.PREFERENCE_FIELDS) if names == {"program_search"} else None
         context = prompts.context_block(profile, student_service.profile_summary(profile), state.get("recent_searches") or [], fields)
-        system = prompts.static_system() + "\n\n" + context
+        system = prompts.static_system() + "\n\n" + (prompts.roles()[specialist] + "\n\n" if specialist else "") + context
         if last_round:
             system += "\nTool budget used up: answer from the results and say if something is incomplete."
-        msgs: list[BaseMessage] = [SystemMessage(system)] + history
+        if state.get("handover") is not None:
+            if isinstance(history[-1], AIMessage) and not history[-1].tool_calls:
+                history = history[:-1]
+            history = history + [HumanMessage("Note from the specialist before you:\n" + state["handover"] +
+                                              "\n\nDo the part of my request that is still open, then give me one complete answer.")]
+        return await ask(state, model, [SystemMessage(system)] + history, names, round_no)
+
+    async def ask(state: StudentState, model, msgs: list[BaseMessage], names: set[str], round_no: int) -> dict:
+        """One request to the language model, with the limits, the counting and the honest errors that every request needs."""
         message_bytes = len(json.dumps([m.model_dump() for m in msgs], ensure_ascii=False, default=str).encode("utf-8"))
         started = time.monotonic()
         stage = "initial" if not round_no else "after_tools"
@@ -490,12 +503,30 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         reply.content = clean(reply.content if isinstance(reply.content, str) else json.dumps(reply.content))
         return {"messages": [reply], "usage": used}
 
+    async def coordinator(state: StudentState) -> dict:
+        if state.get("error") or state.get("search_plan") is not None:
+            return {}
+        if _remaining(state) <= 0:
+            return {"error": {"code": "request_timeout", "stage": "initial"}}
+        history = _trim_history(list(state["messages"]), settings.history_messages)
+        out = await ask(state, llm, [SystemMessage(prompts.roles()["coordinator"])] + history, set(), 0)
+        if out.get("error"):
+            return out
+        chosen = intent.chosen_specialists(out["messages"][0].content)
+        telemetry.child("coordinator.choice", 0, **{"agent.specialists": chosen})
+        return {"specialists": chosen, "usage": out["usage"]}   # its words are never shown or saved
+
+    async def handover(state: StudentState) -> dict:
+        return {"specialists": state["specialists"][1:], "handover": str(state["messages"][-1].content)[:1500]}
+
     def route(state: StudentState) -> str:
         if state.get("error"):
             return "finalize"
         last = state["messages"][-1]
         if isinstance(last, AIMessage) and last.tool_calls and state.get("tool_rounds", 0) < settings.max_tool_rounds:
             return "tools"
+        if len(state.get("specialists") or []) > 1 and isinstance(last, AIMessage) and not last.tool_calls:
+            return "handover"
         return "finalize"
 
     async def run_tools(state: StudentState) -> dict:
@@ -700,8 +731,17 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
     g.add_node("tools", telemetry.node("tools", run_tools))
     g.add_node("finalize", telemetry.node("finalize", finalize))
     g.add_edge(START, "load_context")
-    g.add_edge("load_context", "agent")
-    g.add_conditional_edges("agent", route, {"tools": "tools", "finalize": "finalize"})
+    routes = {"tools": "tools", "finalize": "finalize"}
+    if prompts.several_agents():
+        g.add_node("coordinator", telemetry.node("coordinator", coordinator))
+        g.add_node("handover", telemetry.node("handover", handover))
+        g.add_edge("load_context", "coordinator")
+        g.add_edge("coordinator", "agent")
+        g.add_edge("handover", "agent")
+        routes["handover"] = "handover"
+    else:
+        g.add_edge("load_context", "agent")
+    g.add_conditional_edges("agent", route, routes)
     g.add_conditional_edges("tools", after_tools, {"agent": "agent", "finalize": "finalize"})
     g.add_edge("finalize", END)
     return g.compile(checkpointer=checkpointer)

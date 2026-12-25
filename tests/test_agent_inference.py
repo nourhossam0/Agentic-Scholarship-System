@@ -415,3 +415,57 @@ def test_faults_are_inert_unless_enabled(toolbox, monkeypatch):
     assert faults.tool_fault({"kind": "tool_error", "target": "*"}, "program_search") is None
     with pytest.raises(PermissionError):
         faults.set_global("tool_error")
+
+
+# AGENT_MODE=several: the version that is only used to compare with the single agent.
+
+@pytest.fixture
+def several(monkeypatch):
+    monkeypatch.setenv("AGENT_MODE", "several")
+
+
+def test_coordinator_passes_the_question_to_one_specialist_with_only_its_tools(toolbox, several):
+    model = ScriptedModel(AIMessage("programs"), call("program_search", {"country": "Germany"}), AIMessage("Please check the results above."))
+    final = asyncio.run(turn(make_agent(toolbox, model), "Which programs in Germany would suit international students?"))
+    assert len(model.invocations) == 3
+    messages, names = model.invocations[1]
+    assert {"program_search", "eligibility", local_tools.SAVE_TOOL_NAME} <= names and "update_application_status" not in names
+    assert "programs specialist" in messages[0].content and "Never invent facts" in messages[0].content
+    assert [r["name"] for r in final["tools"]] == ["program_search"] and final["error"] is None
+
+
+def test_two_specialists_work_in_order_and_share_the_results(toolbox, several):
+    model = ScriptedModel(AIMessage("programs, applications"), call("program_search", {"country": "Germany"}), AIMessage("Search finished."),
+                          call("update_application_status", {"application_id": 3, "new_status": "submitted"}, "second"), AIMessage("Please press Approve."))
+    final = asyncio.run(turn(make_agent(toolbox, model), "Which programs in Germany suit me, and submit application 3"))
+    messages, names = model.invocations[3]
+    assert "applications specialist" in messages[0].content and "update_application_status" in names and "program_search" not in names
+    assert "Search finished." in messages[-1].content and isinstance(messages[-1], HumanMessage)
+    assert any(isinstance(m, ToolMessage) and m.name == "program_search" for m in messages)
+    assert [r["name"] for r in final["tools"]] == ["program_search", "update_application_status"]
+    assert final["tools"][1]["data"]["result"] == "confirmation_required"   # the approval stays, whoever asks
+
+
+def test_unclear_choice_and_failing_coordinator_are_handled(toolbox, several):
+    model = ScriptedModel(AIMessage("I am not sure"), AIMessage("Which program do you mean?"))
+    assert "Which program" in asyncio.run(turn(make_agent(toolbox, model), "Am I eligible?"))["content"]
+    assert "programs specialist" in model.invocations[1][0][0].content
+    down = ScriptedModel(ConnectionError("connection refused"))
+    final = asyncio.run(turn(make_agent(toolbox, down), "Am I eligible?"))
+    assert final["error"]["code"] == "llm_unavailable" and len(down.invocations) == 1
+
+
+def test_several_agents_stay_within_the_shared_step_limit(toolbox, several):
+    model = ScriptedModel(AIMessage("programs"), call("program_search", {"country": "Germany"}), call("eligibility", {"program_id": 1}, "b"), AIMessage("Done."))
+    asyncio.run(turn(make_agent(toolbox, model, max_tool_rounds=2), "Which programs in Germany suit me?"))
+    assert model.invocations[-1][1] == set()
+
+
+def test_direct_searches_need_no_coordinator_and_the_mode_is_off_by_default(toolbox, monkeypatch):
+    from ai_agent import prompts
+    assert not prompts.several_agents() and "agents" not in prompts.version()
+    monkeypatch.setenv("AGENT_MODE", "several")
+    assert prompts.version().endswith("+agents")
+    model = ScriptedModel()
+    assert "Found 20" in asyncio.run(turn(make_agent(toolbox, model), "Find 20 Computer Science programs in Germany"))["content"]
+    assert not model.invocations

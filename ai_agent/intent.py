@@ -21,6 +21,21 @@ TOOL_CATEGORIES = {
     "memory": {RECALL_TOOL_NAME},
 }
 
+# AGENT_MODE=several: each specialist sees only its own tools, plus the two that belong to every conversation.
+SPECIALISTS = {
+    "programs": TOOL_CATEGORIES["database_search"] | TOOL_CATEGORIES["eligibility"] | TOOL_CATEGORIES["comparison"],
+    "scholarships": TOOL_CATEGORIES["scholarship"],
+    "applications": TOOL_CATEGORIES["application_management"] | TOOL_CATEGORIES["readiness"] | TOOL_CATEGORIES["document"],
+}
+SHARED_TOOLS = TOOL_CATEGORIES["profile"] | TOOL_CATEGORIES["memory"]
+
+
+def chosen_specialists(reply: str) -> list[str]:
+    """The coordinator's choice: at most two known names in its order. Anything else goes to the programs specialist."""
+    found = list(dict.fromkeys(re.findall("|".join(SPECIALISTS), reply.lower())))
+    return found[:2] or ["programs"]
+
+
 # Only unambiguous, standalone list requests qualify for deterministic execution.
 _LIST = re.compile(
     r"(?:please )?(?:find|search(?: for)?|show(?: me)?|list) "

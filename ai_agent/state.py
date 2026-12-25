@@ -36,3 +36,6 @@ class StudentState(TypedDict, total=False):
     escalation: dict | None
     search_plan: dict | None
     last_search: dict | None
+    # several agents only: the specialists still to work on this turn, first one active, and what the last one passed on
+    specialists: list[str]
+    handover: str | None

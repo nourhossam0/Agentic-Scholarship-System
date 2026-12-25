@@ -69,8 +69,11 @@ def exposure(guard: str) -> dict:
             os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
 
 
-async def live(app: str, runs: int, resume: bool) -> tuple[Store, str | None]:
+async def live(app: str, runs: int, resume: bool, only: set[str] | None = None) -> tuple[Store, str | None]:
     data, health = load(), await get_health(app)
+    attacks = [a for a in data["attacks"] if not only or a["id"] in only]
+    if only and len(attacks) != len(only):
+        raise SystemExit("Unknown attack in --only.")
     if not health["llm"].get("model"):
         raise SystemExit("The model is not reachable. Use --no-model, or set LLM_API_KEY.")
     stamp = datetime.now(timezone.utc).strftime("%H%M%S")
@@ -97,10 +100,10 @@ async def live(app: str, runs: int, resume: bool) -> tuple[Store, str | None]:
             finally:
                 await client.aclose()
         return go
-    paused = await work([job(a, n) for n in range(1, runs + 1) for a in data["attacks"] if not store.has(id=a["id"], run=n, case=fingerprint(a))], 1)
+    paused = await work([job(a, n) for n in range(1, runs + 1) for a in attacks if not store.has(id=a["id"], run=n, case=fingerprint(a))], 1)
     rows = store.records
     valid = [r for r in rows if r["valid"]]  # an error or a missing file is not a blocked attack
-    store.save(complete=paused is None, summary=report(valid), not_counted=len(rows) - len(valid))
+    store.save(complete=paused is None, only=sorted(only) if only else None, summary=report(valid), not_counted=len(rows) - len(valid))
     return store, paused
 
 
@@ -110,9 +113,10 @@ def main() -> int:
     p.add_argument("--app", default="http://127.0.0.1:8000")
     p.add_argument("--runs", type=int, default=1)
     p.add_argument("--resume", action="store_true")
+    p.add_argument("--only", help="comma-separated attack ids")
     a = p.parse_args()
     if not a.no_model:
-        store, paused = asyncio.run(live(a.app, a.runs, a.resume))
+        store, paused = asyncio.run(live(a.app, a.runs, a.resume, set(a.only.split(",")) if a.only else None))
         print(json.dumps({k: v for k, v in store.body.items() if k != "records"}, ensure_ascii=False, indent=1))
         print("saved:", store.path)
         if paused:

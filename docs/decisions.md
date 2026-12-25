@@ -14,7 +14,19 @@
 
 **Why.** All steps need the same context: profile, last results and conversation. Splitting them would mean passing that context between agents, more model calls per question and more places to fail. Our tools fall into a few groups, and each request only shows the relevant ones, so tool choice stays manageable without a planner.
 
-**When we would change it.** If tool recall on held-out cases falls because of the number of tools, or if a second agent finds errors that the output checks miss. We have not measured a multi-agent version, so this is an argument and not a result.
+**When we would change it.** If tool recall on held-out cases falls because of the number of tools, or if a second agent finds errors that the output checks miss. Until 25 December this was only an argument. The experiment below tests it.
+
+### Experiment: one agent against several
+
+`AGENT_MODE=several` starts the second version (off by default). A coordinator reads the question and picks one or two of three specialists: programs, scholarships, applications. Each specialist gets a role and only its own tools, and passes a note to the next one. Rules, step limit, guards, approvals and the state saved in PostgreSQL are the same as for one agent.
+
+Fixed on 26 December 2026, before any run:
+
+- **Questions:** d05, d17, d21, d25, d27, d30, d33 and d41. They are existing development cases, written before this experiment, and cover search, eligibility, comparison, scholarships (English and Arabic), profile, applications and a pressured promise. None was chosen by result.
+- **Model and runs:** `openai/gpt-oss-120b`, one run per question and version, because of the free limit.
+- **Rule:** the promotion rule in `evals/compare.py`. Several agents replace the single agent only if they pass at least as many questions, add no forbidden behaviour, pass at least 80% and take at most 1.25 times as long (p95).
+- **Also reported:** tool recall, requests, tokens and list-price cost per question.
+- **Limits:** eight questions can show a large difference only. None of them needs two specialists, so this does not test the case where several agents could help most.
 
 ## 3. Tools behind MCP, with rules outside the model
 

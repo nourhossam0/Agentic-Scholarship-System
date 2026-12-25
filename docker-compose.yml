@@ -90,6 +90,7 @@ services:
       LLM_MODEL: ${VARIANT_LLM_MODEL:-${LLM_MODEL:-}}
       PROMPT_VERSION: ${VARIANT_PROMPT:-v1}
       PROMPT_EXAMPLES: ${VARIANT_EXAMPLES:-off}
+      AGENT_MODE: ${VARIANT_AGENT_MODE:-single}   # several: a coordinator and three specialists
       INPUT_GUARD: ${VARIANT_INPUT_GUARD:-on}
       OUTPUT_GUARD: ${VARIANT_OUTPUT_GUARD:-on}
       OTEL_SERVICE_NAME: studyqa-variant

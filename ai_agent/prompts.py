@@ -12,7 +12,17 @@ PROMPTS = Path(__file__).resolve().parents[1] / "prompts"
 
 def version() -> str:
     """Prompt files are immutable: change behaviour by adding prompts/system/vN.txt."""
-    return os.getenv("PROMPT_VERSION", "v1") + ("+examples" if _examples_on() else "")
+    return os.getenv("PROMPT_VERSION", "v1") + ("+examples" if _examples_on() else "") + ("+agents" if several_agents() else "")
+
+
+def several_agents() -> bool:
+    """AGENT_MODE=several: a coordinator and three specialists, used only to compare with the single agent."""
+    return os.getenv("AGENT_MODE", "single").strip().lower() == "several"
+
+
+@lru_cache(maxsize=1)
+def roles() -> dict[str, str]:
+    return json.loads((PROMPTS / "agents" / "v1.json").read_text(encoding="utf-8"))
 
 
 def _examples_on() -> bool:
@@ -21,7 +31,7 @@ def _examples_on() -> bool:
 
 @lru_cache(maxsize=1)
 def base_prompt() -> str:
-    return (PROMPTS / "system" / f"{version().removesuffix('+examples')}.txt").read_text(encoding="utf-8-sig").strip()
+    return (PROMPTS / "system" / f"{version().split('+')[0]}.txt").read_text(encoding="utf-8-sig").strip()
 
 
 @lru_cache(maxsize=1)

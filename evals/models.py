@@ -4,6 +4,8 @@ python -m evals.models evals/results/groq/A/X.json evals/results/groq/B/Y.json
 
 python -m evals.models --scenarios FILE      the scenario targets of docs/evidence.md, for one saved result
 
+python -m evals.models --compare FILE        both sides of one evals.compare result, with requests and cost per question
+
 Only runs that reached the model count. We use the free plan, so nothing was paid: the cost is what the
 same tokens would cost at the provider's list price. Results of different code or data are marked as not comparable.
 """
@@ -46,13 +48,19 @@ def row(body: dict, keys: set | None = None) -> dict:
             **{k: s["overall"][k] for k in ("pass_rate", "tool_recall", "tool_precision", "parameter_accuracy", "forbidden_claim_rate")},
             "seconds_p50": s["seconds"]["p50"], "seconds_p95": s["seconds"]["p95"],
             "tokens_in": round(sum(r["usage"].get("tokens_in", 0) for r in records) / n), "tokens_out": round(sum(r["usage"].get("tokens_out", 0) for r in records) / n),
-            "usd_per_question": cost(body["model"], records)}
+            "requests": round(sum(r["usage"].get("requests", 0) for r in records) / n, 2), "usd_per_question": cost(body["model"], records)}
 
 
 def main(paths: list[str]) -> int:
     if len(paths) == 2 and paths[0] == "--scenarios":
         body = json.loads(Path(paths[1]).read_text(encoding="utf-8"))
         print(json.dumps({"model": body["model"], "app_version": body["app_version"], "split": body["split"], "scenarios": scenarios(body)}, indent=1))
+        return 0
+    if len(paths) == 2 and paths[0] == "--compare":
+        body = json.loads(Path(paths[1]).read_text(encoding="utf-8"))
+        done = set.intersection(*({(r["id"], r["run"]) for r in body["records"] if r["side"] == s} for s in "ab"))
+        rows = {s: row(body | {"app_version": body.get("app_version")} | body["settings"][s] | {"records": [r for r in body["records"] if r["side"] == s]}, done) for s in "ab"}
+        print(json.dumps({"commit": body["commit"], "complete": body["complete"], "rows": rows, "decision": body.get("decision")}, indent=1))
         return 0
     if len(paths) < 2:
         print(__doc__)
