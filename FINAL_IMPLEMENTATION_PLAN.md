@@ -17,7 +17,7 @@ Approved on 24 December 2026, with all later additions by the user. Deadline: Sa
 | Personal admission readiness (added by the user on 25 December) | **Completed and tested**: requirements, private documents, values read from files, program page, assistant, browser journey with two synthetic students |
 | 2b New sources and better extraction, reason for each missing fact | **Completed** as far as pages allow reading: every program has a review and a reason, see `docs/database_quality.md`. 25 fees and 45 requirement lists stay open |
 | 3 Seed rebuild | **Completed**: live and Docker database hold the same values in all 7 public tables |
-| 5 Real-model evaluation, judge and labels | Held-out cases: Qwen on the old version 52 of 56 passed; GPT-OSS 120B on the new version 31 of 40 passed; judge labelled 28 replies. Open: Qwen on the new version (25 December after 23:15 Cairo time), human labels, prompt v2, attacks through a model |
+| 5 Real-model evaluation, judge and labels | Held-out cases: Qwen on the old version 52 of 56 passed; GPT-OSS 120B on the new version 31 of 40 passed; judge against 32 human labels (28 shared): kappa 0.352 grounded and 0.246 helpful, target 0.6 not met; the user decided not to label more. Open: Qwen on the new version (25 December after 23:15 Cairo time), prompt v2, attacks through a model |
 | 6 Colleague's PC, documents, five user tests, rehearsal | Started: 1 of 5 user tests done |
 
 **Always:** back up before database changes; apply only values with official wording; no paid use, push or merge without approval.

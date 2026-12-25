@@ -43,8 +43,8 @@ Copy these to a private, encrypted place, such as an external drive. Do not put 
 | Results from uncommitted code, not to be quoted | `evals/results/`: `154710Z-memory`, `154834Z-all-nomodel`, `155520Z-redteam-nomodel`, `155627Z-redteam-nomodel` | No, on purpose |
 | Regression baseline | `evals/baseline.json` | Yes |
 | Prompt versions | `prompts/system/v1.txt`, `v2.txt` | Yes |
-| Sheet for human labels | `evals/labels/20261224T211245Z-heldout.csv`; label page and the unusable mixed copy in `outputs/labels/` | Sheet yes. **Human labels do not exist yet** |
-| Judge labels, 28 of 32 | `evals/labels/20261224T211245Z-heldout.judge.json` | No, until the human labels are finished |
+| Sheet for human labels | `evals/labels/20261224T211245Z-heldout.csv` (32 labels by one person); label page and the unusable mixed copy in `outputs/labels/` | Sheet yes |
+| Judge labels, 28 of 32 | `evals/labels/20261224T211245Z-heldout.judge.json` | Yes |
 | Held-out results of the hosted models | `evals/results/groq/` | Yes |
 | Threat model and red-team report | `docs/threat_model.md` | Yes |
 | User test results | `docs/user_test.md` | Yes. 1 of 5 people |

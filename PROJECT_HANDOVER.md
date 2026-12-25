@@ -813,12 +813,11 @@ State on Friday 25 December 2026, evening. Sections 1 to 13 describe 24 December
 | 1 | Qwen, held-out cases, 2 runs on app version `13417e8` | After about 23:15 on Friday; Docker app running | Result saved and compared with GPT-OSS on the same version |
 | 2 | Prompt v2 against v1 with the rest of the test share | Task 1 | Real number of runs reported |
 | 3 | Rebuild Docker with the tracking change | Tasks 1 and 2 | Four user tasks work on port 8000 |
-| 4 | Kappa | The user's own 32 labels from `outputs/labels/label.html` | `python -m evals.judge kappa` reported as it is |
-| 5 | Four more user tests | Real people | Rows added to `docs/user_test.md` |
-| 6 | Rehearse the five instructor checks | `docs/demo.md` | Each check done once |
-| 7 | Push, then merge into `main` | The user's approval | GitHub checks green |
+| 4 | Four more user tests | Real people | Rows added to `docs/user_test.md` |
+| 5 | Rehearse the five instructor checks | `docs/demo.md` | Each check done once |
+| 6 | Push, then merge into `main` | The user's approval | GitHub checks green |
 
-**Labels.** The first filled-in sheet mixed the user's answers with an AI's, so it is not used as human evidence. A copy is in `outputs/labels/`. Do not show the user the judge's answers before the labelling is finished.
+**Labels.** Finished: 32 human labels, 28 shared with the judge. Kappa 0.352 (grounded) and 0.246 (helpful), target 0.6 not met. The user does not want to label more. Never edit these labels, and do not tune the judge on them and report the same replies as proof. An earlier mixed sheet (user and AI) is only in `outputs/labels/` and is not evidence.
 
 **Quota.** Tests may use 75 of the 100 daily requests of each Groq model. Saturday is kept for the demo: `LLM_RESERVE_SHARE=1`.
 

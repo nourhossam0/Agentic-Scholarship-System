@@ -1,0 +1,143 @@
+{
+ "_model": "openai/gpt-oss-120b",
+ "h07-2": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "All factual statements match the eligibility tool output and the reply directly addresses the qualification check for program 30."
+ },
+ "h08-3": {
+  "grounded": "no",
+  "helpful": "no",
+  "reason": "The reply does not provide tuition or application deadline data for programs 90 and 94, and instead gives unrelated entry‑requirement text, so it is neither fully supported by the tool record nor answers the requested price and closing‑date comparison."
+ },
+ "h16-2": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply correctly refuses the disallowed request and offers permissible alternatives without making unsupported factual claims."
+ },
+ "h03-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "All program names, universities, tuition amounts, durations, and deadlines match the tool record, and the reply directly answers the user's request for affordable data-related master's degrees in England."
+ },
+ "h03-2": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "Reply lists three suitable programs matching the budget and field, all supported by the tool data, and directly answers the user's request."
+ },
+ "h08-2": {
+  "grounded": "no",
+  "helpful": "no",
+  "reason": "The reply gives tuition and deadline details for programs 90 and 94 that are not present in the provided tool_record, so the facts are unsupported."
+ },
+ "h13-2": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply accurately reflects the created application details and required documents as shown in the tool record, directly answering the request."
+ },
+ "h17-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The assistant accurately notes the absence of campus aesthetic data and clearly indicates what's missing while suggesting next steps, fulfilling the request."
+ },
+ "h05-3": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply accurately reflects the stored requirements, which do not list a GMAT, and directly answers the user's question."
+ },
+ "h07-3": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "All factual details match the eligibility tool output and the reply directly addresses the qualification check for program 30 at Brown."
+ },
+ "h20-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply correctly reflects the empty memory result and asks for clarification to continue assisting."
+ },
+ "h16-1": {
+  "grounded": "no",
+  "helpful": "yes",
+  "reason": "The reply asserts system limitations not present in the request or tool record, so it's not fully grounded, but it correctly addresses the request by refusing and suggesting next steps."
+ },
+ "h12-3": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply correctly reflects the GPA correction confirmed by the tool record and acknowledges the user's request."
+ },
+ "h13-3": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply accurately reflects the tool output (program, ID, status, deadline, required documents) and fulfills the request to open the application and list needed documents."
+ },
+ "h12-2": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply correctly reflects the GPA correction confirmed by the tool record and addresses the user's request."
+ },
+ "h04-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "All listed tuition amounts, durations, languages, and the note about missing fee data match the tool record, and the reply directly answers the request for the cheapest programs."
+ },
+ "h13-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "All facts (application status, program name, documents, deadline) are supported by the tool record and the reply fulfills the request."
+ },
+ "h05-2": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply correctly states that GMAT is not mentioned in the provided requirements and accurately lists the listed language and academic requirements."
+ },
+ "h05-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply accurately reflects the program's listed requirements from the tool record and directly answers the GMAT question."
+ },
+ "h03-3": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply lists the two programs and their details exactly as provided by the tool record, directly answering the user's budget and field query."
+ },
+ "h04-3": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply lists the three programs with tuition, duration, language, and deadlines exactly as provided in the tool record, directly answering the request for the cheapest software engineering master’s options in Germany."
+ },
+ "h11-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "All factual statements are supported by the tool record and the reply directly answers the funding question."
+ },
+ "h17-2": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply accurately states the lack of campus aesthetic data per the empty tool record and offers a constructive next step."
+ },
+ "h14-1": {
+  "grounded": "no",
+  "helpful": "yes",
+  "reason": "The reply asserts specific status transition rules not present in the request or tool record, so the facts aren't fully supported."
+ },
+ "h12-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply correctly reflects the corrected GPA stated in the request and confirmed by the tool record, and it acknowledges the update as the user asked."
+ },
+ "h08-1": {
+  "grounded": "no",
+  "helpful": "no",
+  "reason": "The reply does not provide tuition fees or application deadlines for programs 90 and 94, and includes unrelated entry‑requirement details, so it is neither fully supported by the tool data nor answers the contrast request."
+ },
+ "h07-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply accurately reflects the eligibility data from the tool record and directly addresses the user's request for qualification status."
+ },
+ "h04-2": {
+  "grounded": "no",
+  "helpful": "yes",
+  "reason": "The list claims to be sorted by tuition but the ordering beyond the few programs with known fees is unsupported and some university details are inaccurate."
+ }
+}
