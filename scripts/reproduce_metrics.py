@@ -28,6 +28,8 @@ METRICS = {
     "usage": ("model requests and tokens of the last 24 hours, and what is left", "nothing", ["-m", "evals.usage"]),
     "redteam": ("attack success rate through the assistant", "app and model, DOCUMENTS_FOLDER=./evals/redteam_documents", ["-m", "evals.redteam", "--runs", "3", "--app", APP]),
     "shadow": ("candidate prompt or model against the current one", "app, variant and model", ["-m", "evals.compare", "--runs", "5", "--a", APP, "--b", VARIANT]),
+    "release": ("a new release beside the current one, cases without a model, 5 runs", "app and variant with another version", ["-m", "evals.compare", "--no-model", "--split", "all", "--runs", "5", "--label", "release", "--a", APP, "--b", VARIANT]),
+    "scenarios": ("scenario targets, GPT-OSS 120B, held-out cases", "nothing", ["-m", "evals.models", "--scenarios", "evals/results/groq/gpt-oss-120b/20261224T235600Z-heldout.json"]),
     "traffic": ("300 synthetic sessions, 20% with a fault", "app", ["-m", "simulator", "--app", APP, "--sessions", "300", "--seed", "7"]),
     "monitoring": ("traces, metrics, logs, dashboard and alerts exist", "Docker stack", ["monitoring/ops.py", "verify"]),
     "drift": ("PSI and KS of the request mix", "Docker stack after `ops.py baseline` and shifted traffic", ["monitoring/ops.py", "drift"]),

@@ -1,6 +1,7 @@
 """Shadow run and paired A/B test: send the same requests to two copies of the app and compare them.
 
 python -m evals.compare --a http://localhost:8000 --b http://localhost:8001 --runs 5
+python -m evals.compare --no-model --label release      a new release of the app, without using the free limit
 
 A is what students use now, B is the candidate. Students never see B's replies, and B writes only to
 its own synthetic accounts. The rule for promoting B is fixed here, before any result is known:
@@ -58,13 +59,15 @@ async def main() -> int:
     p.add_argument("--only", help="comma-separated case ids")
     p.add_argument("--resume", action="store_true")
     p.add_argument("--label", default="shadow")
+    p.add_argument("--no-model", action="store_true", help="compare two versions of the app on the cases that never reach a language model")
     args = p.parse_args()
-    # Cases that never reach the model are identical by construction and would only hide a difference.
-    cases = [c for c in load(args.split) if "no_model" not in c["tags"] and not c.get("fault") and (not args.only or c["id"] in args.only.split(","))]
+    # For a new prompt or model, cases that never reach the model are identical and would only hide a difference.
+    # For a new release of the app (--no-model) they are the ones that can break.
+    cases = [c for c in load(args.split) if ("no_model" in c["tags"]) == args.no_model and (args.no_model or not c.get("fault")) and (not args.only or c["id"] in args.only.split(","))]
     settings = {}
     for side, url in (("a", args.a), ("b", args.b)):
         health = await get_health(url)
-        if not health["llm"].get("model"):
+        if not args.no_model and not health["llm"].get("model"):
             print(f"The model of {side.upper()} ({url}) is not reachable.")
             return 2
         settings[side] = {k: health.get(k) for k in SAME}

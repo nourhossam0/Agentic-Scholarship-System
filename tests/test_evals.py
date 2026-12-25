@@ -138,3 +138,15 @@ def test_promotion_rule():
     assert not decide(old, [run("a", True), run("b", True, calls=["create_application"])], cases)["promote"]
     assert not decide(old, [run("a", True, 9), run("b", True, 9)], cases)["promote"]
     assert sign_test(5, 0) == .0625 and sign_test(0, 0) == 1
+
+
+def test_model_comparison_counts_shared_model_runs_only():
+    from evals.models import PRICES, cost, main, row, scenarios
+    path = HERE / "results" / "groq" / "gpt-oss-120b" / "20261224T235600Z-heldout.json"
+    body = json.loads(path.read_text(encoding="utf-8"))
+    assert row(body)["runs"] == 24 and row(body)["passed"] == 15 and row(body, {("h03", 1)})["runs"] == 1
+    million = [{"usage": {"tokens_in": 1_000_000, "tokens_out": 1_000_000}}]
+    assert cost("openai/gpt-oss-120b", million) == round(sum(PRICES["openai/gpt-oss-120b"]), 6) and cost("unknown", million) is None
+    found = scenarios(body)
+    assert found["find programs"]["met"] and not found["recommend and compare"]["met"]
+    assert main([]) == 2
