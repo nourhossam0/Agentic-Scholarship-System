@@ -2,6 +2,7 @@
 
 python monitoring/ops.py verify                 check that traces, metrics, logs, dashboard and alerts exist
 python monitoring/ops.py alerts --watch 300     print and save every alert state change
+python monitoring/ops.py history --minutes 60    save the alert changes that Grafana stored
 python monitoring/ops.py baseline               save the current request mix as the drift baseline
 python monitoring/ops.py drift                  PSI of the recent request mix and KS of turn times against the baseline
 python monitoring/ops.py export-failures        turn failed traces into review items for the evaluation set
@@ -14,7 +15,7 @@ import math
 import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
@@ -106,7 +107,11 @@ def alert_states() -> dict[str, str]:
 def watch(seconds: int) -> int:
     seen, log, end = {}, [], time.monotonic() + seconds
     while True:
-        for name, state in alert_states().items():
+        try:
+            states = alert_states()
+        except httpx.TransportError:   # one slow answer must not end the recording
+            states = {}
+        for name, state in states.items():
             if seen.get(name) != state:
                 log.append({"at": now(), "alert": name, "from": seen.get(name), "to": state})
                 print(f"{log[-1]['at']}  {name}: {seen.get(name) or 'start'} -> {state}", flush=True)
@@ -116,6 +121,19 @@ def watch(seconds: int) -> int:
         time.sleep(5)
     if seconds:
         save("alerts", {"changes": log})
+    return 0
+
+
+def history(minutes: int) -> int:
+    """The alert changes that Grafana stored itself, oldest first."""
+    start = datetime.now(timezone.utc) - timedelta(minutes=minutes)
+    rows = get("/api/annotations", type="alert", limit=500, **{"from": int(start.timestamp() * 1000)})
+    log = [{"at": datetime.fromtimestamp(r["time"] / 1000, timezone.utc).isoformat(timespec="seconds"), "alert": r["alertName"], "from": r["prevState"], "to": r["newState"]}
+           for r in sorted(rows, key=lambda r: r["time"]) if r["time"] >= start.timestamp() * 1000]   # Grafana ignores "from" on its own
+    for r in log:
+        if "Alerting" in (r["from"], r["to"]):
+            print(f"{r['at']}  {r['alert']}: {r['from']} -> {r['to']}")
+    save("alerts", {"source": "Grafana alert history", "changes": log})
     return 0
 
 
@@ -191,7 +209,7 @@ def save(name: str, data: dict) -> None:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=("verify", "alerts", "baseline", "drift", "export-failures"))
+    p.add_argument("command", choices=("verify", "alerts", "history", "baseline", "drift", "export-failures"))
     p.add_argument("--watch", type=int, default=0, help="seconds to keep watching alerts")
     p.add_argument("--minutes", type=int, default=10, help="length of the traffic window")
     p.add_argument("--limit", type=int, default=20)
@@ -199,6 +217,8 @@ def main() -> int:
     a = p.parse_args()
     if a.command == "verify":
         return verify()
+    if a.command == "history":
+        return history(a.minutes)
     if a.command == "alerts":
         return watch(a.watch)
     if a.command == "drift":

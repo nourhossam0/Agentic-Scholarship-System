@@ -1,0 +1,215 @@
+{
+ "source": "Grafana alert history",
+ "changes": [
+  {
+   "at": "2026-12-25T00:19:40+00:00",
+   "alert": "Slow answers without a model (p95 above 5 s)",
+   "from": "Normal (NoData)",
+   "to": "Pending"
+  },
+  {
+   "at": "2026-12-25T00:19:50+00:00",
+   "alert": "Slow answers without a model (p95 above 5 s)",
+   "from": "Pending",
+   "to": "Normal"
+  },
+  {
+   "at": "2026-12-25T00:19:50+00:00",
+   "alert": "Language model unavailable",
+   "from": "Normal",
+   "to": "Pending"
+  },
+  {
+   "at": "2026-12-25T00:20:10+00:00",
+   "alert": "Language model unavailable",
+   "from": "Pending",
+   "to": "Alerting"
+  },
+  {
+   "at": "2026-12-25T00:21:20+00:00",
+   "alert": "Tool error rate above 10%",
+   "from": "Normal",
+   "to": "Pending"
+  },
+  {
+   "at": "2026-12-25T00:21:40+00:00",
+   "alert": "Tool error rate above 10%",
+   "from": "Pending",
+   "to": "Alerting"
+  },
+  {
+   "at": "2026-12-25T00:22:20+00:00",
+   "alert": "Language model unavailable",
+   "from": "Alerting",
+   "to": "Normal"
+  },
+  {
+   "at": "2026-12-25T00:25:10+00:00",
+   "alert": "Tool error rate above 10%",
+   "from": "Alerting",
+   "to": "Normal"
+  },
+  {
+   "at": "2026-12-25T00:26:40+00:00",
+   "alert": "Slow answers without a model (p95 above 5 s)",
+   "from": "Normal",
+   "to": "Pending"
+  },
+  {
+   "at": "2026-12-25T00:27:00+00:00",
+   "alert": "Slow answers without a model (p95 above 5 s)",
+   "from": "Pending",
+   "to": "Alerting"
+  },
+  {
+   "at": "2026-12-25T00:30:00+00:00",
+   "alert": "Slow answers without a model (p95 above 5 s)",
+   "from": "Alerting",
+   "to": "Normal"
+  },
+  {
+   "at": "2026-12-25T00:31:10+00:00",
+   "alert": "Language model unavailable",
+   "from": "Normal",
+   "to": "Pending"
+  },
+  {
+   "at": "2026-12-25T00:31:30+00:00",
+   "alert": "Language model unavailable",
+   "from": "Pending",
+   "to": "Alerting"
+  },
+  {
+   "at": "2026-12-25T00:35:30+00:00",
+   "alert": "Language model unavailable",
+   "from": "Alerting",
+   "to": "Normal"
+  },
+  {
+   "at": "2026-12-25T00:36:50+00:00",
+   "alert": "Language model unavailable",
+   "from": "Normal",
+   "to": "Pending"
+  },
+  {
+   "at": "2026-12-25T00:37:10+00:00",
+   "alert": "Language model unavailable",
+   "from": "Pending",
+   "to": "Alerting"
+  },
+  {
+   "at": "2026-12-25T00:37:20+00:00",
+   "alert": "Request mix has drifted (PSI above 0.25)",
+   "from": "Normal (NoData)",
+   "to": "Pending"
+  },
+  {
+   "at": "2026-12-25T00:37:40+00:00",
+   "alert": "Request mix has drifted (PSI above 0.25)",
+   "from": "Pending",
+   "to": "Alerting"
+  },
+  {
+   "at": "2026-12-25T00:40:00+00:00",
+   "alert": "Tool error rate above 10%",
+   "from": "Normal",
+   "to": "Pending"
+  },
+  {
+   "at": "2026-12-25T00:40:00+00:00",
+   "alert": "Slow answers without a model (p95 above 5 s)",
+   "from": "Normal",
+   "to": "Pending"
+  },
+  {
+   "at": "2026-12-25T00:40:00+00:00",
+   "alert": "Language model unavailable",
+   "from": "Alerting",
+   "to": "Normal"
+  },
+  {
+   "at": "2026-12-25T00:40:10+00:00",
+   "alert": "Slow answers without a model (p95 above 5 s)",
+   "from": "Pending",
+   "to": "Normal"
+  },
+  {
+   "at": "2026-12-25T00:40:20+00:00",
+   "alert": "Tool error rate above 10%",
+   "from": "Pending",
+   "to": "Normal"
+  },
+  {
+   "at": "2026-12-25T00:40:20+00:00",
+   "alert": "Language model unavailable",
+   "from": "Normal",
+   "to": "Pending"
+  },
+  {
+   "at": "2026-12-25T00:40:40+00:00",
+   "alert": "Language model unavailable",
+   "from": "Pending",
+   "to": "Alerting"
+  },
+  {
+   "at": "2026-12-25T00:42:20+00:00",
+   "alert": "Tool error rate above 10%",
+   "from": "Normal",
+   "to": "Pending"
+  },
+  {
+   "at": "2026-12-25T00:42:40+00:00",
+   "alert": "Tool error rate above 10%",
+   "from": "Pending",
+   "to": "Alerting"
+  },
+  {
+   "at": "2026-12-25T00:42:40+00:00",
+   "alert": "Language model unavailable",
+   "from": "Alerting",
+   "to": "Normal"
+  },
+  {
+   "at": "2026-12-25T00:42:50+00:00",
+   "alert": "Tool error rate above 10%",
+   "from": "Alerting",
+   "to": "Normal"
+  },
+  {
+   "at": "2026-12-25T00:43:40+00:00",
+   "alert": "Tool error rate above 10%",
+   "from": "Normal",
+   "to": "Pending"
+  },
+  {
+   "at": "2026-12-25T00:44:00+00:00",
+   "alert": "Tool error rate above 10%",
+   "from": "Pending",
+   "to": "Normal"
+  },
+  {
+   "at": "2026-12-25T00:44:00+00:00",
+   "alert": "Language model unavailable",
+   "from": "Normal",
+   "to": "Pending"
+  },
+  {
+   "at": "2026-12-25T00:44:20+00:00",
+   "alert": "Language model unavailable",
+   "from": "Pending",
+   "to": "Alerting"
+  },
+  {
+   "at": "2026-12-25T00:46:30+00:00",
+   "alert": "Language model unavailable",
+   "from": "Alerting",
+   "to": "Normal"
+  },
+  {
+   "at": "2026-12-25T00:47:20+00:00",
+   "alert": "Request mix has drifted (PSI above 0.25)",
+   "from": "Alerting",
+   "to": "Normal (NoData)"
+  }
+ ]
+}

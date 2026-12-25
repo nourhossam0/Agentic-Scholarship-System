@@ -11,13 +11,13 @@ Approved on 24 December 2026, with all later additions by the user. Deadline: Sa
 | 0 Chat timeout fix | **Completed**, tested: the screenshot sentence is answered in 0.7 s without a model |
 | 5b Quota control | **Completed**, tested with a fake server: pause at 75, retries counted, resume, 25 kept |
 | Colleague's Ollama package | **Built** (`outputs/package/studyqa-e95d0aa.zip`), its command tested without a model; not yet run by the colleague |
-| 4 Docker stack, monitoring and alerts live | **Completed and tested** at `e95d0aa`: stack, 300 simulated sessions, all 4 alerts fired and cleared, drift, browser use (`docs/evidence_monitoring/`). The newer code runs in Docker since 25 December; the alert run must be repeated on it |
+| 4 Docker stack, monitoring and alerts live | **Completed and tested** at `e95d0aa`: stack, 300 simulated sessions, all 4 alerts fired and cleared, drift, browser use (`docs/evidence_monitoring/`). Repeated on the newer code `13417e8` on 25 December: all 4 alerts fired and stopped again (`docs/evidence_monitoring/13417e8/`) |
 | 1 Live database update | **Completed** on 25 December: migrations 012-016, 8 new programs, 22 scholarships, 97 fee rows, 125 program reviews, 345 requirements, 55 deadlines, after a backup with a proven restore. Student rows and the first 117 program rows are unchanged |
 | 2 Costs and scholarships for every program, three universities | **Completed**: 52 of 77 active programs have an official fee, the others say "Not verified". The user allowed applying verified values without asking for each one |
 | Personal admission readiness (added by the user on 25 December) | **Completed and tested**: requirements, private documents, values read from files, program page, assistant, browser journey with two synthetic students |
 | 2b New sources and better extraction, reason for each missing fact | **Completed** as far as pages allow reading: every program has a review and a reason, see `docs/database_quality.md`. 25 fees and 45 requirement lists stay open |
 | 3 Seed rebuild | **Completed**: live and Docker database hold the same values in all 7 public tables |
-| 5 Real-model evaluation, judge and labels | Held-out cases with Qwen on Groq: 56 of 60 runs done; the rest not started |
+| 5 Real-model evaluation, judge and labels | Held-out cases: Qwen on the old version 52 of 56 passed; GPT-OSS 120B on the new version 31 of 40 passed; judge labelled 28 replies. Open: Qwen on the new version (25 December after 23:15 Cairo time), human labels, prompt v2, attacks through a model |
 | 6 Colleague's PC, documents, five user tests, rehearsal | Not started |
 
 **Always:** back up before database changes; apply only values with official wording; no paid use, push or merge without approval.
