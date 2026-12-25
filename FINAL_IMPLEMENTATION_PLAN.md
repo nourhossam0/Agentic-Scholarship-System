@@ -18,7 +18,7 @@ Approved on 24 December 2026, with all later additions by the user. Deadline: Sa
 | 2b New sources and better extraction, reason for each missing fact | **Completed** as far as pages allow reading: every program has a review and a reason, see `docs/database_quality.md`. 25 fees and 45 requirement lists stay open |
 | 3 Seed rebuild | **Completed**: live and Docker database hold the same values in all 7 public tables |
 | 5 Real-model evaluation, judge and labels | Held-out cases: Qwen on the old version 52 of 56 passed; GPT-OSS 120B on the new version 31 of 40 passed; judge labelled 28 replies. Open: Qwen on the new version (25 December after 23:15 Cairo time), human labels, prompt v2, attacks through a model |
-| 6 Colleague's PC, documents, five user tests, rehearsal | Not started |
+| 6 Colleague's PC, documents, five user tests, rehearsal | Started: 1 of 5 user tests done |
 
 **Always:** back up before database changes; apply only values with official wording; no paid use, push or merge without approval.
 
@@ -204,7 +204,7 @@ The numbers above are the full limits. Tests may use at most 75% of them; see 5b
 | Check the 17 scholarships with `docs/scholarship_review.md` | Friday | ~1 h |
 | Label up to 40 replies | Friday afternoon | ~40 min |
 | Colleague: start the Ollama run and send back the result file | As soon as the package is ready; can run overnight | ~20 min plus waiting |
-| Find five people to test the app with `docs/user_test.md` | Friday | ~20 min each |
+| Find five people to test the app with `docs/user_test.md` | Friday | ~10 min each |
 
 ## If time runs short, cut in this order
 1. More scraped deadlines and requirements (fees stay). 2. Second model. 3. Worked-examples comparison. 4. Fewer runs per case, stated openly.

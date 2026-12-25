@@ -725,10 +725,10 @@ async function programPage(id) {
       <div><div class="muted small">Language · Duration</div><div class="stat" style="font-size:1.2rem">${p.languages.length ? esc(p.languages.join(", ").toUpperCase()) : unknown()} · ${p.duration_months ? p.duration_months + " mo" : unknown()}</div></div>
     </div>
     <div class="row" style="margin:16px 0">
+      <button class="btn small" id="track">Track application</button>
       ${p.program_url ? `<a class="btn secondary small" href="${esc(p.program_url)}" target="_blank" rel="noopener">Official page</a>` : ""}
       <button class="btn light small" data-compare="${p.program_id}">+ Compare</button>
       <button class="btn light small" id="elig">Check my eligibility</button>
-      <button class="btn light small" id="track">Track application</button>
     </div>
     <div id="eligbox"></div>
     ${p.review ? `<section id="readiness" class="card section"><span class="typing"><i></i><i></i><i></i></span></section>` : ""}
@@ -927,7 +927,7 @@ async function applicationsPage(appId) {
       <div class="row" style="margin-top:8px"><span class="chip">${esc(a.status.replace(/_/g, " "))}</span>
       <span class="chip ${cls[a.deadline_status]}">${a.deadline ? esc(a.deadline) + " · " : ""}${esc(a.deadline_status)} deadline</span>
       ${a.days_remaining !== null ? `<span class="small muted">${a.passed ? "passed" : a.days_remaining + " days left"}</span>` : ""}</div></a>`).join("")}</div>`
-      : `<div class="card empty">No tracked applications yet.</div>`}`;
+      : `<div class="card empty"><p>No tracked applications yet. Open a program and press "Track application".</p><a class="btn" href="#/programs">Find a program</a></div>`}`;
 }
 
 async function applicationDetail(id) {
@@ -936,6 +936,7 @@ async function applicationDetail(id) {
   <div class="card" style="margin-top:10px"><h1 dir="auto">${esc(a.program.name)}</h1><p class="muted">${esc(a.program.university)}</p>
     <p><a href="#/program/${Number(a.program.program_id)}">Requirements and documents for this program</a></p>
     <p>Status: <span class="chip">${esc(a.status.replace(/_/g, " "))}</span> · Deadline: ${a.deadline.deadline ? esc(a.deadline.deadline) : unknown()} <span class="chip">${esc(a.deadline.deadline_status)}</span></p>
+    <h3>What is your next step?</h3>
     <div class="row">${a.allowed_next_statuses.map((s) => `<button class="btn light small" data-status="${s.status}">${esc(s.status.replace(/_/g, " "))}${s.requires_confirmation ? " (needs approval)" : ""}</button>`).join("") || '<span class="muted">Final status — no further changes.</span>'}</div>
     <div id="approvals"></div>
     <h3 style="margin-top:20px">Documents</h3>

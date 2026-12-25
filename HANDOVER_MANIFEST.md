@@ -1,6 +1,6 @@
 # Handover manifest
 
-State on 24 December 2026. "In Git" means committed locally on `feature/capstone-final`. **That branch is not on GitHub**, so until it is pushed or copied, this laptop holds the only copy.
+State on 25 December 2026. "In Git" means committed on `feature/capstone-final`. That branch is on GitHub up to `d4f1193`; later commits and everything marked "No" exist only on this laptop.
 
 ## Needs a private backup
 
@@ -8,9 +8,9 @@ Copy these to a private, encrypted place, such as an external drive. Do not put 
 
 | Location | Size | Content | Importance |
 |---|---|---|---|
-| Whole project folder, including `.git` | About 0.7 GB plus `.git` and `.venv` (`.venv` can be left out) | All unpushed commits | **Highest** |
+| Whole project folder, including `.git` | About 0.7 GB plus `.git` and `.venv` (`.venv` can be left out) | Later commits and all files not in Git | **Highest** |
 | `backups/` | 308 MB | Verified dumps of the live database, 9 folders. **Contains private student data** | High |
-| Live database `admissions_agent` | In PostgreSQL, not in the folder | The newest dump is from 23 December. Later rows are not backed up | High. A new backup is step 1 of the database work |
+| Live database `admissions_agent` | In PostgreSQL, not in the folder | The newest dump, with a proven restore, is `backups/live_20261225_before_016`. Migration 016 and its data came after it and can be loaded again from `db/data/` | High |
 | `outputs/catalogue_comprehensive/` | 85 MB | All pages retrieved and extractions of the second round | High. Needed for better extraction |
 | `outputs/catalogue_enrichment/` | 53 MB | First round: original URLs, baseline, plans | High |
 | `.env` | Small | Keys and passwords | Keep in a password manager. Never share or print |
@@ -31,7 +31,7 @@ Copy these to a private, encrypted place, such as an external drive. Do not put 
 | Earlier trials | `outputs/milestone_20261223_*`, `outputs/phase9_*`, `outputs/real_program_review_*` | No. Low importance |
 | Old test clusters | `outputs/phase10_*` (about 194 MB) | No. May contain copied private data; ask the user before deleting |
 | Public catalogue for Docker | `db/seed/` | Yes |
-| 17 scholarships with source and excerpt | `db/data/scholarships.json` | Yes |
+| Scholarships, costs, requirements and deadlines with source and excerpt | `db/data/` | Yes |
 | Reports of 23 December | `docs/*_20261223.md` | Yes |
 
 ## Evaluation and security
@@ -43,9 +43,11 @@ Copy these to a private, encrypted place, such as an external drive. Do not put 
 | Results from uncommitted code, not to be quoted | `evals/results/`: `154710Z-memory`, `154834Z-all-nomodel`, `155520Z-redteam-nomodel`, `155627Z-redteam-nomodel` | No, on purpose |
 | Regression baseline | `evals/baseline.json` | Yes |
 | Prompt versions | `prompts/system/v1.txt`, `v2.txt` | Yes |
-| Human labels | `evals/labels/` | **Do not exist yet** |
+| Sheet for human labels | `evals/labels/20261224T211245Z-heldout.csv`; label page and the unusable mixed copy in `outputs/labels/` | Sheet yes. **Human labels do not exist yet** |
+| Judge labels, 28 of 32 | `evals/labels/20261224T211245Z-heldout.judge.json` | No, until the human labels are finished |
+| Held-out results of the hosted models | `evals/results/groq/` | Yes |
 | Threat model and red-team report | `docs/threat_model.md` | Yes |
-| User test results | Would follow `docs/user_test.md` | **Do not exist yet** |
+| User test results | `docs/user_test.md` | Yes. 1 of 5 people |
 
 ## Monitoring
 
@@ -53,7 +55,7 @@ Copy these to a private, encrypted place, such as an external drive. Do not put 
 |---|---|---|
 | Dashboard and alert rules | `monitoring/grafana/`, made by `monitoring/build_grafana.py` | Yes |
 | Simulator report, 300 sessions | `outputs/simulator/20261224T155921Z-normal.json` | **No.** Commit a copy as evidence after the Docker run |
-| Alerts, drift, exported traces | None | **Do not exist yet** |
+| Alerts and drift on the current version | `docs/evidence_monitoring/13417e8/` | Yes |
 
 ## Session material
 

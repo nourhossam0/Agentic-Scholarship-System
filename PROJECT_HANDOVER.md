@@ -800,52 +800,36 @@ The approved plan, with completed and remaining phases, is in [FINAL_IMPLEMENTAT
 
 ## 14. Exact continuation point
 
-**Just finished.** Docker Desktop works, the app image is built, the Groq key is checked, accidental quota use in tests and simulator is blocked, and the quota draft exists.
+State on Friday 25 December 2026, evening. Sections 1 to 13 describe 24 December; where they differ, this section, `docs/evidence.md` and the status table in `FINAL_IMPLEMENTATION_PLAN.md` are right.
 
-**Being worked on.** Connecting `ai_agent/quota.py`, and the everyday-wording fix in `ai_agent/intent.py`. No line of `intent.py`, `llm.py` or `graph.py` has been changed for this yet.
+**Done and tested.** Catalogue update (migration 016 is live), admission readiness, private documents, Docker stack, monitoring with four alerts fired and cleared, quota control, held-out run with GPT-OSS 120B. The branch `feature/capstone-final` is on GitHub up to `d4f1193`, where all three GitHub checks passed. `main` is unchanged.
 
-### Possibly still running on the laptop
+**Local only until the user approves a push.** The user test page with P1's result, easier application tracking, and this update.
 
-| What | Where | Action |
-|---|---|---|
-| Docker download of `grafana/otel-lgtm:0.44.0` (`postgres:17-alpine` and `studyqa-app` are present) | Docker Desktop | Check with `docker images`. If missing: `docker compose pull monitoring` |
-| Test app, older code, without the Groq key | 127.0.0.1:8055 | May be stopped |
-| Throwaway test PostgreSQL | 127.0.0.1:55470 | Keep for tests |
-| Ollama with Qwen loaded (about 3.9 GB) | 127.0.0.1:11434 | Unload before starting Docker: `ollama stop qwen3:4b-instruct` |
-| The user's own PostgreSQL | 5432 | **Never stop** |
-
-**First step.** Run `git status` and `git log -3`, check that the test database answers, and run the test suite once, because it has not run since the last edits.
-
-### Next five tasks
+### Next tasks
 
 | # | Task | Needs | Done when |
 |---|---|---|---|
-| 1 | Chat fix and quota connection, with tests; commit | Nothing external | "tell me a program in france" is answered in under 2 s without a model; fake-server test pauses at 75 |
-| 2 | Colleague's Ollama package | Task 1 | `docs/colleague_evaluation.md` and a file copy are ready, and the user has been told |
-| 3 | Docker stack live: health, `ops.py verify`, 300 sessions, drift, each alert firing and clearing, trace export | Docker, Qwen unloaded | Saved outputs with commit |
-| 4 | Live database: backup, rehearsal, migrations 012-014, 17 scholarships | Backup first | 20 scholarships, 117 programs, private tables unchanged |
-| 5 | Costs, scholarship box, three universities, missing-fact reasons; then review table | Task 4; web access | No program without a fee answer |
+| 1 | Qwen, held-out cases, 2 runs on app version `13417e8` | After about 23:15 on Friday; Docker app running | Result saved and compared with GPT-OSS on the same version |
+| 2 | Prompt v2 against v1 with the rest of the test share | Task 1 | Real number of runs reported |
+| 3 | Rebuild Docker with the tracking change | Tasks 1 and 2 | Four user tasks work on port 8000 |
+| 4 | Kappa | The user's own 32 labels from `outputs/labels/label.html` | `python -m evals.judge kappa` reported as it is |
+| 5 | Four more user tests | Real people | Rows added to `docs/user_test.md` |
+| 6 | Rehearse the five instructor checks | `docs/demo.md` | Each check done once |
+| 7 | Push, then merge into `main` | The user's approval | GitHub checks green |
 
-Then: seed rebuild, Groq evaluation, labels and kappa, user tests, documents, colleague's PC, rehearsal.
+**Labels.** The first filled-in sheet mixed the user's answers with an AI's, so it is not used as human evidence. A copy is in `outputs/labels/`. Do not show the user the judge's answers before the labelling is finished.
 
-If time is short, do task 3 before the rest of the quota work: it lifts the cap of 50 and needs no model.
+**Quota.** Tests may use 75 of the 100 daily requests of each Groq model. Saturday is kept for the demo: `LLM_RESERVE_SHARE=1`.
 
-### Dependencies and responsibilities
+### Running on the laptop
 
-| Question | Answer |
-|---|---|
-| Can run in parallel | Fee research and Docker checks; Groq runs beside any other work; the colleague's run beside everything |
-| Not in parallel on 8 GB | Docker with local Qwen; Docker with the full test suite |
-| Needs the user's approval | Program and fee changes (review table), push, merge, paid use, new provider, deleting private data |
-| Already approved | Backup and update of the live database with 012-014, 015 and the scholarships, as in the plan |
-| Needs the user | Review table (Friday midday), 17 scholarship checks, up to 40 labels, five testers, deadline hour |
-| Needs the colleague | Ollama evaluation, clean start on the 16 GB PC |
-| Needs Docker | Monitoring, alerts, one-command start, shadow service |
-| Needs the Groq key | Model evaluation, prompt and model comparison, attacks through the model, judge |
-| Needs neither | Chat fix, quota code, database, costs, scholarships, extraction, documents |
-| Must not start yet | Groq evaluation before the quota code is tested; applying researched values before the user's review; any push; Garak or multi-agent experiments before the above is done |
-
-Scraping stops on Friday 25 December at 13:00, whatever the count.
+| What | Where | Action |
+|---|---|---|
+| Docker app, database, monitoring | 8000, internal, 3000 | No automatic restart. After opening Docker Desktop: `docker start studyqa-db-1`, then `docker start studyqa-app-1 studyqa-monitoring-1` |
+| Throwaway test PostgreSQL | 127.0.0.1:55470 | Temporary. Rebuild from `db/seed/`, `db/migrate.py` and the four `scripts/load_*.py` scripts |
+| Ollama | 11434 | Unload before Docker: `ollama stop qwen3:4b-instruct` |
+| The user's own PostgreSQL | 5432 | **Never stop** |
 
 ---
 

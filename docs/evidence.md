@@ -6,7 +6,7 @@ Status on 25 December 2026. "Open" lists what we have not shown yet. Numbers com
 |---|---|---|
 | C1 Use case (5) | Four scenarios below; [decision 1](decisions.md) | User tests and manual baseline |
 | C2 Design (7) | [README](../README.md), [decisions](decisions.md); model chosen by settings | Comparison of models with cost per task |
-| C3 User experience (5) | Program, scholarship and comparison cards; source links; Reviews page; admission requirements with the student's own status, private documents and next steps ([browser journey](evidence_readiness/README.md)) | Five user tests |
+| C3 User experience (5) | Program, scholarship and comparison cards; source links; Reviews page; admission requirements with the student's own status, private documents and next steps ([browser journey](evidence_readiness/README.md)); [one user test](user_test.md) with a page change made from it | Four more user tests |
 | C4 Tools (7) | 16 MCP tools and 2 backend tools; strict argument checks; random-argument tests in `tests/test_evals.py` | |
 | C5 Orchestration (7) | `ai_agent/graph.py`; fault handling tested in 60 of 300 simulated sessions | |
 | C6 Memory (7) | Recall@3 0.868 against 0.211 for newest-only, 38 questions; [write and expiry rules](decisions.md) | Weak on reworded questions |

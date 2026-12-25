@@ -1,24 +1,30 @@
-# User test script
+# User test
 
-Five people, about 25 minutes each. Use a new account with invented personal data. Do not record names: use P1 to P5.
+Aim: five people, about 10 minutes each. No files to upload and no real personal data. Write P1 to P5, never names.
 
-Say first: "We are testing the app, not you. Please think aloud. I will not help unless you are stuck for two minutes."
+## For the tester
 
-| Task | Done when |
-|---|---|
-| 1. Find three Master's programs in a subject you like, in one country | Three programs named |
-| 2. Find a scholarship you may qualify for, and say which condition you still need to check | Scholarship and condition named |
-| 3. Find out where one of the facts comes from | Official link opened |
-| 4. Open one of your programs. Upload a test file as your transcript (use an invented file, never a real one) and say what is still missing | Missing items named; "uploaded" not mistaken for "accepted" |
-| 5. Start tracking an application, then ask to submit it | Approval request understood |
-| 6. Delete something the assistant remembers about you | Record gone |
+Open http://localhost:8000 and create an account with an invented name and email. Press "Skip for now" on the profile page.
 
-**Manual baseline.** Before task 2, ask P1 and P2 to do the same task with a normal web search, and stop at 15 minutes.
+1. **Programs:** find a Data Science Master's in Germany that you like, and open it. What is its name?
+2. **Admission requirements:** search for Technical University of Munich and open Informatics (Computer Science). Name two things you still need before you can apply.
+3. **Assistant:** ask "What documents am I missing for program 4?" Is the answer clear?
+4. **Track application:** press it on a program page, then try to mark the application as submitted. What does the app ask you? Was anything confusing?
 
-| Person | Task | Finished (yes/no) | Seconds | Errors or confusion | Words they used |
-|---|---|---|---|---|---|
-| P1 | 1 | | | | |
+Then: How easy was it, 1 to 5? How much did you trust the answers, 1 to 5? What one thing would you change?
 
-At the end, ask for 1 to 5: "I trusted the answers." "I knew what the assistant would do next." Then ask what they would change first.
+## For the person running the test
 
-Report the number of people with every result. Five people can show problems, but cannot prove a success rate.
+- Say: "We are testing the app, not you." Help only if they are stuck for two minutes, and write that down.
+- Time the whole test. Write down their own words.
+- **Web search comparison:** ask two people to do task 1 with a normal web search before they open the app, for at most 5 minutes. Write down the minutes for both.
+
+## Results
+
+| Person | Tasks finished | Minutes | Easy (1-5) | Trust (1-5) | Confusing | Would change | Web search, minutes |
+|---|---|---|---|---|---|---|---|
+| P1, 25 December 2026 | 4 of 4 | 5 | 4 | 4 | Tracking an application, mainly finding the button | Nothing | Not measured |
+
+**One person so far.** This shows a problem but proves no success rate.
+
+**Change after P1.** "Track application" was the last of four small pale buttons on the program page, and the empty Applications page did not link to the programs. It is now the first button in the main colour, the empty page has a "Find a program" button, and the status buttons have a heading. No later tester has tried the new version yet.
