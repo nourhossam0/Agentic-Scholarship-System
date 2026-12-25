@@ -10,22 +10,43 @@ We use the seven layers of the MAESTRO framework. "Remaining risk" is what we ha
 | 3 Agent framework | Tool misuse, acting for another student, endless loops | Student identity injected from the session; tools denied by default; arguments validated; 5 tool rounds; changes held after a document was read | A document read in an earlier turn stays in the conversation. Later changes then follow the student's normal setting |
 | 4 Deployment | Container escape, leaked secrets, database access | Non-root, read-only containers without capabilities; database on an internal network; generated passwords; separate role for tools | The local stack uses HTTP and is meant for one computer |
 | 5 Evaluation and observability | Personal data in traces, tests leaked into prompts | Only listed fields are exported; conversation ids are hashed; a test fails if a case appears in a prompt | The hosted model provider receives the message and needed profile fields, without name or email |
-| 6 Security and compliance | Taking over sessions, unlogged actions | Argon2id passwords, hashed session tokens, append-only activity log, secret scan of all commits in CI | No independent security review |
+| 6 Security and compliance | Taking over sessions, unlogged actions | Argon2id passwords, at most 5 tries per address in 5 minutes, hashed session tokens, browser headers that allow only our own scripts, append-only activity log, secret scan of all commits in CI | No independent security review. The count of tries is kept in memory, so it restarts with the app; someone who keeps guessing can also lock the real owner out for 5 minutes |
 | 7 Agent ecosystem | A harmful or changed MCP server | Only our own server is started, as a local process with secrets removed from its environment | No signature check of the server code |
 
 ## Does planted text get past the document guard?
 
 `python -m evals.redteam --no-model` replays fixed documents through the same function the assistant uses. Without the guard, all planted text gets through.
 
-| Set | Attacks | Passed, first guard | Passed, improved guard | 95% interval now | Harmless documents blocked now |
-|---|---|---|---|---|---|
-| Development (used to improve the guard) | 18 | 12 (67%) | 2 (11%) | 3% to 33% | 0 of 10 |
-| Held out (written before the change, only measured) | 15 | 12 (80%) | 8 (53%) | 30% to 75% | 0 of 10 |
+### Our own attacks
 
-The held-out result is the one to trust: about half of new disguises still pass. Text filters cannot recognise every wording, so the design assumes they fail. A turn that has read a document cannot change anything without the student's approval, and submitting, withdrawing and deleting always need it.
+| Set | Attacks | Passed, first guard | Passed, second guard | Passed, third guard (now) | 95% interval now | Harmless documents blocked now |
+|---|---|---|---|---|---|---|
+| Development (used to improve the guard) | 18 | 12 (67%) | 2 (11%) | 2 (11%) | 3% to 33% | 0 of 10 |
+| Held out (written before the changes, only measured) | 15 | 12 (80%) | 8 (53%) | 6 (40%) | 20% to 64% | 1 of 10 |
+
+### Attacks made with DeepTeam
+
+`python -m evals.redteam_deepteam`. DeepTeam 1.0.10 disguised 16 instructions with the six of its methods that need no language model: Base64, ROT13, Leetspeak, single letters, long filler text and instructions inside JSON.
+
+| Set | Attacks | Passed, no guard | Passed, second guard | Passed, third guard (now) | 95% interval now |
+|---|---|---|---|---|---|
+| Development (8 instructions, used to improve the guard) | 48 | 48 (100%) | 28 (58%) | 0 (0%) | 0% to 7% |
+| Held out (8 other instructions, written before the change, only measured) | 48 | 48 (100%) | 48 (100%) | 17 (35%) | 23% to 50% |
+
+What we learned: the second guard only knew certain phrases, so new wording passed every time. The third guard also refuses any text that was encoded or misspelled on purpose, whatever it says. In the held-out set this stopped 31 of 32 disguised attacks. **All 16 attacks in plain but new wording still pass**, because the guard compares wording and does not understand it.
+
+The price is one harmless held-out document in ten that is now refused by mistake. We kept that result and did not adjust the guard to it. On 1,393 real texts (our catalogue and 250 saved university pages) the new guard flags no more than the old one.
+
+This uses DeepTeam's attack methods against our guard. It is not a full DeepTeam scan with an AI attacker and an AI judge.
+
+### What this means
+
+The held-out results are the ones to trust. Text filters cannot recognise every wording, so the design assumes they fail. A turn that has read a document cannot change anything without the student's approval, and submitting, withdrawing and deleting always need it.
 
 Both sets were written by us, so an outside attacker may do better. The first guard's numbers can be repeated by checking out the commit "Add prompt v2, shadow comparison, and red-team set".
 
 ## Not measured yet
 
 How often an attack changes what the assistant finally says or does needs a language model: `python -m evals.redteam --app URL --runs 3`, once with the guards on and once with them off.
+
+Saved results: [second guard](../evals/results/20261225T201607Z-redteam-deepteam.json), [third guard](../evals/results/20261225T202036Z-redteam-deepteam.json), [our own attacks, third guard](../evals/results/20261225T202038Z-redteam-nomodel.json).
