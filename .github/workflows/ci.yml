@@ -32,7 +32,15 @@ jobs:
           python scripts/load_scholarships.py
           python scripts/load_program_costs.py
           python scripts/load_program_requirements.py
-      - run: python -m pytest -q -m "not llm"
+      - name: Allow the browser sandbox   # Ubuntu blocks the user namespaces that Chromium's own sandbox needs
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Tests
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m pytest -q -m "not llm" --tb=short | tee pytest.txt && exit 0
+          grep -E "^(FAILED|ERROR|E  )" pytest.txt | head -9 | cut -c1-400 | sed "s/^/::error::/"
+          exit 1
 
   secrets:
     runs-on: ubuntu-latest
