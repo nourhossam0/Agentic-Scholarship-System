@@ -318,7 +318,7 @@ def build() -> None:
     story.append(Paragraph("4. Tools", h1))
 
     for n, t in enumerate(tools, 1):
-        info = INFO[t.name]
+        info = INFO.get(t.name) or {"purpose": " ".join((t.description or "").split()), "rules": ["Unknown parameters are rejected."], "tables": "see the tool module in mcp_server/tools"}
         props = t.input_schema.get("properties", {})
         req = set(t.input_schema.get("required", []))
         part = [Paragraph(f"4.{n} {t.name}", h2), Paragraph("<b>Purpose.</b> " + esc(info["purpose"]), body),

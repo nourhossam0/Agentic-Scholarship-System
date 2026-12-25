@@ -6,13 +6,13 @@ Status on 25 December 2026. "Open" lists what we have not shown yet. Numbers com
 |---|---|---|
 | C1 Use case (5) | Four scenarios below; [decision 1](decisions.md) | User tests and manual baseline |
 | C2 Design (7) | [README](../README.md), [decisions](decisions.md); model chosen by settings | Comparison of models with cost per task |
-| C3 User experience (5) | Program, scholarship and comparison cards; source links; Reviews page; admission requirements with the student's own status, private documents and next steps | Five user tests |
+| C3 User experience (5) | Program, scholarship and comparison cards; source links; Reviews page; admission requirements with the student's own status, private documents and next steps ([browser journey](evidence_readiness/README.md)) | Five user tests |
 | C4 Tools (7) | 16 MCP tools and 2 backend tools; strict argument checks; random-argument tests in `tests/test_evals.py` | |
 | C5 Orchestration (7) | `ai_agent/graph.py`; fault handling tested in 60 of 300 simulated sessions | |
 | C6 Memory (7) | Recall@3 0.868 against 0.211 for newest-only, 38 questions; [write and expiry rules](decisions.md) | Weak on reworded questions |
 | C7 Learning (5) | Examples can be switched on (`PROMPT_EXAMPLES=on`) and compared | Before and after result, needs a model |
 | C8 Several agents (6) | [Decision 2](decisions.md) explains why there is one | No experiment |
-| C9 Validation (15) | 66 cases (20 held out), scorer, 5-run runner, judge, leak check, CI gate. 24 of 24 cases without a model pass. Held-out cases with Qwen 27B on Groq (commit `e95d0aa`, prompt v1): 52 of 56 case runs passed; 4 of the planned 60 (20 cases, 3 runs) are still to run ([file](../evals/results/groq/qwen3.8-27b/20261224T211245Z-heldout.json)) | Last 4 runs, 40 human labels, kappa |
+| C9 Validation (15) | 66 cases (20 held out), scorer, 5-run runner, judge, leak check, CI gate. 29 of 29 cases that needed no model pass on commit `13417e8` ([file](../evals/results/20261224T235244Z-all-nomodel.json)). Held-out cases with Qwen 27B on Groq (commit `e95d0aa`, prompt v1): 52 of 56 case runs passed; 4 of the planned 60 (20 cases, 3 runs) are still to run ([file](../evals/results/groq/qwen3.8-27b/20261224T211245Z-heldout.json)) | Last 4 runs, 40 human labels, kappa |
 | C10 Monitoring (12) | Traces, dashboard and 4 alerts as code. On the live Grafana stack: 300 of 300 simulated sessions handled as expected, all 4 alerts fired and cleared, drift score 1.12 for shifted and 0.03 for normal traffic ([files](evidence_monitoring/README.md)) | Shadow run |
 | C11 Improvement (8) | [Four root causes](decisions.md); prompt v2; promotion rule written before results | Result of v2 against v1 |
 | C12 Security (10) | [Threat model](threat_model.md); held-out planted text passing the guard down from 80% to 53%; no secret found in any commit | Attack success through a model |

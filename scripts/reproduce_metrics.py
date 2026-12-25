@@ -19,6 +19,7 @@ METRICS = {
     "secrets": ("no secret in any commit", "nothing", ["scripts/scan_secrets.py"]),
     "redteam-guard": ("planted text that passes the input guard, guard off and on", "nothing", ["-m", "evals.redteam", "--no-model"]),
     "memory": ("recall@1/3/5 of three retrieval methods", "database", ["-m", "evals.memory"]),
+    "quality": ("official coverage of fees, deadlines and requirements", "database", ["scripts/report_quality.py"]),
     "gate": ("evaluation cases that need no model", "app", ["-m", "evals.run", "--split", "all", "--no-model", "--check", "--app", APP]),
     "dev": ("development cases, 5 runs", "app and model", ["-m", "evals.run", "--split", "dev", "--runs", "5", "--app", APP]),
     "heldout": ("held-out cases, 5 runs", "app and model", ["-m", "evals.run", "--split", "heldout", "--runs", "5", "--app", APP]),
