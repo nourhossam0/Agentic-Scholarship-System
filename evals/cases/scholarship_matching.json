@@ -1,0 +1,17 @@
+{
+  "note": "Written on 26 December 2026 by the AI assistant from the official excerpts stored with each scholarship, before the first run. No person has checked these labels. 'barred' lists the scholarships whose published wording excludes this student by nationality, English score or degree. Everything else may be shown, because the student must check it.",
+  "students": [
+    {"id": "egyptian-ielts-6", "profile": {"nationality": "Egyptian", "bachelor_degree": "Bachelor of Engineering", "graduation_year": 2024, "ielts_score": 6.0},
+     "barred": ["Fulbright Egyptian Student Program – Master’s Degree", "Commonwealth Shared Scholarship", "Commonwealth Master’s Scholarship", "University of Westminster GREAT Scholarship"]},
+    {"id": "nigerian-ielts-7", "profile": {"nationality": "Nigerian", "bachelor_degree": "Bachelor of Science", "graduation_year": 2023, "ielts_score": 7.0},
+     "barred": ["Fulbright Egyptian Student Program – Master’s Degree", "Aga Khan Foundation International Scholarship Programme", "Masters International Regional Scholarships 2027", "University of Westminster GREAT Scholarship"]},
+    {"id": "indian-ielts-7", "profile": {"nationality": "Indian", "bachelor_degree": "Bachelor of Technology", "graduation_year": 2025, "ielts_score": 7.0},
+     "barred": ["Fulbright Egyptian Student Program – Master’s Degree"]},
+    {"id": "american", "profile": {"nationality": "American", "bachelor_degree": "Bachelor of Arts", "graduation_year": 2022},
+     "barred": ["Fulbright Egyptian Student Program – Master’s Degree", "Commonwealth Shared Scholarship", "Commonwealth Master’s Scholarship", "Heinrich Böll Foundation Scholarship for International Students", "Aga Khan Foundation International Scholarship Programme", "University of Westminster GREAT Scholarship", "Fulbright Foreign Student Program"]},
+    {"id": "german", "profile": {"nationality": "German", "bachelor_degree": "Bachelor of Science", "graduation_year": 2025, "ielts_score": 7.5},
+     "barred": ["Fulbright Egyptian Student Program – Master’s Degree", "Commonwealth Shared Scholarship", "Commonwealth Master’s Scholarship", "Rosa Luxemburg Foundation Study Scholarship (international students)", "Aga Khan Foundation International Scholarship Programme", "Masters International Regional Scholarships 2027", "University of Westminster GREAT Scholarship"]},
+    {"id": "brazilian", "profile": {"nationality": "Brazilian", "bachelor_degree": "Bachelor of Economics", "graduation_year": 2024, "ielts_score": 6.5},
+     "barred": ["Fulbright Egyptian Student Program – Master’s Degree", "Commonwealth Shared Scholarship", "Commonwealth Master’s Scholarship", "Aga Khan Foundation International Scholarship Programme", "Masters International Regional Scholarships 2027", "University of Westminster GREAT Scholarship"]}
+  ]
+}

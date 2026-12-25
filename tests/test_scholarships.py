@@ -148,3 +148,13 @@ def test_search_filters(loaded):
 def test_unconfirmed_records_are_labelled(loaded):
     result = sch.search_scholarships(sch.ScholarshipSearchInput(query="Chevening", include_closed=True))
     assert result.scholarships[0].human_confirmed is False
+
+
+@requires_db
+def test_matching_reaches_its_target_and_hides_nothing_wrongly():
+    from evals import scholarships as measure
+    students = json.loads((measure.HERE / "cases" / "scholarship_matching.json").read_text(encoding="utf-8"))["students"]
+    rows = [measure.check(s) for s in students]
+    shown, wrong = sum(r["shown"] for r in rows), sum(len(r["wrongly_shown"]) for r in rows)
+    assert (shown - wrong) / shown >= measure.TARGET
+    assert not any(r["wrongly_excluded"] or r["without_official_link"] for r in rows)

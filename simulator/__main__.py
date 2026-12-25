@@ -1,8 +1,8 @@
 """Traffic simulator: seeded synthetic students talk to the running app over its public API.
 
-docker compose run --rm simulator                        300 sessions, 20% with an injected fault
-docker compose run --rm simulator --incident tool_error  break every tool for a while, then restore (fires an alert)
-docker compose run --rm simulator --mix shifted          different request mix, for the drift test
+docker compose run --rm --no-deps simulator                        300 sessions, 20% with an injected fault
+docker compose run --rm --no-deps simulator --incident tool_error  break every tool for a while, then restore (fires an alert)
+docker compose run --rm --no-deps simulator --mix shifted          different request mix, for the drift test
 """
 from __future__ import annotations
 

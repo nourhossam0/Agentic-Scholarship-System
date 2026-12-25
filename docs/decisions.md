@@ -28,6 +28,27 @@ Fixed on 26 December 2026, before any run:
 - **Also reported:** tool recall, requests, tokens and list-price cost per question.
 - **Limits:** eight questions can show a large difference only. None of them needs two specialists, so this does not test the case where several agents could help most.
 
+## 2b. Qwen 27B as the main model
+
+**Decision.** `qwen/qwen3.8-27b` answers free-form questions. `openai/gpt-oss-120b` is the second model for tests and the fallback by setting.
+
+**Why.** Both answered the same 12 held-out questions that need a model, twice each, on the same code (`13417e8`), data and prompt v1:
+
+| | Qwen 27B | GPT-OSS 120B |
+|---|---|---|
+| Passed | 21 of 24 | 15 of 24 |
+| Expected tools called | 90% | 80% |
+| Correct arguments | 93% | 83% |
+| Unneeded tool calls (precision) | 83% | 89% |
+| Forbidden claims | 0 | 0 |
+| Seconds, median / p95 | 2.6 / 5.2 | 1.8 / 32.0 |
+| Requests per question | 2.5 | 2.0 |
+| List price per question | $0.0060 | $0.0015 |
+
+Qwen was better on four questions and worse on none. With 12 questions that can still be chance (exact sign test p = 0.125). It costs about four times as much at the [list price](https://console.groq.com/docs/models); we use the free plan and paid nothing. For an assistant that must follow rules, we accept the higher price. The high GPT-OSS p95 comes from the first run and may include waiting for the free limit, so we do not use it as an argument. Both models fail the comparison question h08.
+
+Repeat: `python -m evals.models evals/results/groq/gpt-oss-120b/20261224T235600Z-heldout.json evals/results/groq/qwen3.8-27b/20261225T215116Z-heldout.json`
+
 ## 3. Tools behind MCP, with rules outside the model
 
 **Decision.** Academic tools run in a separate MCP process with its own database role. Two backend tools (save profile, recall memory) stay in the app because they touch account data.

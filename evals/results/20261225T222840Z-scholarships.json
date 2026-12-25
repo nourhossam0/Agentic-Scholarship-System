@@ -1,0 +1,77 @@
+{
+ "started_at": "2026-12-25T22:28:40+00:00",
+ "commit": "d712eac",
+ "uncommitted_changes": true,
+ "labels": "Written on 26 December 2026 by the AI assistant from the official excerpts stored with each scholarship, before the first run. No person has checked these labels. 'barred' lists the scholarships whose published wording excludes this student by nationality, English score or degree. Everything else may be shown, because the student must check it.",
+ "students": 6,
+ "shown": 108,
+ "wrongly_shown": 5,
+ "precision": 0.954,
+ "interval_95": [
+  0.896,
+  0.98
+ ],
+ "wrongly_excluded": 0,
+ "without_official_link": 0,
+ "target": 0.9,
+ "met": true,
+ "rows": [
+  {
+   "id": "egyptian-ielts-6",
+   "shown": 18,
+   "wrongly_shown": [],
+   "excluded": 4,
+   "wrongly_excluded": [],
+   "without_official_link": []
+  },
+  {
+   "id": "nigerian-ielts-7",
+   "shown": 19,
+   "wrongly_shown": [
+    "Aga Khan Foundation International Scholarship Programme"
+   ],
+   "excluded": 3,
+   "wrongly_excluded": [],
+   "without_official_link": []
+  },
+  {
+   "id": "indian-ielts-7",
+   "shown": 21,
+   "wrongly_shown": [],
+   "excluded": 1,
+   "wrongly_excluded": [],
+   "without_official_link": []
+  },
+  {
+   "id": "american",
+   "shown": 17,
+   "wrongly_shown": [
+    "Aga Khan Foundation International Scholarship Programme",
+    "Heinrich Böll Foundation Scholarship for International Students"
+   ],
+   "excluded": 5,
+   "wrongly_excluded": [],
+   "without_official_link": []
+  },
+  {
+   "id": "german",
+   "shown": 16,
+   "wrongly_shown": [
+    "Aga Khan Foundation International Scholarship Programme"
+   ],
+   "excluded": 6,
+   "wrongly_excluded": [],
+   "without_official_link": []
+  },
+  {
+   "id": "brazilian",
+   "shown": 17,
+   "wrongly_shown": [
+    "Aga Khan Foundation International Scholarship Programme"
+   ],
+   "excluded": 5,
+   "wrongly_excluded": [],
+   "without_official_link": []
+  }
+ ]
+}
