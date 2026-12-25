@@ -15,6 +15,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.datastructures import MutableHeaders
 
 from ai_agent import telemetry
 from ai_agent.agent import StudyQAAgent
@@ -31,7 +32,12 @@ logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(asctime)s %(
 logging.getLogger("httpx").setLevel(logging.WARNING)
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 STATUS = {"invalid_input": 422, "not_found": 404, "conflict": 409, "authentication_failed": 401,
-          "database_unavailable": 503, "authorization_failed": 403, "transition_not_allowed": 409}
+          "database_unavailable": 503, "authorization_failed": 403, "transition_not_allowed": 409, "too_many_attempts": 429}
+HEADERS = {
+    # Only our own scripts run. Styles may be inline because the pages set some directly.
+    "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; "
+                               "base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin"}
 
 
 @asynccontextmanager
@@ -49,6 +55,25 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="StudyQA", version="1.0.0", lifespan=lifespan, dependencies=[Depends(csrf_protect)])
+
+
+class BrowserProtection:
+    """Adds HEADERS to each response. Plain ASGI, so streamed chat replies pass through untouched."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        async def with_headers(message):
+            if message["type"] == "http.response.start":
+                headers = MutableHeaders(scope=message)
+                for name, value in HEADERS.items():
+                    headers.setdefault(name, value)
+            await send(message)
+        await self.app(scope, receive, with_headers if scope["type"] == "http" else send)
+
+
+app.add_middleware(BrowserProtection)
 
 
 @app.exception_handler(AdmissionError)

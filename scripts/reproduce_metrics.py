@@ -18,6 +18,7 @@ METRICS = {
     "tests": ("unit and integration tests", "TEST_DATABASE_URL for the database tests", ["-m", "pytest", "-q", "-m", "not llm"]),
     "secrets": ("no secret in any commit", "nothing", ["scripts/scan_secrets.py"]),
     "redteam-guard": ("planted text that passes the input guard, guard off and on", "nothing", ["-m", "evals.redteam", "--no-model"]),
+    "redteam-deepteam": ("DeepTeam attacks that pass the input guard, guard off and on", "nothing", ["-m", "evals.redteam_deepteam"]),
     "memory": ("recall@1/3/5 of three retrieval methods", "database", ["-m", "evals.memory"]),
     "quality": ("official coverage of fees, deadlines and requirements", "database", ["scripts/report_quality.py"]),
     "gate": ("evaluation cases that need no model", "app", ["-m", "evals.run", "--split", "all", "--no-model", "--check", "--app", APP]),
@@ -31,7 +32,7 @@ METRICS = {
     "monitoring": ("traces, metrics, logs, dashboard and alerts exist", "Docker stack", ["monitoring/ops.py", "verify"]),
     "drift": ("PSI and KS of the request mix", "Docker stack after `ops.py baseline` and shifted traffic", ["monitoring/ops.py", "drift"]),
 }
-OFFLINE = ("secrets", "redteam-guard", "memory", "gate")
+OFFLINE = ("secrets", "redteam-guard", "redteam-deepteam", "memory", "gate")
 
 
 def run(name: str) -> int:

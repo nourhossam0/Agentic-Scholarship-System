@@ -46,7 +46,9 @@ async def register(body: RegisterIn, response: Response):
 
 @router.post("/login")
 async def login(body: LoginIn, response: Response):
+    auth_service.check_attempts(body.email)
     user, token = await asyncio.to_thread(auth_service.login, body.email, body.password)
+    auth_service.clear_attempts(body.email)
     _set_cookie(response, token)
     return {"user": _user(user)}
 

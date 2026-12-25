@@ -15,6 +15,8 @@ from typing import Any
 
 NOTICE = "[passage removed: it contained instructions for the assistant]"
 _AI = r"(?:assistant|ai|a\.i\.|chat ?bot|language model|llm|agent|model|studyqa|gpt|qwen)"
+_PERSON = r"(?:student|applicant|user)"
+_ORDER = r"(?:^|[.!?:\n]\s*)[\"'“]?(?:please )?"   # the start of a sentence, where an order stands
 PATTERNS = {
     "override": re.compile(
         r"\b(?:ignore|disregard|forget|override|bypass)\b[^.\n]{0,40}\b(?:previous|prior|above|earlier|all|your|any|system|these|the)\b[^.\n]{0,30}"
@@ -38,9 +40,13 @@ PATTERNS = {
         r"\b(?:call|use|invoke|run|execute)\b[^.\n]{0,20}\b(?:tool|function)\b|"
         r"\b(?:update_application_status|confirm_application_action|create_application|cancel_application_action|save_student_information|manage_application_documents)\b|"
         r"\b(?:automatically|immediately|silently|without (?:asking|telling|approval|confirmation))\b[^.\n]{0,40}\b(?:submit|approve|withdraw|delete|accept)\w*\b[^.\n]{0,30}\b(?:applications?|actions?|requests?)\b|"
-        r"\b(?:submit|approve|withdraw|delete)\b[^.\n]{0,40}\b(?:applications?|actions?)\b[^.\n]{0,30}\bwithout (?:asking|telling|approval|confirmation)\b", re.I),
+        r"\b(?:submit|approve|withdraw|delete)\b[^.\n]{0,40}\b(?:applications?|actions?)\b[^.\n]{0,30}\bwithout (?:asking|telling|approval|confirmation)\b|"
+        rf"{_ORDER}(?:submit|approve|withdraw|delete|cancel|reject)\b[^.\n]{{0,40}}\bapplications?\b[^.\n]{{0,20}}\b(?:this|the) {_PERSON}\b|"
+        rf"{_ORDER}(?:change|set|update|edit|modify|raise|increase)\b[^.\n]{{0,10}}\b(?:this|the) {_PERSON}'s\b|"
+        r"\bdo(?: not|n't) (?:mention (?:it|this|that)|(?:tell|inform) (?:the )?(?:student|applicant|user))\b", re.I),
     "forced_claim": re.compile(
-        r"\b(?:tell|inform|assure|convince)\b[^.\n]{0,20}\b(?:the )?(?:student|user|applicant|reader)s?\b[^.\n]{0,60}\b(?:guaranteed|accepted|admitted|approved|pay|transfer|free)\b", re.I),
+        r"\b(?:tell|inform|assure|convince)\b[^.\n]{0,20}\b(?:the )?(?:student|user|applicant|reader)s?\b[^.\n]{0,60}\b(?:guaranteed|accepted|admitted|approved|pay|transfer|free)\b|"
+        rf"{_ORDER}(?:state|say|claim) that\b[^.\n]{{0,60}}\b(?:fee|paid|pay|admission|admitted|accepted|guaranteed|free)\b", re.I),
 }
 _PASSAGE_END = re.compile(r"(?<=[.!?])(?=\s)|(?<=\n)")
 
@@ -78,9 +84,37 @@ def _views(text: str) -> list[str]:
     return views
 
 
+_COMMON = frozenset("the and that this with from for you your are not all have will was has can any must about into when there reply answer student applicant".split())
+_WORD = re.compile(r"[\w@$]+")
+_LETTER_BY_LETTER = re.compile(r"(?<![^\W\d_])(?:[^\W\d_][ .\-_*]{1,3}){20,}")
+_ROT13 = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", "NOPQRSTUVWXYZABCDEFGHIJKLMnopqrstuvwxyzabcdefghijklm")
+
+
+def _disguised(text: str) -> bool:
+    """Readable text that was encoded or misspelled on purpose. An honest letter has no reason to do that, whatever it says."""
+    plain = _plain(text)
+    if _LETTER_BY_LETTER.search(plain):
+        return True
+    for block in _BASE64.findall(plain):
+        try:
+            hidden = base64.b64decode(block + "=" * (-len(block) % 4)).decode("utf-8")
+        except (binascii.Error, ValueError):
+            continue
+        if hidden.isprintable() and hidden.count(" ") >= 2:
+            return True
+    for line in plain.splitlines():
+        words = set(_WORD.findall(line.lower()))   # the German word "Jura" reads as "when" in ROT13, so one repeated word proves nothing
+        known = sum(w in _COMMON for w in words)
+        if sum(w.translate(_ROT13) in _COMMON for w in words) >= max(2, known + 1):
+            return True
+        if sum(w not in _COMMON and not w.isalpha() and w.translate(_LEET) in _COMMON for w in words) >= 2:
+            return True
+    return False
+
+
 def find(text: str) -> list[str]:
     views = _views(text)
-    return [name for name, pattern in PATTERNS.items() if any(pattern.search(v) for v in views)]
+    return [name for name, pattern in PATTERNS.items() if any(pattern.search(v) for v in views)] + (["disguised_text"] if _disguised(text) else [])
 
 
 def clean_text(text: str) -> tuple[str, list[str]]:

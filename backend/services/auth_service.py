@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
@@ -59,6 +60,33 @@ def register(full_name: str, email: str, password: str) -> tuple[CurrentUser, st
             raise Conflict("An account with this email already exists.", field="email") from None
         token = _new_session(conn, uid)
     return CurrentUser(uid, sid, name, email, False), token
+
+
+class TooManyAttempts(AdmissionError):
+    code = "too_many_attempts"
+
+
+MAX_ATTEMPTS, WINDOW_SECONDS = 5, 300
+_attempts: dict[str, list[float]] = {}   # in memory: the app runs as one process
+
+
+def check_attempts(email: str) -> None:
+    """Count this try before the password is checked, so that many tries at once cannot slip through.
+
+    Unknown addresses are counted too, so the answer does not show which accounts exist.
+    """
+    now, key = time.monotonic(), (email or "").strip().lower()
+    if len(_attempts) > 10_000:
+        for old in [k for k, v in _attempts.items() if now - v[-1] > WINDOW_SECONDS]:
+            del _attempts[old]
+    recent = [t for t in _attempts.get(key, []) if now - t < WINDOW_SECONDS]
+    if len(recent) >= MAX_ATTEMPTS:
+        raise TooManyAttempts("Too many attempts. Try again in a few minutes.")
+    _attempts[key] = recent + [now]
+
+
+def clear_attempts(email: str) -> None:
+    _attempts.pop((email or "").strip().lower(), None)
 
 
 def login(email: str, password: str) -> tuple[CurrentUser, str]:

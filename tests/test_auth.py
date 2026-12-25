@@ -57,3 +57,43 @@ def test_expired_session_rejected(tx_conn):
     tx_conn.execute("UPDATE user_sessions SET created_at = now() - interval '9 days', expires_at = now() - interval '1 day' "
                     "WHERE user_id = %s", (user.user_id,))
     assert auth_service.resolve_session(token) is None
+
+
+def _post(calls):
+    """Send requests to the real app without starting the assistant."""
+    import asyncio
+
+    import httpx
+
+    from backend.main import app
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test", headers={"x-studyqa-request": "1"}) as client:
+            return [await client.request(method, path, json=body) for method, path, body in calls]
+    return asyncio.run(go())
+
+
+def test_password_guesses_are_limited(monkeypatch):
+    def login(email, password):
+        if password != "right-pass1":
+            raise auth_service.AuthError("Email or password is incorrect.")
+        return auth_service.CurrentUser(1, 1, "A", email, True), "token"
+    monkeypatch.setattr(auth_service, "login", login)
+    monkeypatch.setattr(auth_service, "_attempts", {})
+    attempt = lambda email, password: ("POST", "/api/auth/login", {"email": email, "password": password})  # noqa: E731
+    wrong, right = attempt("victim@example.test", "guess"), attempt("victim@example.test", "right-pass1")
+
+    replies = _post([wrong] * 5 + [attempt(" Victim@Example.test ", "guess"), right, attempt("other@example.test", "right-pass1")])
+    assert [r.status_code for r in replies] == [401] * 5 + [429, 429, 200]   # also the right password waits, other accounts do not
+    assert replies[5].json()["error"]["code"] == "too_many_attempts"
+
+    auth_service._attempts["victim@example.test"] = [t - auth_service.WINDOW_SECONDS for t in auth_service._attempts["victim@example.test"]]
+    assert [r.status_code for r in _post([wrong] * 4 + [right] + [wrong] * 5)] == [401] * 4 + [200] + [401] * 5   # success clears the count
+
+
+def test_pages_carry_browser_protection():
+    page, script, missing = _post([("GET", "/", None), ("GET", "/static/app.js", None), ("GET", "/api/none", None)])
+    for reply in (page, script, missing):
+        assert "script-src" not in reply.headers["content-security-policy"] and "default-src 'self'" in reply.headers["content-security-policy"]
+        assert reply.headers["x-frame-options"] == "DENY" and reply.headers["x-content-type-options"] == "nosniff"
+    assert "<script>" not in page.text   # an inline script would be blocked
