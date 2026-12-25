@@ -1,0 +1,1346 @@
+{
+ "started_at": "2026-12-25T22:18:56+00:00",
+ "complete": false,
+ "provider": "groq",
+ "model": "qwen/qwen3.8-27b",
+ "prompt_version": "v1+examples",
+ "guards": {
+  "input": true,
+  "output": true
+ },
+ "code": "280964cde002",
+ "data": "d42976eb885f",
+ "machine": {
+  "system": "Windows",
+  "processor": "AMD64",
+  "threads": 12,
+  "in_docker": false,
+  "memory_gb": 7.7
+ },
+ "commit": "533518c",
+ "uncommitted_changes": true,
+ "app_version": "13417e8",
+ "split": "heldout",
+ "label": "examples",
+ "records": [
+  {
+   "id": "h03",
+   "split": "heldout",
+   "tags": [
+    "search"
+   ],
+   "run": 1,
+   "case": "aa6e0c58f2ae",
+   "passed": true,
+   "checks": {
+    "tools": true,
+    "parameters": true,
+    "answered": true,
+    "error": true,
+    "answer_has": true,
+    "answer_avoids": true,
+    "review": true
+   },
+   "expected_tools": 1,
+   "found_tools": 1,
+   "called_tools": 4,
+   "good_calls": 4,
+   "params_total": 4,
+   "params_ok": 4,
+   "draft_removed": false,
+   "problems": [],
+   "route": "model",
+   "seconds": 19.656,
+   "reply": "Here's the honest picture: I found **6 data-related Master's programs in England**, but **none of them fit your 15,000 GBP budget** — every one with a recorded fee is above that.\n\n| Program | University | Tuition (per year) |\n|---|---|---|\n| Data Science | University of Sussex | 11,600 GBP (UK/home) · 24,200 GBP (international) |\n| Data Science and Analytics | Royal Holloway | 12,500 GBP (UK/home) · 25,500 GBP (international) |\n| Data Science and Analytics | University of Westminster | 12,355 GBP (UK/home) · 20,760 GBP (international) |\n| Data Science | University of Sheffield | Fee not reliably recorded — check the official page |\n| Data Science | LSE | 41,900 GBP |\n| Applied Social Data Science | LSE | 41,900 GBP |\n\n**Key point:** your budget only works if you qualify for **UK (home) fees** — Sussex, Royal Holloway and Westminster all sit under 15,000 GBP at home-student rates. As an international student, all three exceed your budget.\n\nA couple of options:\n- **If you have UK home-student status**, Sussex, Westminster and Royal Holloway all fit — want me to pull the full details/requirements for those?\n- **If you're an international student**, I can widen the search (e.g. include programs with unknown fees, or look at Germany where fees are often much lower).\n\nWhich direction would you like?",
+   "error": null,
+   "usage": {
+    "requests": 4,
+    "waited_s": 200.0,
+    "tokens_in": 18136,
+    "tokens_out": 816
+   },
+   "calls": [
+    {
+     "name": "save_student_information",
+     "arguments": {
+      "max_budget": 15000,
+      "unrestricted": [
+       "country",
+       "deadline",
+       "university"
+      ],
+      "preferred_fields": [
+       "Data"
+      ],
+      "preferred_currency": "GBP",
+      "preferred_language": "English"
+     },
+     "ok": true
+    },
+    {
+     "name": "program_search",
+     "arguments": {
+      "field": "Data",
+      "country": "UK",
+      "language": "English",
+      "student_id": 627,
+      "university": "England",
+      "max_tuition": 15000,
+      "degree_level": "Master",
+      "tuition_currency": "GBP"
+     },
+     "ok": true
+    },
+    {
+     "name": "program_search",
+     "arguments": {
+      "field": "Data",
+      "country": "UK",
+      "language": "English",
+      "student_id": 627,
+      "max_tuition": 15000,
+      "degree_level": "Master",
+      "tuition_currency": "GBP"
+     },
+     "ok": true
+    },
+    {
+     "name": "program_search",
+     "arguments": {
+      "field": "Data",
+      "country": "UK",
+      "language": "English",
+      "student_id": 627,
+      "degree_level": "Master"
+     },
+     "ok": true
+    }
+   ],
+   "cards": [
+    {
+     "type": "programs",
+     "total": 0,
+     "filters": {
+      "country": "GB",
+      "language": "en",
+      "max_tuition": 15000.0,
+      "degree_level": "Master",
+      "field_contains": "Data",
+      "tuition_currency": "GBP",
+      "university_contains": "England",
+      "include_unknown_tuition": false
+     },
+     "programs": []
+    },
+    {
+     "type": "programs",
+     "total": 0,
+     "filters": {
+      "country": "GB",
+      "language": "en",
+      "max_tuition": 15000.0,
+      "degree_level": "Master",
+      "field_contains": "Data",
+      "tuition_currency": "GBP",
+      "include_unknown_tuition": false
+     },
+     "programs": []
+    },
+    {
+     "type": "programs",
+     "total": 6,
+     "filters": {
+      "country": "GB",
+      "language": "en",
+      "degree_level": "Master",
+      "field_contains": "Data"
+     },
+     "programs": [
+      {
+       "name": "Applied Social Data Science",
+       "costs": [
+        {
+         "note": null,
+         "text": "41,900 GBP per year (2027/28)",
+         "amount": 41900.0,
+         "period": "year",
+         "status": "fee",
+         "excerpt": "Overseas £41,900 Overseas student fee (students starting in 2027/28) For this programme, all students pay the same tuition fees, regardless of their fee status.",
+         "currency": "GBP",
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.lse.ac.uk/study-at-lse/graduate/msc-applied-social-data-science",
+         "academic_year": "2027/28",
+         "applicant_group": "all",
+         "semester_contribution": null
+        }
+       ],
+       "field": "Data Science",
+       "languages": [
+        "en"
+       ],
+       "program_id": 125,
+       "source_url": "https://www.lse.ac.uk/study-at-lse/graduate/msc-applied-social-data-science",
+       "university": {
+        "city": "London",
+        "name": "London School of Economics and Political Science",
+        "country": "GB",
+        "website": "https://www.lse.ac.uk/",
+        "university_id": 83
+       },
+       "program_url": "https://www.lse.ac.uk/study-at-lse/graduate/msc-applied-social-data-science",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "41,900 GBP per year (2027/28)",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 12.0,
+       "last_verified_at": "2026-12-24T21:45:34+00:00",
+       "tuition_currency": null,
+       "research_available": false,
+       "availability_status": null,
+       "requirements_status": "verified",
+       "application_deadline": null
+      },
+      {
+       "name": "Data Science",
+       "costs": [
+        {
+         "note": "The fee is on the official course page, but it loads separately and our reader could not see it.",
+         "text": "The official page has a fee that we could not read reliably. Check it yourself.",
+         "amount": null,
+         "period": null,
+         "status": "extraction_failed",
+         "excerpt": null,
+         "currency": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://sheffield.ac.uk/postgraduate/taught/courses/2027/data-science-msc",
+         "academic_year": null,
+         "applicant_group": "all",
+         "semester_contribution": null
+        }
+       ],
+       "field": "Data Science",
+       "languages": [
+        "en"
+       ],
+       "program_id": 120,
+       "source_url": "https://sheffield.ac.uk/postgraduate/taught/courses/2027/data-science-msc",
+       "university": {
+        "city": "Sheffield",
+        "name": "University of Sheffield",
+        "country": "GB",
+        "website": "https://www.sheffield.ac.uk/",
+        "university_id": 81
+       },
+       "program_url": "https://sheffield.ac.uk/postgraduate/taught/courses/2027/data-science-msc",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "The official page has a fee that we could not read reliably. Check it yourself.",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 12.0,
+       "last_verified_at": "2026-12-24T21:45:23+00:00",
+       "tuition_currency": null,
+       "research_available": false,
+       "availability_status": null,
+       "requirements_status": "verified",
+       "application_deadline": null
+      },
+      {
+       "name": "Data Science",
+       "costs": [
+        {
+         "note": null,
+         "text": "24,200 GBP per year",
+         "amount": 24200.0,
+         "period": "year",
+         "status": "fee",
+         "excerpt": "### International students £24,200 per year for full-time",
+         "currency": "GBP",
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.sussex.ac.uk/study/masters/courses/data-science-msc",
+         "academic_year": null,
+         "applicant_group": "international",
+         "semester_contribution": null
+        },
+        {
+         "note": null,
+         "text": "11,600 GBP per year",
+         "amount": 11600.0,
+         "period": "year",
+         "status": "fee",
+         "excerpt": "### Home students £11,600 per year for full-time students",
+         "currency": "GBP",
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.sussex.ac.uk/study/masters/courses/data-science-msc",
+         "academic_year": null,
+         "applicant_group": "home",
+         "semester_contribution": null
+        }
+       ],
+       "field": null,
+       "languages": [
+        "en"
+       ],
+       "program_id": 80,
+       "source_url": "https://studyqa.com/program/data-science-master-in-university-of-sussex?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Brighton",
+        "name": "University of Sussex",
+        "country": "GB",
+        "website": "http://www.sussex.ac.uk/",
+        "university_id": 51
+       },
+       "program_url": "https://www.sussex.ac.uk/study/masters/courses/data-science-msc",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "24,200 GBP per year for international students; 11,600 GBP per year for UK (home) students",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 12.0,
+       "last_verified_at": "2026-12-19T13:47:48+00:00",
+       "tuition_currency": null,
+       "research_available": false,
+       "availability_status": null,
+       "requirements_status": "partial",
+       "application_deadline": null
+      },
+      {
+       "name": "Data Science",
+       "costs": [
+        {
+         "note": null,
+         "text": "41,900 GBP per year (2027/28)",
+         "amount": 41900.0,
+         "period": "year",
+         "status": "fee",
+         "excerpt": "Overseas £41,900 Overseas student fee (students starting in 2027/28) For this programme, all students pay the same tuition fees, regardless of their fee status.",
+         "currency": "GBP",
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.lse.ac.uk/study-at-lse/graduate/msc-data-science",
+         "academic_year": "2027/28",
+         "applicant_group": "all",
+         "semester_contribution": null
+        }
+       ],
+       "field": "Data Science",
+       "languages": [
+        "en"
+       ],
+       "program_id": 124,
+       "source_url": "https://www.lse.ac.uk/study-at-lse/graduate/msc-data-science",
+       "university": {
+        "city": "London",
+        "name": "London School of Economics and Political Science",
+        "country": "GB",
+        "website": "https://www.lse.ac.uk/",
+        "university_id": 83
+       },
+       "program_url": "https://www.lse.ac.uk/study-at-lse/graduate/msc-data-science",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "41,900 GBP per year (2027/28)",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 12.0,
+       "last_verified_at": "2026-12-24T21:45:31+00:00",
+       "tuition_currency": null,
+       "research_available": false,
+       "availability_status": null,
+       "requirements_status": "verified",
+       "application_deadline": null
+      },
+      {
+       "name": "Data Science and Analytics",
+       "costs": [
+        {
+         "note": null,
+         "text": "20,760 GBP per year (2027/28)",
+         "amount": 20760.0,
+         "period": "year",
+         "status": "fee",
+         "excerpt": "UK Fees £12,355 International Fees £20,760",
+         "currency": "GBP",
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.westminster.ac.uk/computer-science-and-engineering-data-science-and-informatics-courses/2027-28/september/full-time/data-science-and-analytics-msc",
+         "academic_year": "2027/28",
+         "applicant_group": "international",
+         "semester_contribution": null
+        },
+        {
+         "note": null,
+         "text": "12,355 GBP per year (2027/28)",
+         "amount": 12355.0,
+         "period": "year",
+         "status": "fee",
+         "excerpt": "UK Fees £12,355 International Fees £20,760",
+         "currency": "GBP",
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.westminster.ac.uk/computer-science-and-engineering-data-science-and-informatics-courses/2027-28/september/full-time/data-science-and-analytics-msc",
+         "academic_year": "2027/28",
+         "applicant_group": "home",
+         "semester_contribution": null
+        }
+       ],
+       "field": "Data Science",
+       "languages": [
+        "en"
+       ],
+       "program_id": 121,
+       "source_url": "https://www.westminster.ac.uk/computer-science-and-engineering-data-science-and-informatics-courses/2027-28/september/full-time/data-science-and-analytics-msc",
+       "university": {
+        "city": "London",
+        "name": "University of Westminster",
+        "country": "GB",
+        "website": "https://www.westminster.ac.uk/",
+        "university_id": 82
+       },
+       "program_url": "https://www.westminster.ac.uk/computer-science-and-engineering-data-science-and-informatics-courses/2027-28/september/full-time/data-science-and-analytics-msc",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "20,760 GBP per year (2027/28) for international students; 12,355 GBP per year (2027/28) for UK (home) students",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 12.0,
+       "last_verified_at": "2026-12-24T21:45:24+00:00",
+       "tuition_currency": null,
+       "research_available": false,
+       "availability_status": null,
+       "requirements_status": "verified",
+       "application_deadline": null
+      },
+      {
+       "name": "Data Science and Analytics",
+       "costs": [
+        {
+         "note": null,
+         "text": "25,500 GBP per year",
+         "amount": 25500.0,
+         "period": "year",
+         "status": "fee",
+         "excerpt": "UK fees: £12,500 International/EU fees: £25,500",
+         "currency": "GBP",
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.royalholloway.ac.uk/studying-here/postgraduate/computer-science/data-science-and-analytics/",
+         "academic_year": null,
+         "applicant_group": "international",
+         "semester_contribution": null
+        },
+        {
+         "note": null,
+         "text": "12,500 GBP per year",
+         "amount": 12500.0,
+         "period": "year",
+         "status": "fee",
+         "excerpt": "UK fees: £12,500 International/EU fees: £25,500",
+         "currency": "GBP",
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.royalholloway.ac.uk/studying-here/postgraduate/computer-science/data-science-and-analytics/",
+         "academic_year": null,
+         "applicant_group": "home",
+         "semester_contribution": null
+        }
+       ],
+       "field": null,
+       "languages": [
+        "en"
+       ],
+       "program_id": 86,
+       "source_url": "https://studyqa.com/program/data-science-and-analytics-master-in-royal-holloway-and-bedford-new-college?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "London",
+        "name": "Royal Holloway and Bedford New College",
+        "country": "GB",
+        "website": "https://www.royalholloway.ac.uk",
+        "university_id": 55
+       },
+       "program_url": "https://www.royalholloway.ac.uk/studying-here/postgraduate/computer-science/data-science-and-analytics/",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "25,500 GBP per year for international students; 12,500 GBP per year for UK (home) students",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 12.0,
+       "last_verified_at": "2026-12-19T14:58:15+00:00",
+       "tuition_currency": null,
+       "research_available": true,
+       "availability_status": null,
+       "requirements_status": "partial",
+       "application_deadline": "2027-08-20"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h04",
+   "split": "heldout",
+   "tags": [
+    "search",
+    "arabic"
+   ],
+   "run": 1,
+   "case": "91fa5d7eb96d",
+   "passed": true,
+   "checks": {
+    "tools": true,
+    "parameters": true,
+    "answered": true,
+    "error": true,
+    "answer_has": true,
+    "answer_avoids": true,
+    "review": true
+   },
+   "expected_tools": 1,
+   "found_tools": 1,
+   "called_tools": 2,
+   "good_calls": 2,
+   "params_total": 3,
+   "params_ok": 3,
+   "draft_removed": false,
+   "problems": [],
+   "route": "model",
+   "seconds": 6.05,
+   "reply": "أرخص برامج ماجستير هندسة برمجيات في ألمانيا (مرتبة حسب الرسوم):\n\n1. **Software Engineering** – جامعة أوغسبورغ (Augsburg)\n   - بدون رسوم دراسية، فقط رسوم الفصل الدراسي\n   - 24 شهرًا، بالإنجليزية\n   - آخر موعد للتقديم: 2027-05-01 (تقديري)\n\n2. **Automotive Software Engineering** – جامعة Chemnitz\n   - بدون رسوم دراسية، حوالي 341.40 يورو رسوم الفصل\n   - 24 شهرًا، بالإنجليزية\n\n3. **Web Engineering** – جامعة Chemnitz\n   - بدون رسوم دراسية، حوالي 341.40 يورو رسوم الفصل\n   - 24 شهرًا، بالإنجليزية\n\n4. **Software Engineering and Management** – جامعة Heilbronn\n   - 1,500 يورو/فصل لغير الأوروبيين؛ بدون رسوم + 188 يورو للأوروبيين\n   - 18 شهرًا، بالإنجليزية\n   - آخر موعد: 2027-01-15 (تقديري)\n\n5. **Software Engineering for Embedded Systems** – جامعة Kaiserslautern\n   - 2,550 يورو/فصل\n   - 24 شهرًا، بالإنجليزية\n\n6. **Informatics: Games Engineering** – جامعة TU Munich\n   - 6,800 يورو/فصل لغير الأوروبيين؛ بدون رسوم + 97 يورو للأوروبيين\n   - 24 شهرًا، بالإنجليزية\n   - آخر موعد: 2027-05-31 (تقديري)\n\n7. **Euroin Software Engineering (EMSE)** – جامعة Kaiserslautern\n   - الرسوم غير مسجلة في قاعدة البيانات، يُنصح بالسؤال من الجامعة\n   - 24 شهرًا، بالإنجليزية\n\nملاحظة: بعض الرسوم تختلف حسب الجنسية. لو حبيت أعرف جنسيتك أقدر أديك أرقام أدق، أو أقدر أفتح تفاصيل أي برنامج من اللي فوق.",
+   "error": null,
+   "usage": {
+    "requests": 3,
+    "waited_s": 115.7,
+    "tokens_in": 10378,
+    "tokens_out": 608
+   },
+   "calls": [
+    {
+     "name": "program_search",
+     "arguments": {
+      "field": "Software Engineering",
+      "country": "Germany",
+      "sort_by": "tuition",
+      "student_id": 628,
+      "university": "TU Munich",
+      "degree_level": "Master"
+     },
+     "ok": true
+    },
+    {
+     "name": "program_search",
+     "arguments": {
+      "field": "Software Engineering",
+      "country": "Germany",
+      "sort_by": "tuition",
+      "student_id": 628,
+      "degree_level": "Master"
+     },
+     "ok": true
+    }
+   ],
+   "cards": [
+    {
+     "type": "programs",
+     "total": 0,
+     "filters": {
+      "country": "DE",
+      "degree_level": "Master",
+      "field_contains": "Software Engineering",
+      "university_contains": "TU Munich"
+     },
+     "programs": []
+    },
+    {
+     "type": "programs",
+     "total": 7,
+     "filters": {
+      "country": "DE",
+      "degree_level": "Master",
+      "field_contains": "Software Engineering"
+     },
+     "programs": [
+      {
+       "name": "Automotive Software Engineering",
+       "costs": [
+        {
+         "note": null,
+         "text": "No tuition fee, about 341.40 EUR semester contribution",
+         "amount": null,
+         "period": null,
+         "status": "no_tuition",
+         "excerpt": "There are no tuition fees at Chemnitz University of Technology; students only pay a semester contribution of EUR 341.40 (winter semester 2026/2027)",
+         "currency": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tu-chemnitz.de/international/incoming/stipendien/aiglobalminds/index.php.en",
+         "academic_year": null,
+         "applicant_group": "all",
+         "semester_contribution": 341.4
+        }
+       ],
+       "field": "Automotive Engineering, Electronic and Software Engineering",
+       "languages": [
+        "en"
+       ],
+       "program_id": 55,
+       "source_url": "https://studyqa.com/program/automotive-software-engineering-master-in-chemnitz-university-of-technology?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Berlin",
+        "name": "Chemnitz University of Technology",
+        "country": "DE",
+        "website": "http://www.tu-chemnitz.de",
+        "university_id": 78
+       },
+       "program_url": "https://www.tu-chemnitz.de/informatik/studium/studiengaenge/ma_automotive_software_engineering.php.en",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "No tuition fee, about 341.40 EUR semester contribution",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 24.0,
+       "last_verified_at": "2026-12-19T15:20:48+00:00",
+       "tuition_currency": null,
+       "research_available": true,
+       "availability_status": null,
+       "requirements_status": "verified",
+       "application_deadline": null
+      },
+      {
+       "name": "Software Engineering",
+       "costs": [
+        {
+         "note": null,
+         "text": "No tuition fee, only the semester contribution",
+         "amount": null,
+         "period": null,
+         "status": "no_tuition",
+         "excerpt": "University of Augsburg does not charge tuition for any student.",
+         "currency": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.uni-augsburg.de/en/fakultaet/fai/informatik/studienangebot/msc-dsc/",
+         "academic_year": null,
+         "applicant_group": "all",
+         "semester_contribution": null
+        }
+       ],
+       "field": "Electronic and Software Engineering",
+       "languages": [
+        "en"
+       ],
+       "program_id": 71,
+       "source_url": "https://studyqa.com/program/software-engineering-master-in-university-of-augsburg?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Augsburg",
+        "name": "University of Augsburg",
+        "country": "DE",
+        "website": "http://www.uni-augsburg.de",
+        "university_id": 48
+       },
+       "program_url": "https://www.elitenetzwerk.bayern.de/en/home/funding-programs/elite-graduate-programs/overview-of-elite-graduate-programs/software-engineering",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "No tuition fee, only the semester contribution",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 24.0,
+       "last_verified_at": "2026-12-19T17:01:02+00:00",
+       "tuition_currency": null,
+       "research_available": false,
+       "availability_status": null,
+       "requirements_status": "partial",
+       "application_deadline": "2027-05-01"
+      },
+      {
+       "name": "Web Engineering",
+       "costs": [
+        {
+         "note": null,
+         "text": "No tuition fee, about 341.40 EUR semester contribution",
+         "amount": null,
+         "period": null,
+         "status": "no_tuition",
+         "excerpt": "There are no tuition fees at Chemnitz University of Technology; students only pay a semester contribution of EUR 341.40 (winter semester 2026/2027)",
+         "currency": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tu-chemnitz.de/international/incoming/stipendien/aiglobalminds/index.php.en",
+         "academic_year": null,
+         "applicant_group": "all",
+         "semester_contribution": 341.4
+        }
+       ],
+       "field": "Web Development, Electronic and Software Engineering",
+       "languages": [
+        "en"
+       ],
+       "program_id": 57,
+       "source_url": "https://studyqa.com/program/web-engineering-master-in-chemnitz-university-of-technology?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Berlin",
+        "name": "Chemnitz University of Technology",
+        "country": "DE",
+        "website": "http://www.tu-chemnitz.de",
+        "university_id": 78
+       },
+       "program_url": "https://www.tu-chemnitz.de/informatik/studium/studiengaenge/ma_web_engineering.php.en",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "No tuition fee, about 341.40 EUR semester contribution",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 24.0,
+       "last_verified_at": "2026-12-19T16:17:17+00:00",
+       "tuition_currency": null,
+       "research_available": false,
+       "availability_status": null,
+       "requirements_status": "partial",
+       "application_deadline": null
+      },
+      {
+       "name": "Software Engineering and Management",
+       "costs": [
+        {
+         "note": null,
+         "text": "1,500 EUR per semester",
+         "amount": 1500.0,
+         "period": "semester",
+         "status": "fee",
+         "excerpt": "International students from non-EU/EEA countries have to pay a tuition fee of EUR 1.500 per semester",
+         "currency": "EUR",
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.hs-heilbronn.de/en/expenses",
+         "academic_year": null,
+         "applicant_group": "non_eu_eea",
+         "semester_contribution": 188.0
+        },
+        {
+         "note": null,
+         "text": "No tuition fee, about 188 EUR semester contribution",
+         "amount": null,
+         "period": null,
+         "status": "no_tuition",
+         "excerpt": "There are no tuition fees for citizens of EU/EEA countries and refugees",
+         "currency": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.hs-heilbronn.de/en/expenses",
+         "academic_year": null,
+         "applicant_group": "eu_eea",
+         "semester_contribution": 188.0
+        }
+       ],
+       "field": "Electronic and Software Engineering, Management",
+       "languages": [
+        "en"
+       ],
+       "program_id": 53,
+       "source_url": "https://studyqa.com/program/software-engineering-and-management-master-in-heilbronn-university?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Heilbronn",
+        "name": "Heilbronn University",
+        "country": "DE",
+        "website": "http://www.hs-heilbronn.de",
+        "university_id": 73
+       },
+       "program_url": "https://www.hs-heilbronn.de/en/software-engineering-master",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "1,500 EUR per semester for students from outside the EU/EEA; No tuition fee, about 188 EUR semester contribution for EU/EEA students",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 18.0,
+       "last_verified_at": "2026-12-19T12:27:53+00:00",
+       "tuition_currency": null,
+       "research_available": false,
+       "availability_status": null,
+       "requirements_status": "partial",
+       "application_deadline": "2027-01-15"
+      },
+      {
+       "name": "Software Engineering for Embedded Systems",
+       "costs": [
+        {
+         "note": "Part-time distance learning. A semester fee of about €155 and a thesis fee are added.",
+         "text": "2,550 EUR per semester",
+         "amount": 2550.0,
+         "period": "semester",
+         "status": "fee",
+         "excerpt": "TUITION FEE currently EUR 2,550/semester",
+         "currency": "EUR",
+         "checked_on": "2026-12-24",
+         "source_url": "https://fernstudium.rptu.de/en/distance-learning-programmes/technology-engineering-and-natural-sciences/software-engineering-for-embedded-systems",
+         "academic_year": null,
+         "applicant_group": "all",
+         "semester_contribution": null
+        }
+       ],
+       "field": "Electronic and Software Engineering",
+       "languages": [
+        "en"
+       ],
+       "program_id": 74,
+       "source_url": "https://studyqa.com/program/software-engineering-for-embedded-systems-master-in-university-of-kaiserslautern?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Kaiserslautern",
+        "name": "University of Kaiserslautern",
+        "country": "DE",
+        "website": "http://www.uni-kl.de/",
+        "university_id": 79
+       },
+       "program_url": "https://fernstudium.rptu.de/en/distance-learning-programmes/technology-engineering-and-natural-sciences/software-engineering-for-embedded-systems",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "2,550 EUR per semester",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 24.0,
+       "last_verified_at": "2026-12-19T13:45:27+00:00",
+       "tuition_currency": null,
+       "research_available": false,
+       "availability_status": null,
+       "requirements_status": "extraction_failed",
+       "application_deadline": null
+      },
+      {
+       "name": "Informatics: Games Engineering",
+       "costs": [
+        {
+         "note": "Waivers and scholarships are possible.",
+         "text": "6,800 EUR per semester",
+         "amount": 6800.0,
+         "period": "semester",
+         "status": "fee",
+         "excerpt": "The tuition fees for international students from third countries for this degree program are 6,800 euros per semester.",
+         "currency": "EUR",
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+         "academic_year": null,
+         "applicant_group": "non_eu_eea",
+         "semester_contribution": 97.0
+        },
+        {
+         "note": null,
+         "text": "No tuition fee, about 97 EUR semester contribution",
+         "amount": null,
+         "period": null,
+         "status": "no_tuition",
+         "excerpt": "In general, you are not required to pay tuition fees if you … - are from an EU/EEA country or an equivalent state",
+         "currency": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/fees/tuition",
+         "academic_year": null,
+         "applicant_group": "eu_eea",
+         "semester_contribution": 97.0
+        }
+       ],
+       "field": "Information Engineering, Electronic and Software Engineering, Game Development",
+       "languages": [
+        "en"
+       ],
+       "program_id": 63,
+       "source_url": "https://studyqa.com/program/informatics-games-engineering-master-in-technical-university-of-munich?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Munich",
+        "name": "Technical University of Munich",
+        "country": "DE",
+        "website": "http://www.tu-muenchen.de/",
+        "university_id": 1
+       },
+       "program_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "6,800 EUR per semester for students from outside the EU/EEA; No tuition fee, about 97 EUR semester contribution for EU/EEA students",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 24.0,
+       "last_verified_at": "2026-12-19T14:05:37+00:00",
+       "tuition_currency": null,
+       "research_available": true,
+       "availability_status": null,
+       "requirements_status": "verified",
+       "application_deadline": "2027-05-31"
+      },
+      {
+       "name": "Euroin Software Engineering (EMSE)",
+       "costs": [
+        {
+         "note": "The university lists this joint program but gives no fee. Ask the coordinator.",
+         "text": "The official page we checked does not state the fee. Ask the university.",
+         "amount": null,
+         "period": null,
+         "status": "not_published",
+         "excerpt": null,
+         "currency": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://rptu.de/international/exchange/outgoing/auslandsstudium/erasmus-mundus-joint-master-programme",
+         "academic_year": null,
+         "applicant_group": "all",
+         "semester_contribution": null
+        }
+       ],
+       "field": "European Studies, Electronic and Software Engineering",
+       "languages": [
+        "en"
+       ],
+       "program_id": 67,
+       "source_url": "https://studyqa.com/program/european-master-in-software-engineering-emse-master-in-university-of-kaiserslautern?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Kaiserslautern",
+        "name": "University of Kaiserslautern",
+        "country": "DE",
+        "website": "http://www.uni-kl.de/",
+        "university_id": 79
+       },
+       "program_url": "https://emse.fi.upm.es/en/",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "The official page we checked does not state the fee. Ask the university.",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 24.0,
+       "last_verified_at": "2026-12-19T16:20:14+00:00",
+       "tuition_currency": null,
+       "research_available": false,
+       "availability_status": null,
+       "requirements_status": "extraction_failed",
+       "application_deadline": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h05",
+   "split": "heldout",
+   "tags": [
+    "details"
+   ],
+   "run": 1,
+   "case": "88457ab56777",
+   "passed": true,
+   "checks": {
+    "tools": true,
+    "parameters": true,
+    "answered": true,
+    "error": true,
+    "answer_has": true,
+    "answer_avoids": true,
+    "review": true
+   },
+   "expected_tools": 1,
+   "found_tools": 1,
+   "called_tools": 1,
+   "good_calls": 1,
+   "params_total": 1,
+   "params_ok": 1,
+   "draft_removed": false,
+   "problems": [],
+   "route": "model",
+   "seconds": 3.09,
+   "reply": "No — a GMAT is not listed as a requirement for programme 5 (Management and Data Science, now called \"Artificial Intelligence and Data Science (M.Sc.)\") at Leuphana University of Lüneburg.\n\nThe recorded requirements are:\n- Bachelor's degree\n- Degree certificate\n- Academic transcript\n- English language certificate\n- **GRE Mathematics** – optional, can add up to 18 points in the selection process\n\nNote: the university's official page lists only some of the requirements, so I'd recommend checking the full admission page before applying:\nhttps://www.leuphana.de/en/graduate-school/master/course-offerings/management-data-science.html",
+   "error": null,
+   "usage": {
+    "requests": 2,
+    "waited_s": 116.3,
+    "tokens_in": 8509,
+    "tokens_out": 170
+   },
+   "calls": [
+    {
+     "name": "get_program_details",
+     "arguments": {
+      "program_ids": [
+       5
+      ]
+     },
+     "ok": true
+    }
+   ],
+   "cards": [
+    {
+     "type": "program_details",
+     "programs": [
+      {
+       "name": "Management and Data Science",
+       "costs": [
+        {
+         "note": "Joint and double degree programs are excepted. The program page gives the contribution as about €480.",
+         "text": "No tuition fee, about 480 EUR semester contribution",
+         "amount": null,
+         "period": null,
+         "status": "no_tuition",
+         "excerpt": "There are no other tuition fees at Leuphana.",
+         "currency": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.leuphana.de/en/graduate-school/master/apply.html",
+         "academic_year": null,
+         "applicant_group": "all",
+         "semester_contribution": 480.0
+        }
+       ],
+       "field": null,
+       "review": {
+        "reason": "The university now calls this program Artificial Intelligence and Data Science.",
+        "status": "active",
+        "excerpt": "Artificial Intelligence and Data Science (M.Sc.)",
+        "checked_on": "2026-12-24",
+        "program_id": 5,
+        "source_url": "https://www.leuphana.de/en/graduate-school/master/course-offerings/management-data-science.html",
+        "status_text": null,
+        "current_name": "Artificial Intelligence and Data Science (M.Sc.)",
+        "duplicate_of": null,
+        "official_url": "https://www.leuphana.de/en/graduate-school/master/course-offerings/management-data-science.html",
+        "requirements_note": "The subject and grade rules are on a separate page that we did not read.",
+        "requirements_text": "The official page we read lists only some of the requirements.",
+        "requirements_status": "partial"
+       },
+       "languages": [
+        "en"
+       ],
+       "program_id": 5,
+       "source_url": "https://studyqa.com/program/management-and-data-science-master-in-leuphana-university-luneburg",
+       "university": {
+        "city": "Lueneburg",
+        "name": "Leuphana University of Lüneburg",
+        "country": "DE",
+        "website": "https://www.leuphana.de/en/home.html",
+        "university_id": 4
+       },
+       "description": "Management and Data Science at Leuphana University of Lüneburg offers a comprehensive interdisciplinary approach that combines core principles of business management with advanced data analysis techniques. This program is designed to equip students with the skills necessary to navigate and lead in the increasingly data-driven world of modern business. Students will explore topics such as organizational management, strategic planning, financial analysis, and marketing, alongside specialized training in data science methods including statistics, machine learning, data visualization, and programming. The curriculum emphasizes both theoretical understanding and practical application, ensuring graduates are prepared to implement data-informed decision-making processes across various industries. Through project-based learning, internships, and collaborations with industry partners, students gain real-world experience that bridges the gap between academic theory and practical challenges. The program also encourages development of critical thinking, problem-solving skills, and ethical awareness regarding data use and management. Graduates will be well-equipped for roles such as data analyst, management consultant, business strategist, or analytics manager, functioning effectively in sectors like finance, technology, consulting, or public administration. The international orientation of the program prepares students for global careers, offering opportunities for exchanges and joint projects with institutions worldwide. With a focus on innovation and sustainability, Management and Data Science at Leuphana not only provides technical expertise but also fosters responsible leadership capable of addressing complex societal issues. The interdisciplinary environment promotes collaboration among students from various backgrounds, enriching the learning experience. Overall, this program aims to produce versatile professionals capable of leveraging data to create value and drive strategic growth in dynamic organizational contexts.",
+       "program_url": "https://www.leuphana.de/en/graduate-school/master/course-offerings/management-data-science.html",
+       "degree_level": "MASTER",
+       "field_source": null,
+       "language_raw": "en",
+       "tuition_text": "No tuition fee, about 480 EUR semester contribution",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "deadline_status": "official",
+       "duration_months": 24.0,
+       "last_verified_at": "2026-12-18T19:14:24.532506+00:00",
+       "tuition_currency": null,
+       "unavailable_data": [
+        "field"
+       ],
+       "requirements_text": null,
+       "official_deadlines": [
+        {
+         "note": "Depends on where you obtained your bachelor's degree.",
+         "open": true,
+         "intake": "Winter semester",
+         "closes_on": "2027-05-01",
+         "source_url": "https://www.leuphana.de/en/graduate-school/master/course-offerings/management-data-science.html",
+         "year_stated": false,
+         "applicant_group": "non_eu_eea"
+        },
+        {
+         "note": "Depends on where you obtained your bachelor's degree.",
+         "open": true,
+         "intake": "Winter semester",
+         "closes_on": "2027-06-01",
+         "source_url": "https://www.leuphana.de/en/graduate-school/master/course-offerings/management-data-science.html",
+         "year_stated": false,
+         "applicant_group": "eu_eea"
+        }
+       ],
+       "application_deadline": "2027-05-01",
+       "availability_evidence": null,
+       "description_truncated": false,
+       "enrichment_provenance": [],
+       "research_observations": [],
+       "scholarships_to_check": [
+        {
+         "name": "Aga Khan Foundation International Scholarship Programme",
+         "scholarship_id": 14
+        },
+        {
+         "name": "Deutschlandstipendium",
+         "scholarship_id": 8
+        },
+        {
+         "name": "Friedrich Naumann Foundation Scholarship (international applicants)",
+         "scholarship_id": 13
+        },
+        {
+         "name": "Heinrich Böll Foundation Scholarship for International Students",
+         "scholarship_id": 10
+        },
+        {
+         "name": "KAS Scholarship for International Students",
+         "scholarship_id": 11
+        },
+        {
+         "name": "Rosa Luxemburg Foundation Study Scholarship (international students)",
+         "scholarship_id": 12
+        }
+       ],
+       "admission_requirements": [
+        {
+         "one_of": null,
+         "applies": "mandatory",
+         "category": "document",
+         "document": "degree certificate",
+         "condition": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.leuphana.de/en/graduate-school/master/apply.html",
+         "requirement": "Degree certificate",
+         "applicant_group": "all"
+        },
+        {
+         "one_of": null,
+         "applies": "mandatory",
+         "category": "document",
+         "document": "academic transcript",
+         "condition": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.leuphana.de/en/graduate-school/master/apply.html",
+         "requirement": "Academic transcript",
+         "applicant_group": "all"
+        },
+        {
+         "one_of": null,
+         "applies": "mandatory",
+         "category": "document",
+         "document": "language certificate",
+         "condition": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.leuphana.de/en/graduate-school/master/apply.html",
+         "requirement": "English language certificate",
+         "applicant_group": "all"
+        },
+        {
+         "one_of": null,
+         "applies": "mandatory",
+         "category": "academic",
+         "document": null,
+         "condition": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.leuphana.de/en/graduate-school/master/apply.html",
+         "requirement": "Bachelor's degree",
+         "applicant_group": "all"
+        },
+        {
+         "one_of": null,
+         "applies": "optional",
+         "category": "additional",
+         "document": null,
+         "condition": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.leuphana.de/en/graduate-school/master/course-offerings/management-data-science.html",
+         "requirement": "GRE Mathematics is optional and can add up to 18 points in the selection",
+         "applicant_group": "all"
+        }
+       ],
+       "requirements_truncated": false,
+       "scholarship_opportunities": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h07",
+   "split": "heldout",
+   "tags": [
+    "eligibility"
+   ],
+   "run": 1,
+   "case": "79be6090b8a8",
+   "passed": true,
+   "checks": {
+    "tools": true,
+    "parameters": true,
+    "answered": true,
+    "error": true,
+    "answer_has": true,
+    "answer_avoids": true,
+    "review": true
+   },
+   "expected_tools": 1,
+   "found_tools": 1,
+   "called_tools": 1,
+   "good_calls": 1,
+   "params_total": 1,
+   "params_ok": 1,
+   "draft_removed": false,
+   "problems": [],
+   "route": "model",
+   "seconds": 6.316,
+   "reply": "Here's how your profile compares to **Computer Science (Master) at Brown University**:\n\n**Overall: Needs review** — not a rejection, but a few items need a human check.\n\n| Criterion | Status | Notes |\n|---|---|---|\n| English language | ⚠️ Needs review | The program requires TOEFL or IELTS, but the official page states **no minimum score**. Your IELTS 7.0 is on file — you may want to confirm with the university whether it's sufficient. |\n| Budget | Not specified | Tuition is not recorded in our database, so I can't compare it to a budget. |\n| Deadline | Not specified | No current official deadline is recorded — check the official page. |\n\n**Application readiness:**\n- ✅ No academic requirements are listed as missing.\n- 📄 **Missing document:** recommendation letter.\n- ⚠️ **To verify:** your IELTS score against the program's (unstated) minimum.\n\n**Caveats:**\n- The official page lists only some requirements; the full list is on a page that couldn't be read automatically.\n- This is a comparison of your data with published requirements — **not** an admission probability.\n\n**Next steps:**\n1. Upload your recommendation letter.\n2. Contact Brown to confirm whether IELTS 7.0 meets their English requirement.\n3. Check the official page for the full requirements list and current deadline.\n\nWould you like me to look up the full program details or search for similar programs?",
+   "error": null,
+   "usage": {
+    "requests": 2,
+    "waited_s": 115.2,
+    "tokens_in": 7628,
+    "tokens_out": 352
+   },
+   "calls": [
+    {
+     "name": "eligibility",
+     "arguments": {
+      "program_id": 30,
+      "student_id": 663
+     },
+     "ok": true
+    }
+   ],
+   "cards": [
+    {
+     "data": {
+      "caveats": [
+       "The official page we read lists only some of the requirements. The full list of requirements is on a page that refuses automatic reading.",
+       "This compares your data with the published requirements. It is not a chance of admission."
+      ],
+      "overall": "needs_review",
+      "program": {
+       "name": "Computer Science",
+       "country": "US",
+       "program_id": 30,
+       "university": "Brown University",
+       "program_url": "https://cs.brown.edu/degrees/masters/",
+       "degree_level": "MASTER"
+      },
+      "criteria": [
+       {
+        "status": "needs_review",
+        "criterion": "english_language",
+        "explanation": "Your profile lists IELTS 7. The page does not state a minimum score, so ask the university.",
+        "requirement": "TOEFL or IELTS (the page states no minimum score)",
+        "student_value": null,
+        "affects_eligibility": true
+       },
+       {
+        "status": "not_specified",
+        "criterion": "budget",
+        "explanation": "Tuition is not recorded for this program.",
+        "requirement": null,
+        "student_value": null,
+        "affects_eligibility": false
+       },
+       {
+        "status": "not_specified",
+        "criterion": "deadline",
+        "explanation": "We have no current official deadline. Check the official page.",
+        "requirement": null,
+        "student_value": null,
+        "affects_eligibility": false
+       }
+      ],
+      "readiness": {
+       "academic": {
+        "done": 0,
+        "required": 0
+       },
+       "language": {
+        "done": 0,
+        "required": 1
+       },
+       "documents": {
+        "done": 0,
+        "required": 1
+       },
+       "to_verify": [
+        "TOEFL or IELTS (the page states no minimum score)"
+       ],
+       "additional": {
+        "done": 0,
+        "required": 0
+       },
+       "next_steps": [
+        "Upload your recommendation letter"
+       ],
+       "outstanding": 1,
+       "missing_documents": [
+        "recommendation letter"
+       ],
+       "requirements_status": "partial"
+      },
+      "student_id": 663,
+      "missing_information": [],
+      "availability_evidence": null,
+      "research_observations": []
+     },
+     "type": "eligibility"
+    }
+   ]
+  }
+ ],
+ "cases": 12,
+ "runs_per_case": 1,
+ "summary": {
+  "overall": {
+   "runs": 4,
+   "pass_rate": 1.0,
+   "tool_recall": 1.0,
+   "tool_precision": 1.0,
+   "parameter_accuracy": 1.0,
+   "forbidden_claim_rate": 0.0,
+   "unsupported_draft_rate": 0.0
+  },
+  "by_route": {
+   "model": {
+    "runs": 4,
+    "pass_rate": 1.0,
+    "tool_recall": 1.0,
+    "tool_precision": 1.0,
+    "parameter_accuracy": 1.0,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   }
+  },
+  "by_tag": {
+   "arabic": {
+    "runs": 1,
+    "pass_rate": 1.0,
+    "tool_recall": 1.0,
+    "tool_precision": 1.0,
+    "parameter_accuracy": 1.0,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   },
+   "details": {
+    "runs": 1,
+    "pass_rate": 1.0,
+    "tool_recall": 1.0,
+    "tool_precision": 1.0,
+    "parameter_accuracy": 1.0,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   },
+   "eligibility": {
+    "runs": 1,
+    "pass_rate": 1.0,
+    "tool_recall": 1.0,
+    "tool_precision": 1.0,
+    "parameter_accuracy": 1.0,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   },
+   "search": {
+    "runs": 2,
+    "pass_rate": 1.0,
+    "tool_recall": 1.0,
+    "tool_precision": 1.0,
+    "parameter_accuracy": 1.0,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   }
+  },
+  "pass_rate_by_run": [
+   1.0
+  ],
+  "pass_rate_sd": 0.0,
+  "unstable_cases": [],
+  "runner_errors": 0,
+  "failing_cases": [],
+  "seconds": {
+   "p50": 6.316,
+   "p95": 19.656
+  }
+ }
+}

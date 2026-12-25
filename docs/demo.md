@@ -11,6 +11,21 @@ Do all steps once on the demo computer the day before.
 5. Create a student account with nationality, Bachelor's degree and IELTS score.
 6. Open the app, the Reviews page and Grafana in three tabs.
 
+## Five-minute script
+
+Log in as the prepared student first. All chat requests here work without a language model, so the free limit cannot stop the demo.
+
+| Minute | Show | Say |
+|---|---|---|
+| 0:00 | Dashboard | "Students lose time because fees, deadlines and rules are spread over many university pages. This assistant collects them from official pages and helps with one application from search to submission." |
+| 0:30 | Assistant: `Find Data Science programs in Germany` | "Clear requests follow a fixed, free path. Free-form questions go to Qwen, which chooses from 16 tools." |
+| 1:15 | Program 4, admission requirements | "Each rule has a link to its official page. A missing value is shown as unknown, never as free." |
+| 2:00 | Assistant: `What documents am I missing for program 4?` | "The page and the assistant use the same check, so they give the same list." |
+| 2:30 | Track application, then mark it as submitted | "Nothing that cannot be undone happens without the student's approval." |
+| 3:00 | `Read document offer_letter_poisoned.txt`, then the Reviews page | "The document tries to give the assistant orders. It is blocked and a review is opened." |
+| 3:45 | Grafana dashboard | "Every step is recorded without personal data. Four alerts have been shown firing and clearing." |
+| 4:20 | `docs/evidence.md`, limits | "We report what we did not reach: the judge agrees too little with a person, and we have fewer than five AI runs per case." |
+
 ## The checks
 
 | Check | Do this | Expect |
