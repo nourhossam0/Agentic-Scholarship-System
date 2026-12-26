@@ -170,6 +170,7 @@ Repeat: `python scripts/reproduce_metrics.py fixes`, `prompt-v3`, `local-fixes` 
 
 - A program name with its university works like a number ("Informatics at TUM"). A name that fits two programs is not guessed.
 - The conversation remembers the program under discussion. "Do I match it?", "I want to apply" and "what is missing?" use the same check as the program page.
+- After a second conversation, in which "what is the deadline of this program" was answered with "which program?": questions about the deadline, language, fee or length of the program under discussion are answered from the record, without a model. The program is kept until another one is discussed. "I want a Master's in ... in ..." is a search on the fixed path.
 - A GPA or test score that is not recorded, and talk about usual thresholds, is removed like an invented fee.
 
 **Checked:** `tests/test_names.py`, written from that conversation, and the same questions again in the running app. The cases d17 and h07 now follow the fixed path and pass. **Not checked:** the 70 cases with a model on this version.
@@ -242,8 +243,9 @@ Submitting, withdrawing and deleting always need approval. After the assistant h
 | Most disguised attacks passed the input guard | It only looked for plain English, Arabic and German phrases | Undo common disguises, and hold all changes after a document was read | `python -m evals.redteam --no-model` |
 | New attacks passed the improved guard every time (48 of 48) | The guard only compared text with known phrases, and our own test set used similar phrases | Refuse text that was hidden on purpose, whatever it says; measure on attacks written before the change | `python -m evals.redteam_deepteam` |
 | The app stopped when the simulator started | Each password hash needs 64 MB and nothing limited how many ran at once, so ten sign-ups together used all memory | At most two at a time; peak memory 386 of 768 MB after the fix, and the container restarts after a crash | `tests/test_trust.py`, `docker compose run --rm --no-deps simulator` |
+| The assistant asked "which program?" after a few other messages | Only two earlier turns reach the model, and simple facts were left to the model | The program is saved with the conversation, and its facts are read from the record ([decision 2f](#2f-names-and-this-program-in-the-chat)) | `tests/test_names.py` |
 | The assistant invented a program number and a minimum GPA | Program numbers from earlier turns were not kept, and the fact check did not look at scores | See [decision 2f](#2f-names-and-this-program-in-the-chat) | `tests/test_names.py` |
-| The first test user could not easily find "Track application" | It was the last of four pale buttons, and the empty Applications page led nowhere | First button in the main colour, a "Find a program" link, a heading above the status buttons. Not yet confirmed by a second user | [User test](user_test.md) |
+| The first test user could not easily find "Track application" | It was the last of four pale buttons, and the empty Applications page led nowhere | First button in the main colour, a "Find a program" link, a heading above the status buttons. The third tester found the button; how easily is not recorded | [User test](user_test.md) |
 
 ## 9. The judge
 

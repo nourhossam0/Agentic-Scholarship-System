@@ -56,7 +56,7 @@ _COMPLEX = re.compile(
 
 _EVERYDAY = re.compile(
     r"(?:please )?(?:(?:can|could|would) you )?(?:please )?"
-    r"(?:tell me(?: about)?|(?:show|give|get|find) me|do you have|have you got|are there|is there|show|find|list|(?=any ))\s*"
+    r"(?:tell me(?: about)?|(?:show|give|get|find) me|do you have|have you got|are there|is there|show|find|list|(?:i want|i need|i'?m looking for|i am looking for|i would like)(?= (?:an? |my )?(?:master|msc|bachelor|phd))|(?=any ))\s*"
     r"(?:(?:a|an|any|some|all(?: the)?) )?(?=\S)", re.I)
 
 
@@ -203,6 +203,30 @@ def program_plan(line: str, focus: int | None = None) -> dict | None:
     if not ids and focus and _STILL_OPEN.fullmatch(line):
         return plan("application_readiness", {"program_ids": [focus]})
     return None
+
+
+_FACTS = {"deadline": r"\b(?:deadlines?|closing date|close[sd]?|last day|apply by)\b", "language": r"\b(?:english|german|languages?|ielts|toefl)\b",
+          "tuition": r"\b(?:tuition|fees?|costs?|price|expensive)\b", "duration": r"\b(?:duration|how long|how many (?:years|semesters|months))\b"}
+_ASKS = re.compile(r"\b(?:what|what's|whats|which|when|how much|how long|how many|tell me|show me)\b", re.I)
+_OTHER_TOPIC = re.compile(r"\b(?:scholarships?|funding|applications?|visa|if|instead|lower|higher|another|compar\w*|than|programs)\b", re.I)
+_SHORT_FACT = re.compile(r"(?:(?:ok|okay|and|so) )?(?:what is|what's|whats|what are|when is|when's|tell me|show me|how much is|how much are|and) (?:the |its )?(?:application )?"
+                         r"(?:deadlines?|tuition(?: fees?)?|fees?|costs?|price|duration|(?:english |german )?(?:language )?(?:requirements?|level)|languages?)(?: for it| of it)?|"
+                         r"how long (?:is|does) it(?: take)?|how much does it cost|when does it close", re.I)
+
+
+def fact_plan(line: str, focus: int | None = None) -> dict | None:
+    """The deadline, language rule, fee or length of one known program, answered from the record without a model.
+    With a name or "this program" the line holds "program N". Without either, only a short question such as "what is the deadline?" means the focus."""
+    line = " ".join(plain_characters(line).split()).rstrip("!?.؟ ")
+    facts = [name for name, words in _FACTS.items() if re.search(words, line, re.I)]
+    ids = set(re.findall(r"\bprogram #?(\d{1,9})\b", line, re.I))
+    if len(line) > 200 or not facts:
+        return None
+    if ids:
+        number = int(ids.pop()) if len(ids) == 1 and _ASKS.search(line) and not _OTHER_TOPIC.search(line) else None
+    else:
+        number = focus if _SHORT_FACT.fullmatch(line) else None
+    return {"tool": "get_program_details", "arguments": {"program_ids": [number]}, "eligibility_count": None, "facts": facts} if number else None
 
 
 def scholarship_plan(text: str) -> dict | None:

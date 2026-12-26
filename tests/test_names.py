@@ -74,3 +74,40 @@ def test_invented_scores_and_usual_thresholds_are_removed():
     assert bad("Most such programs expect a GPA of 3.0 or higher.") and bad("You need an IELTS of 6.5.")
     assert bad("Your GPA is below typical thresholds for competitive programs.")
     assert not bad("IELTS 5.5 is needed. Your GPA is 2.64 on a 4.0 scale.") and not bad("The page states no minimum GPA.")
+
+
+# A second real conversation: after an application and a CV, "what is the deadline of this program" was answered with "which program?".
+GOETTINGEN = {"id": 10, "name": "Applied Computer Science"}
+
+
+def facts(text, focus=GOETTINGEN):
+    named = names.with_numbers(text, [], focus)
+    found = intent.fact_plan(named or text, None if named else (focus or {}).get("id"))
+    return found and (found["arguments"]["program_ids"], found["facts"])
+
+
+@pytest.mark.parametrize("text, asked", [
+    ("what is the deadline of this program", ["deadline"]), ("what is the deadline?", ["deadline"]), ("How much does it cost?", ["tuition"]),
+    ("when does this program close?", ["deadline"]), ("what is the tuition and the deadline for it?", ["deadline", "tuition"]),
+    ("i would like to apply to this program Applied Computer Science University of Göttingen · Germany , what is the requires English level for it ?", ["language"]),
+])
+def test_facts_of_the_program_under_discussion(monkeypatch, text, asked):
+    monkeypatch.setattr(names, "catalogue", lambda: [(10, "Applied Computer Science", "University of Göttingen")])
+    assert facts(text) == ([10], asked)
+
+
+@pytest.mark.parametrize("text", ["what is the deadline for the Chevening scholarship", "which programs have the lowest tuition", "how long does a visa take",
+                                  "Which deadlines are coming up for my applications?", "is there another program with a lower fee than this program"])
+def test_other_fact_questions_are_not_captured(monkeypatch, text):
+    monkeypatch.setattr(names, "catalogue", lambda: [])
+    assert facts(text) is None
+
+
+def test_no_fact_without_a_program(monkeypatch):
+    monkeypatch.setattr(names, "catalogue", lambda: [])
+    assert facts("what is the deadline?", None) is None
+
+
+def test_i_want_is_a_search():
+    assert intent.search_plan("I want a Master's in Computer Science in Germany", None)["arguments"] == {
+        "country": "DE", "field": "computer science", "degree_level": intent.normalize_degree_level("master"), "limit": 10}

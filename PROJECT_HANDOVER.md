@@ -814,7 +814,7 @@ State on Saturday 26 December 2026, evening. Sections 1 to 13 describe 24 Decemb
 |---|---|---|---|
 | 1 | Submit the PDF report and the zip, both in `outputs/submission/` (not in Git because the PDF has student numbers) | The user, before 23:00 on 26 December | Submitted |
 | 2 | Granite 4 micro on the colleague's laptop: 70 cases, 5 runs, commit `7e38bbc`, prompt v3, `OLLAMA_SEED=random`. Same code and data as the finished Qwen3 4B run | Colleague | Result file committed, table in `docs/decisions.md` and the report filled. Until then the comparison of hosted models counts |
-| 3 | Three more user tests | Real people | Rows added to `docs/user_test.md` |
+| 3 | Two more user tests | Real people | Rows added to `docs/user_test.md` |
 | 4 | Correct the city of three universities (Chemnitz University of Technology, Karlsruhe Institute of Technology, University of Freiburg) in a new migration; check University of California and Royal Holloway | Official link and excerpt, backup, the user's approval | Applied to the live and the Docker database |
 | 5 | Demo with `LLM_RESERVE_SHARE=0` (step 7 in `docs/demo.md`) | Docker Desktop open, app and monitoring running | Shown |
 

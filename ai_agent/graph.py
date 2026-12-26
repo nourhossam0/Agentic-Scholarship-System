@@ -312,10 +312,11 @@ def _discussed(results: list[dict]) -> dict:
     """The programs that this turn showed, so that the next message can say "this program" or use a name."""
     out: dict = {}
     for r in results:
-        if not r["ok"] or r["name"] not in {"program_search", "program_comparison", "get_program_details", "application_readiness", "eligibility"}:
+        if not r["ok"] or r["name"] not in {"program_search", "program_comparison", "get_program_details", "application_readiness", "eligibility",
+                                             "create_application", "get_application_status"}:
             continue
         data = r.get("data") or {}
-        rows = [data["program"]] if r["name"] == "eligibility" and data.get("program") else data.get("programs") or []
+        rows = [data["program"]] if data.get("program") else data.get("programs") or []
         rows = [{"id": p["program_id"], "name": p["name"]} for p in rows if isinstance(p, dict) and p.get("program_id") and p.get("name")]
         if len(rows) == 1:
             out["focus"] = rows[0]
@@ -339,6 +340,38 @@ def _eligibility_text(data: dict, request: str = "") -> str:
     return "\n\n".join(lines + data.get("caveats", []))
 
 
+_GROUPS = {"eu_eea": "EU/EEA applicants", "non_eu_eea": "applicants from outside the EU/EEA", "home": "home students", "international": "international students"}
+
+
+def _facts_text(p: dict, facts: list[str]) -> str:
+    """The recorded value of each fact that was asked for, with its official page. What is not recorded is said plainly."""
+    link = p.get("program_url")
+    lines, sources = [f"**{p['name']}**, {p['university']['name']}"], []
+    group = lambda x: f" ({_GROUPS[x['applicant_group']]})" if x.get("applicant_group") in _GROUPS else ""  # noqa: E731
+    if "deadline" in facts:
+        dates = [d for d in p["official_deadlines"] if d["open"]]
+        rows = [f"{d['closes_on']}, {d['intake']}{group(d)}" + (f". {d['note']}" if d.get("note") else "") + ("" if d["year_stated"] else ". The page gives the day without a year")
+                for d in dates]
+        lines += _bullets("Application deadline", rows) or [
+            "Application deadline: all official dates we know have passed." if p["official_deadlines"] else
+            f"Application deadline: {p['application_deadline']}, an estimate from an older catalogue and not from the official page." if p["application_deadline"] else
+            "Application deadline: not recorded. Please check the official page."]
+        sources += [d["source_url"] for d in dates]
+    if "language" in facts:
+        rules = [r for r in p["admission_requirements"] if r["category"] == "language"]
+        rows = [r["requirement"] + group(r) + (f" ({r['condition']})" if r.get("condition") else "") + ("" if r["applies"] == "mandatory" else f" ({r['applies']})") +
+                (" (one of these is enough)" if r.get("one_of") and sum(x.get("one_of") == r["one_of"] for x in rules) > 1 else "") for r in rules]
+        lines += _bullets("Language requirements", rows) or ["Language requirements: not recorded from the official page."]
+        sources += [r["source_url"] for r in rules]
+    if "tuition" in facts:
+        lines.append(f"Tuition: {p['tuition_text']}" if p.get("tuition_text") else "Tuition: not recorded. This does not mean that it is free.")
+        sources += [c["source_url"] for c in p["costs"] if c.get("source_url")]
+    if "duration" in facts:
+        lines.append(f"Duration: {p['duration_months']:g} months, from an older catalogue." if p.get("duration_months") else "Duration: not recorded.")
+    sources = list(dict.fromkeys(sources or ([link] if link else [])))
+    return "\n\n".join(lines + ([("Official page: " if len(sources) == 1 else "Official pages: ") + ", ".join(sources)] if sources else []))
+
+
 def _search_rows(state: StudentState) -> list[dict]:
     for result in state.get("tool_results") or []:
         if result["name"] == "program_search" and result["ok"]:
@@ -354,6 +387,8 @@ def _planned_response(state: StudentState) -> str:
         return "The requested search was not completed."
     if plan.get("tool") == "eligibility" and results[0]["ok"]:
         return _eligibility_text(results[0]["data"], _request(state))
+    if plan.get("facts") and results[0]["ok"]:
+        return _facts_text(results[0]["data"]["programs"][0], plan["facts"])
     if plan.get("apply") and results[0]["ok"]:
         lines = ["StudyQA does not send applications to universities. This is what you need before you apply:", *lines,
                  "To follow your progress here, open the program and press \"Track application\"."]
@@ -421,7 +456,11 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         focus = state.get("focus")
         if plan is None:   # "Compare Informatics at TUM and ..." and "do I match this program?" follow the same fixed path as numbers
             named = await asyncio.to_thread(names.with_numbers, _request(state), state.get("seen_programs"), focus)
-            plan = (intent.direct_plan(named) or intent.program_plan(named)) if named else intent.program_plan(_request(state), (focus or {}).get("id"))
+            line, known = named or _request(state), None if named else (focus or {}).get("id")
+            plan = (intent.direct_plan(named) if named else None) or intent.program_plan(line, known)
+            if plan is None and (named or not re.search(r"\d", line)):
+                plan = intent.fact_plan(line, known)
+            focus = names.only_program(named) or focus   # kept even if the model then answers without a tool
         if plan is not None:
             planned = plan.get("tool", "program_search")
             required = {planned}
@@ -441,7 +480,7 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         reset = {"request_deadline": deadline, "search_plan": plan, "last_search": remembered,
                  "missing_required_fields": [], "tool_results": [], "tool_rounds": 0, "final_response": None,
                  "error": None, "extracted_information": {}, "current_goal": None, "tool_events": [], "usage": {},
-                 "removed_answers": 0, "corrected": False, "escalation": None, "specialists": [], "handover": None}
+                 "removed_answers": 0, "corrected": False, "escalation": None, "specialists": [], "handover": None, "focus": focus}
         if plan is not None:
             log.info("deterministic search planned eligibility_count=%s", plan["eligibility_count"])
             return reset | {"profile": {}, "preferences": {}, "recent_searches": []}

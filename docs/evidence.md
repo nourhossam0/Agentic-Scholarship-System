@@ -4,7 +4,7 @@ Status on 26 December 2026. "Open" lists what we have not shown yet. Numbers com
 
 | Criterion | Evidence | Open |
 |---|---|---|
-| C1 Use case (5) | Four scenarios below; [decision 1](decisions.md); one person needed 34 min 12 s with a normal web search for one program, and 6 min 57 s for the whole test in the app ([user test](user_test.md), with its limits) | More people for the baseline |
+| C1 Use case (5) | Four scenarios below; [decision 1](decisions.md); one person needed 34 min 12 s with a normal web search for one program, and 6 min 57 s for the whole test in the app; another needed 17 min with a web search and 4 min in the app to find a program ([user test](user_test.md), with its limits) | More people for the baseline |
 | C2 Design (7) | [README](../README.md), [decisions](decisions.md); model chosen by settings; `python -m evals.models` compares models by quality, speed and cost per question at the [official list price](https://console.groq.com/docs/models) (we use the free plan and paid nothing). Same version, data and prompt, 12 held-out questions twice: Qwen 27B 21 of 24, GPT-OSS 120B 17 of 24, at $0.0060 and $0.0015 per question ([decision 2b](decisions.md)) | |
 | C3 User experience (5) | Program, scholarship and comparison cards; source links; Reviews page; admission requirements with the student's own status, private documents and next steps ([browser journey](evidence_readiness/README.md)); one of five words for how sure each fact is, with the reason: verified, outdated, estimate, incomplete, unknown (`tests/test_trust.py`); [user tests](user_test.md) with changes made from them | More user tests |
 | C4 Tools (7) | 16 MCP tools and 2 backend tools; strict argument checks; random-argument tests in `tests/test_evals.py` | |

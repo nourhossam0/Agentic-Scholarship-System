@@ -69,6 +69,15 @@ def catalogue() -> list[tuple[int, str, str]]:
     return _cache[1]
 
 
+def only_program(line: str | None) -> dict | None:
+    """{id, name} when a line from `with_numbers` holds exactly one program."""
+    ids = {int(n) for n in re.findall(r"\bprogram (\d{1,9})\b", line or "")}
+    if len(ids) != 1:
+        return None
+    number = ids.pop()
+    return next(({"id": number, "name": name} for i, name, _ in _cache[1] if i == number), None)
+
+
 _THIS = re.compile(r"\b(?:this|that|the same|the) (?:program|course|master'?s?|degree|one)\b(?! (?:at|in|from|of)\b)|(?<=for )(?:it|this)\b(?=$|[?!.,])", re.I)
 
 
