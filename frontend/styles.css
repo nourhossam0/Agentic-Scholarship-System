@@ -17,7 +17,9 @@ h1 { font-size: 1.9rem; } h2 { font-size: 1.35rem; } h3 { font-size: 1.05rem; }
 .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 18px; padding: 10px 22px;
   background: var(--navy); color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
 .brand { display: flex; align-items: center; gap: 9px; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.15rem; }
-.logo { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, var(--accent), var(--gold)); font-size: .8rem; }
+.logo { display: block; width: 36px; height: 36px; }
+.landing-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; font-size: 1.7rem; font-weight: 700; }
+.landing-brand img { width: 64px; height: 64px; }
 .topbar nav { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
 .topbar nav a { color: #c9d3ee; text-decoration: none; padding: 7px 12px; border-radius: 8px; font-weight: 500; }
 .topbar nav a.active, .topbar nav a:hover { background: rgba(255,255,255,.12); color: #fff; }

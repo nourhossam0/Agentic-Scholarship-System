@@ -54,7 +54,7 @@ async def lifespan(app: FastAPI):
         await agent.stop()
 
 
-app = FastAPI(title="StudyQA", version="1.0.0", lifespan=lifespan, dependencies=[Depends(csrf_protect)])
+app = FastAPI(title="Faster Master", version="1.0.0", lifespan=lifespan, dependencies=[Depends(csrf_protect)])
 
 
 class BrowserProtection:

@@ -1,4 +1,4 @@
-/* StudyQA single-page app (no build step). All data comes from the backend API. */
+/* Faster Master single-page app (no build step). All data comes from the backend API. */
 "use strict";
 
 const $app = document.getElementById("app");
@@ -120,8 +120,8 @@ function landing() {
   $app.innerHTML = h`
   <section class="hero">
     <div>
-      <h1>Find your Master's program with an AI admission assistant</h1>
-      <p class="lead">StudyQA searches real programs in Germany, the UK and the US, checks your eligibility against
+      <div class="landing-brand"><img src="/static/logo.svg" alt="">Faster Master</div><h1>Find your Master's program with an AI admission assistant</h1>
+      <p class="lead">Faster Master searches real programs in Germany, the UK and the US, checks your eligibility against
         stated requirements, compares universities and keeps track of your applications — in English or Arabic.</p>
       <div class="row"><a class="btn" href="#/register">Create account</a><a class="btn light" href="#/login">Log in</a></div>
     </div>
@@ -133,7 +133,7 @@ function landing() {
     </div>
   </section>
   <section class="grid three features">
-    <div class="card feature"><span class="chip">Search</span><h3>Real program data</h3><p class="muted">Results come from the StudyQA database. Missing values are shown as missing, never guessed.</p></div>
+    <div class="card feature"><span class="chip">Search</span><h3>Real program data</h3><p class="muted">Results come from our database. Missing values are shown as missing, never guessed.</p></div>
     <div class="card feature"><span class="chip">Eligibility</span><h3>Criterion by criterion</h3><p class="muted">See which requirements you meet and which need a human check.</p></div>
     <div class="card feature"><span class="chip">Your profile</span><h3>Tell it once</h3><p class="muted">Partial profiles are fine. Mention your GPA in chat and it is saved for next time.</p></div>
   </section>`;
@@ -167,7 +167,7 @@ function loginPage() {
 function registerPage() {
   $app.innerHTML = h`
   <div class="card form-narrow">
-    <h2>Create your StudyQA account</h2>
+    <h2>Create your Faster Master account</h2>
     <form id="f" novalidate>
       <div class="form-error" hidden></div>
       <label for="full_name">Full name</label><input id="full_name" name="full_name" autocomplete="name" required>
@@ -967,7 +967,7 @@ async function applicationsPage(appId) {
   const d = await api("/api/applications");
   const cls = { verified: "ok", official: "ok", estimated: "warn", missing: "bad" };
   $app.innerHTML = h`<h1>Applications</h1>
-    <p class="muted">Tracking only — StudyQA never submits anything to universities. Start tracking from a program's page.</p>
+    <p class="muted">Tracking only — Faster Master never submits anything to universities. Start tracking from a program's page.</p>
     ${d.deadlines.length ? `<div class="grid two">${d.deadlines.map((a) => `<a class="card" href="#/applications/${a.application_id}" style="text-decoration:none">
       <h3 dir="auto">${esc(a.program)}</h3><div class="muted">${esc(a.university)}</div>
       <div class="row" style="margin-top:8px"><span class="chip">${esc(a.status.replace(/_/g, " "))}</span>

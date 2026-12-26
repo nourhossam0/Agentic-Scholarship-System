@@ -390,7 +390,7 @@ def _planned_response(state: StudentState) -> str:
     if plan.get("facts") and results[0]["ok"]:
         return _facts_text(results[0]["data"]["programs"][0], plan["facts"])
     if plan.get("apply") and results[0]["ok"]:
-        lines = ["StudyQA does not send applications to universities. This is what you need before you apply:", *lines,
+        lines = ["Faster Master does not send applications to universities. This is what you need before you apply:", *lines,
                  "To follow your progress here, open the program and press \"Track application\"."]
     scope = plan["eligibility_count"]
     if scope is not None:
