@@ -810,7 +810,7 @@ State on Saturday 26 December 2026, evening. Sections 1 to 13 describe 24 Decemb
 
 | # | Task | Needs | Done when |
 |---|---|---|---|
-| 1 | Four more user tests | Real people | Rows added to `docs/user_test.md` |
+| 1 | Two more user tests | Real people | Rows added to `docs/user_test.md` |
 | 2 | Check the hour and format of the submission, then submit | The user | Submitted |
 | 2b | Colleague's laptop: Qwen3 4B and Granite 4 micro, all 70 cases, 5 runs each on the new version, `OLLAMA_SEED=random` | Two hours | Both result files committed, model comparison in `docs/evidence.md` replaced by these two; Qwen 27B stays as a separate line |
 | 3 | Demo with `LLM_RESERVE_SHARE=0` (step 7 in `docs/demo.md`), so that an unseen case may use the kept 25% | Docker Desktop open, app and monitoring running | Shown |
