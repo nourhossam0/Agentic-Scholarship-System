@@ -1,7 +1,8 @@
 """Make a copy of the committed code for another computer: no Git history, no keys, no private data.
 
 python scripts/make_package.py            writes outputs/package/studyqa-<commit>.zip
-The copy uses Ollama on that computer. Its .env holds settings only, never a key.
+python scripts/make_package.py --submit   the same without the Ollama settings, in outputs/submission/
+The first copy uses Ollama on that computer. Its .env holds settings only, never a key.
 """
 from __future__ import annotations
 
@@ -29,12 +30,14 @@ def main() -> int:
         print("Commit your changes first: the package contains the last commit only.")
         return 1
     commit = git("rev-parse", "--short", "HEAD")
-    path = ROOT / "outputs" / "package" / f"studyqa-{commit}.zip"
+    submit = "--submit" in sys.argv[1:]
+    path = ROOT / "outputs" / ("submission" if submit else "package") / f"studyqa-{commit}.zip"
     path.parent.mkdir(parents=True, exist_ok=True)
     git("archive", "--format=zip", "--prefix=studyqa/", "-o", str(path), "HEAD")
     with zipfile.ZipFile(path, "a", zipfile.ZIP_DEFLATED) as z:
         z.writestr("studyqa/evals/VERSION", commit)
-        z.writestr("studyqa/.env", SETTINGS)
+        if not submit:
+            z.writestr("studyqa/.env", SETTINGS)
         names = [n.removeprefix("studyqa/") for n in z.namelist()]
         bad = [n for n in names if n.startswith(FORBIDDEN) or (n.split("/")[-1].startswith(".env") and n not in (".env", ".env.example"))]
     if bad:

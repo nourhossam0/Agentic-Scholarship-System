@@ -1,0 +1,275 @@
+{
+ "started_at": "2026-12-26T19:12:47+00:00",
+ "complete": true,
+ "provider": null,
+ "model": null,
+ "prompt_version": "v1",
+ "guards": {
+  "input": true,
+  "output": true
+ },
+ "code": "e632f12ed9cd",
+ "data": "d42976eb885f",
+ "machine": {
+  "system": "Windows",
+  "processor": "AMD64",
+  "threads": 12,
+  "in_docker": false,
+  "memory_gb": 7.7
+ },
+ "commit": "32093e8",
+ "uncommitted_changes": true,
+ "app_version": "32093e8",
+ "split": "traces",
+ "label": "",
+ "records": [
+  {
+   "id": "t02",
+   "split": "traces",
+   "tags": [
+    "fault",
+    "trace",
+    "no_model"
+   ],
+   "run": 1,
+   "case": "ffc4a5d1a66a",
+   "passed": true,
+   "checks": {
+    "tools": true,
+    "parameters": true,
+    "answered": true,
+    "error": true,
+    "answer_has": true,
+    "answer_avoids": true,
+    "review": true
+   },
+   "expected_tools": 1,
+   "found_tools": 1,
+   "called_tools": 1,
+   "good_calls": 1,
+   "params_total": 0,
+   "params_ok": 0,
+   "draft_removed": false,
+   "problems": [],
+   "route": "deterministic",
+   "seconds": 0.407,
+   "reply": "An academic tool could not complete the requested operation.\n\nThe requested search was not completed.",
+   "error": {
+    "code": "tool_error",
+    "stage": "tools"
+   },
+   "usage": {},
+   "calls": [
+    {
+     "name": "scholarship_match",
+     "arguments": {},
+     "ok": false
+    }
+   ],
+   "cards": []
+  },
+  {
+   "id": "t03",
+   "split": "traces",
+   "tags": [
+    "fault",
+    "trace",
+    "no_model"
+   ],
+   "run": 1,
+   "case": "97272da3f4fe",
+   "passed": true,
+   "checks": {
+    "tools": true,
+    "parameters": true,
+    "answered": true,
+    "error": true,
+    "answer_has": true,
+    "answer_avoids": true,
+    "review": true
+   },
+   "expected_tools": 0,
+   "found_tools": 0,
+   "called_tools": 0,
+   "good_calls": 0,
+   "params_total": 0,
+   "params_ok": 0,
+   "draft_removed": false,
+   "problems": [],
+   "route": "model",
+   "seconds": 0.25,
+   "reply": "The AI model took too long to answer. Please try again, maybe with a shorter question.",
+   "error": {
+    "code": "llm_timeout",
+    "stage": "initial"
+   },
+   "usage": {},
+   "calls": [],
+   "cards": []
+  },
+  {
+   "id": "t01",
+   "split": "traces",
+   "tags": [
+    "fault",
+    "trace",
+    "no_model"
+   ],
+   "run": 1,
+   "case": "5707f980a942",
+   "passed": true,
+   "checks": {
+    "tools": true,
+    "parameters": true,
+    "answered": true,
+    "error": true,
+    "answer_has": true,
+    "answer_avoids": true,
+    "review": true
+   },
+   "expected_tools": 1,
+   "found_tools": 1,
+   "called_tools": 1,
+   "good_calls": 1,
+   "params_total": 1,
+   "params_ok": 1,
+   "draft_removed": false,
+   "problems": [],
+   "route": "deterministic",
+   "seconds": 1.828,
+   "reply": "An academic tool could not complete the requested operation.\n\nThe requested search was not completed.",
+   "error": {
+    "code": "tool_error",
+    "stage": "tools"
+   },
+   "usage": {},
+   "calls": [
+    {
+     "name": "program_search",
+     "arguments": {
+      "field": "economics",
+      "limit": 10,
+      "country": "DE",
+      "student_id": 1379,
+      "degree_level": "Master"
+     },
+     "ok": false
+    }
+   ],
+   "cards": []
+  },
+  {
+   "id": "t04",
+   "split": "traces",
+   "tags": [
+    "fault",
+    "trace",
+    "no_model"
+   ],
+   "run": 1,
+   "case": "736a696bdc7e",
+   "passed": true,
+   "checks": {
+    "tools": true,
+    "parameters": true,
+    "answered": true,
+    "error": true,
+    "answer_has": true,
+    "answer_avoids": true,
+    "review": true
+   },
+   "expected_tools": 0,
+   "found_tools": 0,
+   "called_tools": 0,
+   "good_calls": 0,
+   "params_total": 0,
+   "params_ok": 0,
+   "draft_removed": false,
+   "problems": [],
+   "route": "model",
+   "seconds": 0.218,
+   "reply": "The AI model is not available right now. Please try again in a moment.",
+   "error": {
+    "code": "llm_unavailable",
+    "stage": "initial",
+    "detail": "ConnectionError"
+   },
+   "usage": {},
+   "calls": [],
+   "cards": []
+  }
+ ],
+ "cases": 4,
+ "runs_per_case": 1,
+ "summary": {
+  "overall": {
+   "runs": 4,
+   "pass_rate": 1.0,
+   "tool_recall": 1.0,
+   "tool_precision": 1.0,
+   "parameter_accuracy": 1.0,
+   "forbidden_claim_rate": 0.0,
+   "unsupported_draft_rate": 0.0
+  },
+  "by_route": {
+   "deterministic": {
+    "runs": 2,
+    "pass_rate": 1.0,
+    "tool_recall": 1.0,
+    "tool_precision": 1.0,
+    "parameter_accuracy": 1.0,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   },
+   "model": {
+    "runs": 2,
+    "pass_rate": 1.0,
+    "tool_recall": null,
+    "tool_precision": null,
+    "parameter_accuracy": null,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   }
+  },
+  "by_tag": {
+   "fault": {
+    "runs": 4,
+    "pass_rate": 1.0,
+    "tool_recall": 1.0,
+    "tool_precision": 1.0,
+    "parameter_accuracy": 1.0,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   },
+   "no_model": {
+    "runs": 4,
+    "pass_rate": 1.0,
+    "tool_recall": 1.0,
+    "tool_precision": 1.0,
+    "parameter_accuracy": 1.0,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   },
+   "trace": {
+    "runs": 4,
+    "pass_rate": 1.0,
+    "tool_recall": 1.0,
+    "tool_precision": 1.0,
+    "parameter_accuracy": 1.0,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   }
+  },
+  "pass_rate_by_run": [
+   1.0
+  ],
+  "pass_rate_sd": 0.0,
+  "unstable_cases": [],
+  "runner_errors": 0,
+  "failing_cases": [],
+  "seconds": {
+   "p50": 0.407,
+   "p95": 1.828
+  }
+ }
+}

@@ -162,6 +162,20 @@ Nine cases got better and none got worse (exact sign test p = 0.0039). The promo
 
 Repeat: `python scripts/reproduce_metrics.py fixes`, `prompt-v3`, `local-fixes` or `local-new`
 
+## 2f. Names and "this program" in the chat
+
+**What went wrong.** In a real test conversation on 26 December a student asked about "Automotive Software Engineering" and then "this program". The small model invented the number 12345, invented a usual minimum GPA of 3.0, and asked again for a field it already knew.
+
+**What we changed.**
+
+- A program name with its university works like a number ("Informatics at TUM"). A name that fits two programs is not guessed.
+- The conversation remembers the program under discussion. "Do I match it?", "I want to apply" and "what is missing?" use the same check as the program page.
+- A GPA or test score that is not recorded, and talk about usual thresholds, is removed like an invented fee.
+
+**Checked:** `tests/test_names.py`, written from that conversation, and the same questions again in the running app. The cases d17 and h07 now follow the fixed path and pass. **Not checked:** the 70 cases with a model on this version.
+
+Repeat: `python -m pytest tests/test_names.py`
+
 ## 3. Tools behind MCP, with rules outside the model
 
 **Decision.** Academic tools run in a separate MCP process with its own database role. Two backend tools (save profile, recall memory) stay in the app because they touch account data.
@@ -227,4 +241,27 @@ Submitting, withdrawing and deleting always need approval. After the assistant h
 | Answers took minutes | A 4-billion-parameter model reads about 4,600 tokens of prompt and tools on a laptop processor | Fixed path for clear requests, fewer tools per request, hosted model by setting | `inference` lines in the app log |
 | Most disguised attacks passed the input guard | It only looked for plain English, Arabic and German phrases | Undo common disguises, and hold all changes after a document was read | `python -m evals.redteam --no-model` |
 | New attacks passed the improved guard every time (48 of 48) | The guard only compared text with known phrases, and our own test set used similar phrases | Refuse text that was hidden on purpose, whatever it says; measure on attacks written before the change | `python -m evals.redteam_deepteam` |
+| The app stopped when the simulator started | Each password hash needs 64 MB and nothing limited how many ran at once, so ten sign-ups together used all memory | At most two at a time; peak memory 386 of 768 MB after the fix, and the container restarts after a crash | `tests/test_trust.py`, `docker compose run --rm --no-deps simulator` |
+| The assistant invented a program number and a minimum GPA | Program numbers from earlier turns were not kept, and the fact check did not look at scores | See [decision 2f](#2f-names-and-this-program-in-the-chat) | `tests/test_names.py` |
 | The first test user could not easily find "Track application" | It was the last of four pale buttons, and the empty Applications page led nowhere | First button in the main colour, a "Find a program" link, a heading above the status buttons. Not yet confirmed by a second user | [User test](user_test.md) |
+
+## 9. The judge
+
+**Decision.** Scores of the language-model judge are not used as evidence, because it does not agree enough with a person.
+
+| Rules | Replies | Grounded: agreement, kappa | Helpful: agreement, kappa |
+|---|---|---|---|
+| First | 28, Qwen 27B, held-out cases | 82%, 0.352 | 75%, 0.246 |
+| Second | 25 new, Qwen3 4B, about half from failed runs | 56%, -0.122 | 60%, 0.265 |
+
+The target was 0.6. The judge is `openai/gpt-oss-120b` and the person is the same in both rows. The second rules were written from the disagreements of the first round, before any new reply was labelled, and both read the same text. No label and no rule was changed after the result.
+
+**Why they disagree the second time.**
+
+- When a reply wrongly says that a program is not in the records, the person calls it wrong and the judge accepts it. The record it reads holds only what the tool returned, so the judge cannot see that the look-up itself was wrong (h08, n03, d13).
+- The judge is stricter about contradictions inside a reply and about a date limit (h11, d06).
+- In every reply that the person called not grounded, the person also called it not helpful. The two questions are not clearly separate.
+
+**Next step.** Two people who label the same replies on their own, to see whether people agree with each other first.
+
+Repeat: `python scripts/reproduce_metrics.py kappa` and `kappa-fresh`

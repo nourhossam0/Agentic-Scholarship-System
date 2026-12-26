@@ -804,19 +804,21 @@ State on Saturday 26 December 2026, evening. Sections 1 to 13 describe 24 Decemb
 
 **Done and tested.** Catalogue update (migration 016 is live), admission readiness, private documents, Docker stack, monitoring with four alerts, quota control, Qwen and GPT-OSS on the same held-out cases, one agent against several, 11 attacks through a model, all 70 cases with local Qwen3 4B (5 runs, `docs/decisions.md` 2d), scholarship matching, five instructor checks rehearsed, five-minute script in `docs/demo.md`. The colleague's branch `feature/studyqa-eval-fixes` is merged: all 70 cases five times with Qwen3 4B before and after the fixes (`docs/decisions.md` 2e), better tool choice, prompt v3 (not the default).
 
-**GitHub.** The user approved on 26 December: push `feature/capstone-final` and merge it into `main` once all GitHub checks pass. `git log origin/main` shows whether that has happened.
+**Added on the evening of 26 December (commit `32093e8`).** Programs can be named in the chat ("Informatics at TUM", "this program") instead of numbered. Each important fact shows how sure it is and why. Scores that no record contains are removed from replies. At most two password hashes run at once, after the simulator had used up the app's memory. Forgetting a memory record needs a confirmation. Four failed traces are now test cases (`evals/cases/traces.json`). Checks on this version: 145 of 145 runs without a model, 4 of 4 trace cases, 300 of 300 simulated sessions.
+
+**GitHub.** `main` accepts a commit only when `tests`, `secrets` and `stack` are green. Push the feature branch first, wait for the checks, then update `main`. Ask the user before each push. `git log origin/main` shows what is there.
 
 ### Next tasks
 
 | # | Task | Needs | Done when |
 |---|---|---|---|
-| 1 | Four more user tests | Real people | Rows added to `docs/user_test.md` |
-| 2 | Check the hour and format of the submission, then submit | The user | Submitted |
-| 2b | Colleague's laptop: Qwen3 4B and Granite 4 micro, all 70 cases, 5 runs each on the new version, `OLLAMA_SEED=random` | Two hours | Both result files committed, model comparison in `docs/evidence.md` replaced by these two; Qwen 27B stays as a separate line |
-| 3 | Demo with `LLM_RESERVE_SHARE=0` (step 7 in `docs/demo.md`), so that an unseen case may use the kept 25% | Docker Desktop open, app and monitoring running | Shown |
-| 4 | Only with free limit left after the demo, all with Qwen 27B: prompts v2 and v3 against v1, more runs per case, the other 11 attacks, several agents | Quota | Real number of runs reported |
+| 1 | Submit the PDF report and the zip, both in `outputs/submission/` (not in Git because the PDF has student numbers) | The user, before 23:00 on 26 December | Submitted |
+| 2 | Granite 4 micro on the colleague's laptop: 70 cases, 5 runs, commit `7e38bbc`, prompt v3, `OLLAMA_SEED=random`. Same code and data as the finished Qwen3 4B run | Colleague | Result file committed, table in `docs/decisions.md` and the report filled. Until then the comparison of hosted models counts |
+| 3 | Three more user tests | Real people | Rows added to `docs/user_test.md` |
+| 4 | Correct the city of three universities (Chemnitz University of Technology, Karlsruhe Institute of Technology, University of Freiburg) in a new migration; check University of California and Royal Holloway | Official link and excerpt, backup, the user's approval | Applied to the live and the Docker database |
+| 5 | Demo with `LLM_RESERVE_SHARE=0` (step 7 in `docs/demo.md`) | Docker Desktop open, app and monitoring running | Shown |
 
-**Labels.** Finished: 32 human labels, 28 shared with the judge. Kappa 0.352 (grounded) and 0.246 (helpful), target 0.6 not met. The user does not want to label more. Never edit these labels, and do not tune the judge on them and report the same replies as proof. An earlier mixed sheet (user and AI) is only in `outputs/labels/` and is not evidence.
+**Labels.** Two rounds are finished. First: 28 shared replies, kappa 0.352 (grounded) and 0.246 (helpful). Second, with rewritten rules and 25 new replies (`evals/labels/fresh.csv`): kappa -0.122 and 0.265. The target of 0.6 was not met. Never edit these labels, and do not tune the judge on them and report the same replies as proof.
 
 **Quota.** Tests may use 75 of the 100 daily requests of each Groq model. The other 25 are kept for the demo. On 26 December, 26 Qwen requests were left; most of the used ones come back after midnight.
 
@@ -824,7 +826,7 @@ State on Saturday 26 December 2026, evening. Sections 1 to 13 describe 24 Decemb
 
 | What | Where | Action |
 |---|---|---|
-| Docker app, database, monitoring | 8000, internal, 3000 | No automatic restart. After opening Docker Desktop: `docker start studyqa-db-1`, then `docker start studyqa-app-1 studyqa-monitoring-1` |
+| Docker app, database, monitoring | 8000, internal, 3000 | App and monitoring restart after a crash (up to 5 times), not after a reboot. After opening Docker Desktop: `docker start studyqa-db-1`, then `docker start studyqa-app-1 studyqa-monitoring-1` |
 | Throwaway test PostgreSQL | 127.0.0.1:55470 | Temporary. Rebuild from `db/seed/`, `db/migrate.py` and the four `scripts/load_*.py` scripts |
 | Ollama | 11434 | Unload before Docker: `ollama stop qwen3:4b-instruct` |
 | The user's own PostgreSQL | 5432 | **Never stop** |

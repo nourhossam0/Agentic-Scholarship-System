@@ -41,6 +41,10 @@ Copy these to a private, encrypted place, such as an external drive. Do not put 
 | Cases, attacks, red-team documents | `evals/cases/`, `evals/redteam_documents/` | Yes |
 | Results that may be quoted | `evals/results/`: `20261224T154941Z-dev-local-smoke`, `155546Z-redteam-nomodel`, `160051Z-memory`, `160051Z-redteam-nomodel`, `160052Z-all-nomodel` | Yes |
 | Results from uncommitted code, not to be quoted | `evals/results/`: `154710Z-memory`, `154834Z-all-nomodel`, `155520Z-redteam-nomodel`, `155627Z-redteam-nomodel` | No, on purpose |
+| Results of the final code `32093e8`: all cases without a model (5 runs) and trace cases | `evals/results/`: `20261226T191254Z-all-nomodel`, `20261226T191247Z-traces-nomodel` | Yes |
+| Cases made from failed traces | `evals/cases/traces.json` | Yes |
+| Second round of labels, 25 new replies, and the judge | `evals/labels/fresh.csv`, `fresh.judge.json` | Yes |
+| Submission: PDF report with student numbers, and the zip | `outputs/submission/` | **No**, on purpose |
 | Regression baseline | `evals/baseline.json` | Yes |
 | Prompt versions | `prompts/system/v1.txt`, `v2.txt` | Yes |
 | Sheet for human labels | `evals/labels/20261224T211245Z-heldout.csv` (32 labels by one person); label page and the unusable mixed copy in `outputs/labels/` | Sheet yes |
@@ -48,7 +52,7 @@ Copy these to a private, encrypted place, such as an external drive. Do not put 
 | Results of the local model Qwen3 4B: all 70 cases with prompt v1 (5 runs), v2 (1 run) and after the fixes with v3 (5 runs, `random-seed`), development runs, ten new questions (`inbox`). `20261226T141426Z-heldout` is only a speed test of 3 cases | `evals/results/ollama/` | Yes |
 | Results of the hosted models: held-out cases, comparisons, attacks. Files ending in `.rescored.json` are corrected copies, made by `evals/rescore.py` | `evals/results/groq/` | Yes |
 | Threat model and red-team report | `docs/threat_model.md` | Yes |
-| User test results | `docs/user_test.md` | Yes. 1 of 5 people |
+| User test results | `docs/user_test.md` | Yes. 2 of 5 people |
 
 ## Monitoring
 
@@ -56,7 +60,7 @@ Copy these to a private, encrypted place, such as an external drive. Do not put 
 |---|---|---|
 | Dashboard and alert rules | `monitoring/grafana/`, made by `monitoring/build_grafana.py` | Yes |
 | Simulator report, 300 sessions | `outputs/simulator/20261224T155921Z-normal.json` | **No.** Commit a copy as evidence after the Docker run |
-| Alerts and drift on the current version | `docs/evidence_monitoring/13417e8/` | Yes |
+| Alerts, drift and simulator reports | `docs/evidence_monitoring/13417e8/` (all four alerts), `docs/evidence_monitoring/32093e8/` (final code) | Yes |
 
 ## Session material
 
