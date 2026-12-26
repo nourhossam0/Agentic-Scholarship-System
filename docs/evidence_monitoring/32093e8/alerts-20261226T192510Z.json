@@ -1,0 +1,70 @@
+{
+ "changes": [
+  {
+   "at": "2026-12-26T19:18:27+00:00",
+   "alert": "Tool error rate above 10%",
+   "from": null,
+   "to": "inactive"
+  },
+  {
+   "at": "2026-12-26T19:18:27+00:00",
+   "alert": "Slow answers without a model (p95 above 5 s)",
+   "from": null,
+   "to": "pending"
+  },
+  {
+   "at": "2026-12-26T19:18:27+00:00",
+   "alert": "Language model unavailable",
+   "from": null,
+   "to": "firing"
+  },
+  {
+   "at": "2026-12-26T19:18:27+00:00",
+   "alert": "Request mix has drifted (PSI above 0.25)",
+   "from": null,
+   "to": "inactive"
+  },
+  {
+   "at": "2026-12-26T19:18:37+00:00",
+   "alert": "Slow answers without a model (p95 above 5 s)",
+   "from": "pending",
+   "to": "inactive"
+  },
+  {
+   "at": "2026-12-26T19:18:59+00:00",
+   "alert": "Tool error rate above 10%",
+   "from": "inactive",
+   "to": "pending"
+  },
+  {
+   "at": "2026-12-26T19:19:05+00:00",
+   "alert": "Slow answers without a model (p95 above 5 s)",
+   "from": "inactive",
+   "to": "pending"
+  },
+  {
+   "at": "2026-12-26T19:19:05+00:00",
+   "alert": "Language model unavailable",
+   "from": "firing",
+   "to": "inactive"
+  },
+  {
+   "at": "2026-12-26T19:19:16+00:00",
+   "alert": "Slow answers without a model (p95 above 5 s)",
+   "from": "pending",
+   "to": "inactive"
+  },
+  {
+   "at": "2026-12-26T19:19:21+00:00",
+   "alert": "Tool error rate above 10%",
+   "from": "pending",
+   "to": "firing"
+  },
+  {
+   "at": "2026-12-26T19:23:11+00:00",
+   "alert": "Tool error rate above 10%",
+   "from": "firing",
+   "to": "inactive"
+  }
+ ]
+}
