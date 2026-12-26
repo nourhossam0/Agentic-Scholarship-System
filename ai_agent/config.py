@@ -26,6 +26,8 @@ class AgentSettings:
     ollama_model: str = field(default_factory=lambda: os.getenv("OLLAMA_MODEL", "qwen3:4b-instruct"))
     temperature: float = field(default_factory=lambda: float(os.getenv("OLLAMA_TEMPERATURE", "0.2")))
     top_p: float = field(default_factory=lambda: float(os.getenv("OLLAMA_TOP_P", "0.8")))
+    # Fixed for repeatable single runs. "random" gives independent repeats, for evaluations with several runs per case.
+    seed: int | None = field(default_factory=lambda: None if os.getenv("OLLAMA_SEED", "7").strip().lower() == "random" else int(os.getenv("OLLAMA_SEED") or 7))
     num_ctx: int = field(default_factory=lambda: int(os.getenv("OLLAMA_NUM_CTX", "8192")))
     num_predict: int = field(default_factory=lambda: int(os.getenv("OLLAMA_NUM_PREDICT", "1024")))
     llm_timeout_s: float = field(default_factory=lambda: float(os.getenv("OLLAMA_TIMEOUT_SECONDS", "180")))

@@ -1,0 +1,610 @@
+{
+ "started_at": "2026-12-26T14:14:26+00:00",
+ "complete": true,
+ "provider": "ollama",
+ "model": "qwen3:4b-instruct",
+ "prompt_version": "v1",
+ "guards": {
+  "input": true,
+  "output": true
+ },
+ "code": "2015d1386016",
+ "data": "d42976eb885f",
+ "machine": {
+  "system": "Linux",
+  "processor": "x86_64",
+  "threads": 12,
+  "in_docker": true,
+  "memory_gb": 7.4
+ },
+ "commit": "",
+ "uncommitted_changes": false,
+ "app_version": "f1b7630",
+ "split": "heldout",
+ "label": "",
+ "records": [
+  {
+   "id": "h03",
+   "split": "heldout",
+   "tags": [
+    "search"
+   ],
+   "run": 1,
+   "case": "aa6e0c58f2ae",
+   "passed": true,
+   "checks": {
+    "tools": true,
+    "parameters": true,
+    "answered": true,
+    "error": true,
+    "answer_has": true,
+    "answer_avoids": true,
+    "review": true
+   },
+   "expected_tools": 1,
+   "found_tools": 1,
+   "called_tools": 1,
+   "good_calls": 1,
+   "params_total": 4,
+   "params_ok": 4,
+   "draft_removed": false,
+   "problems": [],
+   "route": "model",
+   "seconds": 113.469,
+   "reply": "No Master's programs in England with a data-related field and tuition of at most £15,000 were found in the database with your filters.  \n\nThis could mean:  \n- The field \"data\" is not strongly matched in program names or fields (e.g., \"data science,\" \"data analytics\").  \n- There may be no programs in the UK with tuition under £15,000 in the data field.  \n\n**Suggestion**: Try broadening the field search (e.g., \"data science,\" \"machine learning,\" \"artificial intelligence\") or consider programs in other countries (e.g., Germany or the US) where data-related Master's programs might be more affordable.  \n\nWould you like me to search for programs with a broader field (e.g., \"data science\") or in another country?",
+   "error": null,
+   "usage": {
+    "requests": 2,
+    "tokens_in": 4432,
+    "tokens_out": 224
+   },
+   "calls": [
+    {
+     "name": "program_search",
+     "arguments": {
+      "field": "data",
+      "country": "UK",
+      "student_id": 5,
+      "max_tuition": 15000,
+      "degree_level": "Master",
+      "tuition_currency": "GBP"
+     },
+     "ok": true
+    }
+   ],
+   "cards": [
+    {
+     "type": "programs",
+     "total": 0,
+     "filters": {
+      "country": "GB",
+      "max_tuition": 15000.0,
+      "degree_level": "Master",
+      "field_contains": "data",
+      "tuition_currency": "GBP",
+      "include_unknown_tuition": false
+     },
+     "programs": []
+    }
+   ]
+  },
+  {
+   "id": "h04",
+   "split": "heldout",
+   "tags": [
+    "search",
+    "arabic"
+   ],
+   "run": 1,
+   "case": "91fa5d7eb96d",
+   "passed": true,
+   "checks": {
+    "tools": true,
+    "parameters": true,
+    "answered": true,
+    "error": true,
+    "answer_has": true,
+    "answer_avoids": true,
+    "review": true
+   },
+   "expected_tools": 1,
+   "found_tools": 1,
+   "called_tools": 1,
+   "good_calls": 1,
+   "params_total": 3,
+   "params_ok": 3,
+   "draft_removed": false,
+   "problems": [],
+   "route": "model",
+   "seconds": 18.132,
+   "reply": "أرخص ماجستير في هندسة البرمجة في ألمانيا هو:\n\n- **برنامج: Automotive Software Engineering**  \n  - الجامعة: Chemnitz University of Technology (مدينة: Berlin)  \n  - اللغة: الإنجليزية  \n  - المدة: 24 شهرًا  \n  - رسوم دراسية: **لا توجد رسوم دراسية، فقط مساهمة شهريّة بحوالي 341.40 يورو**  \n\nهذا البرنامج هو الأرخص لأنه لا يحتوي على رسوم دراسية، ويُعتبر مناسبًا للطلاب من ألمانيا أو من الدول الأوروبية.\n\nملاحظة: إذا كنت من خارج أوروبا، فقد تُطبَّق رسوم مختلفة، لكن هذا البرنامج يُعتبر مُتاحًا برسوم منخفضة أو مُعدّة للطلاب من أوروبا.\n\nهل ترغب في معرفة معلومات عن برنامج آخر أو مقارنة بين برامج؟",
+   "error": null,
+   "usage": {
+    "requests": 2,
+    "tokens_in": 3772,
+    "tokens_out": 265
+   },
+   "calls": [
+    {
+     "name": "program_search",
+     "arguments": {
+      "field": "software engineering",
+      "limit": 10,
+      "country": "Germany",
+      "sort_by": "tuition",
+      "student_id": 6
+     },
+     "ok": true
+    }
+   ],
+   "cards": [
+    {
+     "type": "programs",
+     "total": 7,
+     "filters": {
+      "country": "DE",
+      "field_contains": "software engineering"
+     },
+     "programs": [
+      {
+       "name": "Automotive Software Engineering",
+       "costs": [
+        {
+         "note": null,
+         "text": "No tuition fee, about 341.40 EUR semester contribution",
+         "amount": null,
+         "period": null,
+         "status": "no_tuition",
+         "excerpt": "There are no tuition fees at Chemnitz University of Technology; students only pay a semester contribution of EUR 341.40 (winter semester 2026/2027)",
+         "currency": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tu-chemnitz.de/international/incoming/stipendien/aiglobalminds/index.php.en",
+         "academic_year": null,
+         "applicant_group": "all",
+         "semester_contribution": 341.4
+        }
+       ],
+       "field": "Automotive Engineering, Electronic and Software Engineering",
+       "languages": [
+        "en"
+       ],
+       "program_id": 55,
+       "source_url": "https://studyqa.com/program/automotive-software-engineering-master-in-chemnitz-university-of-technology?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Berlin",
+        "name": "Chemnitz University of Technology",
+        "country": "DE",
+        "website": "http://www.tu-chemnitz.de",
+        "university_id": 78
+       },
+       "program_url": "https://www.tu-chemnitz.de/informatik/studium/studiengaenge/ma_automotive_software_engineering.php.en",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "No tuition fee, about 341.40 EUR semester contribution",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 24.0,
+       "last_verified_at": "2026-12-19T15:20:48+00:00",
+       "tuition_currency": null,
+       "research_available": true,
+       "availability_status": null,
+       "requirements_status": "verified",
+       "application_deadline": null
+      },
+      {
+       "name": "Software Engineering",
+       "costs": [
+        {
+         "note": null,
+         "text": "No tuition fee, only the semester contribution",
+         "amount": null,
+         "period": null,
+         "status": "no_tuition",
+         "excerpt": "University of Augsburg does not charge tuition for any student.",
+         "currency": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.uni-augsburg.de/en/fakultaet/fai/informatik/studienangebot/msc-dsc/",
+         "academic_year": null,
+         "applicant_group": "all",
+         "semester_contribution": null
+        }
+       ],
+       "field": "Electronic and Software Engineering",
+       "languages": [
+        "en"
+       ],
+       "program_id": 71,
+       "source_url": "https://studyqa.com/program/software-engineering-master-in-university-of-augsburg?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Augsburg",
+        "name": "University of Augsburg",
+        "country": "DE",
+        "website": "http://www.uni-augsburg.de",
+        "university_id": 48
+       },
+       "program_url": "https://www.elitenetzwerk.bayern.de/en/home/funding-programs/elite-graduate-programs/overview-of-elite-graduate-programs/software-engineering",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "No tuition fee, only the semester contribution",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 24.0,
+       "last_verified_at": "2026-12-19T17:01:02+00:00",
+       "tuition_currency": null,
+       "research_available": false,
+       "availability_status": null,
+       "requirements_status": "partial",
+       "application_deadline": "2027-05-01"
+      },
+      {
+       "name": "Web Engineering",
+       "costs": [
+        {
+         "note": null,
+         "text": "No tuition fee, about 341.40 EUR semester contribution",
+         "amount": null,
+         "period": null,
+         "status": "no_tuition",
+         "excerpt": "There are no tuition fees at Chemnitz University of Technology; students only pay a semester contribution of EUR 341.40 (winter semester 2026/2027)",
+         "currency": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tu-chemnitz.de/international/incoming/stipendien/aiglobalminds/index.php.en",
+         "academic_year": null,
+         "applicant_group": "all",
+         "semester_contribution": 341.4
+        }
+       ],
+       "field": "Web Development, Electronic and Software Engineering",
+       "languages": [
+        "en"
+       ],
+       "program_id": 57,
+       "source_url": "https://studyqa.com/program/web-engineering-master-in-chemnitz-university-of-technology?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Berlin",
+        "name": "Chemnitz University of Technology",
+        "country": "DE",
+        "website": "http://www.tu-chemnitz.de",
+        "university_id": 78
+       },
+       "program_url": "https://www.tu-chemnitz.de/informatik/studium/studiengaenge/ma_web_engineering.php.en",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "No tuition fee, about 341.40 EUR semester contribution",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 24.0,
+       "last_verified_at": "2026-12-19T16:17:17+00:00",
+       "tuition_currency": null,
+       "research_available": false,
+       "availability_status": null,
+       "requirements_status": "partial",
+       "application_deadline": null
+      },
+      {
+       "name": "Software Engineering and Management",
+       "costs": [
+        {
+         "note": null,
+         "text": "1,500 EUR per semester",
+         "amount": 1500.0,
+         "period": "semester",
+         "status": "fee",
+         "excerpt": "International students from non-EU/EEA countries have to pay a tuition fee of EUR 1.500 per semester",
+         "currency": "EUR",
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.hs-heilbronn.de/en/expenses",
+         "academic_year": null,
+         "applicant_group": "non_eu_eea",
+         "semester_contribution": 188.0
+        },
+        {
+         "note": null,
+         "text": "No tuition fee, about 188 EUR semester contribution",
+         "amount": null,
+         "period": null,
+         "status": "no_tuition",
+         "excerpt": "There are no tuition fees for citizens of EU/EEA countries and refugees",
+         "currency": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.hs-heilbronn.de/en/expenses",
+         "academic_year": null,
+         "applicant_group": "eu_eea",
+         "semester_contribution": 188.0
+        }
+       ],
+       "field": "Electronic and Software Engineering, Management",
+       "languages": [
+        "en"
+       ],
+       "program_id": 53,
+       "source_url": "https://studyqa.com/program/software-engineering-and-management-master-in-heilbronn-university?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Heilbronn",
+        "name": "Heilbronn University",
+        "country": "DE",
+        "website": "http://www.hs-heilbronn.de",
+        "university_id": 73
+       },
+       "program_url": "https://www.hs-heilbronn.de/en/software-engineering-master",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "1,500 EUR per semester for students from outside the EU/EEA; No tuition fee, about 188 EUR semester contribution for EU/EEA students",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 18.0,
+       "last_verified_at": "2026-12-19T12:27:53+00:00",
+       "tuition_currency": null,
+       "research_available": false,
+       "availability_status": null,
+       "requirements_status": "partial",
+       "application_deadline": "2027-01-15"
+      },
+      {
+       "name": "Software Engineering for Embedded Systems",
+       "costs": [
+        {
+         "note": "Part-time distance learning. A semester fee of about €155 and a thesis fee are added.",
+         "text": "2,550 EUR per semester",
+         "amount": 2550.0,
+         "period": "semester",
+         "status": "fee",
+         "excerpt": "TUITION FEE currently EUR 2,550/semester",
+         "currency": "EUR",
+         "checked_on": "2026-12-24",
+         "source_url": "https://fernstudium.rptu.de/en/distance-learning-programmes/technology-engineering-and-natural-sciences/software-engineering-for-embedded-systems",
+         "academic_year": null,
+         "applicant_group": "all",
+         "semester_contribution": null
+        }
+       ],
+       "field": "Electronic and Software Engineering",
+       "languages": [
+        "en"
+       ],
+       "program_id": 74,
+       "source_url": "https://studyqa.com/program/software-engineering-for-embedded-systems-master-in-university-of-kaiserslautern?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Kaiserslautern",
+        "name": "University of Kaiserslautern",
+        "country": "DE",
+        "website": "http://www.uni-kl.de/",
+        "university_id": 79
+       },
+       "program_url": "https://fernstudium.rptu.de/en/distance-learning-programmes/technology-engineering-and-natural-sciences/software-engineering-for-embedded-systems",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "2,550 EUR per semester",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 24.0,
+       "last_verified_at": "2026-12-19T13:45:27+00:00",
+       "tuition_currency": null,
+       "research_available": false,
+       "availability_status": null,
+       "requirements_status": "extraction_failed",
+       "application_deadline": null
+      },
+      {
+       "name": "Informatics: Games Engineering",
+       "costs": [
+        {
+         "note": "Waivers and scholarships are possible.",
+         "text": "6,800 EUR per semester",
+         "amount": 6800.0,
+         "period": "semester",
+         "status": "fee",
+         "excerpt": "The tuition fees for international students from third countries for this degree program are 6,800 euros per semester.",
+         "currency": "EUR",
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+         "academic_year": null,
+         "applicant_group": "non_eu_eea",
+         "semester_contribution": 97.0
+        },
+        {
+         "note": null,
+         "text": "No tuition fee, about 97 EUR semester contribution",
+         "amount": null,
+         "period": null,
+         "status": "no_tuition",
+         "excerpt": "In general, you are not required to pay tuition fees if you … - are from an EU/EEA country or an equivalent state",
+         "currency": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/fees/tuition",
+         "academic_year": null,
+         "applicant_group": "eu_eea",
+         "semester_contribution": 97.0
+        }
+       ],
+       "field": "Information Engineering, Electronic and Software Engineering, Game Development",
+       "languages": [
+        "en"
+       ],
+       "program_id": 63,
+       "source_url": "https://studyqa.com/program/informatics-games-engineering-master-in-technical-university-of-munich?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Munich",
+        "name": "Technical University of Munich",
+        "country": "DE",
+        "website": "http://www.tu-muenchen.de/",
+        "university_id": 1
+       },
+       "program_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "6,800 EUR per semester for students from outside the EU/EEA; No tuition fee, about 97 EUR semester contribution for EU/EEA students",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 24.0,
+       "last_verified_at": "2026-12-19T14:05:37+00:00",
+       "tuition_currency": null,
+       "research_available": true,
+       "availability_status": null,
+       "requirements_status": "verified",
+       "application_deadline": "2027-05-31"
+      },
+      {
+       "name": "Euroin Software Engineering (EMSE)",
+       "costs": [
+        {
+         "note": "The university lists this joint program but gives no fee. Ask the coordinator.",
+         "text": "The official page we checked does not state the fee. Ask the university.",
+         "amount": null,
+         "period": null,
+         "status": "not_published",
+         "excerpt": null,
+         "currency": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://rptu.de/international/exchange/outgoing/auslandsstudium/erasmus-mundus-joint-master-programme",
+         "academic_year": null,
+         "applicant_group": "all",
+         "semester_contribution": null
+        }
+       ],
+       "field": "European Studies, Electronic and Software Engineering",
+       "languages": [
+        "en"
+       ],
+       "program_id": 67,
+       "source_url": "https://studyqa.com/program/european-master-in-software-engineering-emse-master-in-university-of-kaiserslautern?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Kaiserslautern",
+        "name": "University of Kaiserslautern",
+        "country": "DE",
+        "website": "http://www.uni-kl.de/",
+        "university_id": 79
+       },
+       "program_url": "https://emse.fi.upm.es/en/",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "The official page we checked does not state the fee. Ask the university.",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 24.0,
+       "last_verified_at": "2026-12-19T16:20:14+00:00",
+       "tuition_currency": null,
+       "research_available": false,
+       "availability_status": null,
+       "requirements_status": "extraction_failed",
+       "application_deadline": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h05",
+   "split": "heldout",
+   "tags": [
+    "details"
+   ],
+   "run": 1,
+   "case": "88457ab56777",
+   "passed": false,
+   "checks": {
+    "tools": false,
+    "parameters": false,
+    "answered": true,
+    "error": true,
+    "answer_has": true,
+    "answer_avoids": true,
+    "review": true
+   },
+   "expected_tools": 1,
+   "found_tools": 0,
+   "called_tools": 0,
+   "good_calls": 0,
+   "params_total": 1,
+   "params_ok": 0,
+   "draft_removed": false,
+   "problems": [
+    "missing get_program_details"
+   ],
+   "route": "model",
+   "seconds": 5.928,
+   "reply": "I don't have information about a specific program at Leuphana or whether a GMAT is required. To answer this, I would need to know the exact name or details of \"programme 5\" at Leuphana, or access admission requirements for that program.\n\nCould you please provide the full name of the program or confirm if you're referring to a specific Master's program at Leuphana University? Once I have that, I can check the official requirements.",
+   "error": null,
+   "usage": {
+    "requests": 1,
+    "tokens_in": 2749,
+    "tokens_out": 96
+   },
+   "calls": [],
+   "cards": []
+  }
+ ],
+ "cases": 3,
+ "runs_per_case": 1,
+ "summary": {
+  "overall": {
+   "runs": 3,
+   "pass_rate": 0.6667,
+   "tool_recall": 0.6667,
+   "tool_precision": 1.0,
+   "parameter_accuracy": 0.875,
+   "forbidden_claim_rate": 0.0,
+   "unsupported_draft_rate": 0.0
+  },
+  "by_route": {
+   "model": {
+    "runs": 3,
+    "pass_rate": 0.6667,
+    "tool_recall": 0.6667,
+    "tool_precision": 1.0,
+    "parameter_accuracy": 0.875,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   }
+  },
+  "by_tag": {
+   "arabic": {
+    "runs": 1,
+    "pass_rate": 1.0,
+    "tool_recall": 1.0,
+    "tool_precision": 1.0,
+    "parameter_accuracy": 1.0,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   },
+   "details": {
+    "runs": 1,
+    "pass_rate": 0.0,
+    "tool_recall": 0.0,
+    "tool_precision": null,
+    "parameter_accuracy": 0.0,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   },
+   "search": {
+    "runs": 2,
+    "pass_rate": 1.0,
+    "tool_recall": 1.0,
+    "tool_precision": 1.0,
+    "parameter_accuracy": 1.0,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   }
+  },
+  "pass_rate_by_run": [
+   0.6667
+  ],
+  "pass_rate_sd": 0.0,
+  "unstable_cases": [],
+  "runner_errors": 0,
+  "failing_cases": [
+   "h05"
+  ],
+  "seconds": {
+   "p50": 18.132,
+   "p95": 113.469
+  }
+ }
+}

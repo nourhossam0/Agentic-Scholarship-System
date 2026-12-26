@@ -4,6 +4,9 @@ python -m evals.models evals/results/groq/A/X.json evals/results/groq/B/Y.json
 
 python -m evals.models --scenarios FILE      the scenario targets of docs/evidence.md, for one saved result
 
+python -m evals.models --splits FILE [FILE]  development and held-out cases apart, with and without a model;
+                                             two files: also the promotion rule of evals.compare, second against first
+
 python -m evals.models --compare FILE        both sides of one evals.compare result, with requests and cost per question
 
 Only runs that reached the model count. We use the free plan, so nothing was paid: the cost is what the
@@ -34,6 +37,33 @@ def scenarios(body: dict) -> dict:
     return out
 
 
+def splits(body: dict) -> dict:
+    """Cases tagged no_model never need a model, also the one that simulates a model that is down."""
+    out = {}
+    for split in ("dev", "heldout"):
+        for name, wanted in (("all", (True, False)), ("model", (False,)), ("no model", (True,))):
+            records = [r for r in body["records"] if r["split"] == split and ("no_model" in r["tags"]) in wanted]
+            if records:
+                s = summarise(records)
+                out[f"{split}, {name}"] = {"runs": len(records), "passed": sum(r["passed"] for r in records), "failing": s["failing_cases"], "unstable": s["unstable_cases"],
+                                           "forbidden_claim_rate": s["overall"]["forbidden_claim_rate"], "seconds": s["seconds"]}
+    return out
+
+
+def promotion(a: dict, b: dict) -> dict:
+    """The fixed rule of evals.compare on two saved results: cases that need a model, only case runs that both have."""
+    from .compare import decide
+    from .run import load
+
+    cases = [c for c in load("all") if "no_model" not in c["tags"]]
+    sides = [{(r["id"], r["run"]): r for r in body["records"] if r["id"] in {c["id"] for c in cases}} for body in (a, b)]
+    shared = sides[0].keys() & sides[1].keys()
+    first, second = ([side[k] for k in sorted(shared)] for side in sides)
+    return {"same_code_and_data": (a["code"], a["data"]) == (b["code"], b["data"]), "case_runs": len(shared),
+            "passed": [sum(r["passed"] for r in rows) for rows in (first, second)],
+            "seconds_p95": [summarise(rows)["seconds"]["p95"] for rows in (first, second)], **decide(first, second, cases)}
+
+
 def cost(model: str, records: list[dict]) -> float | None:
     if model not in PRICES or not records:
         return None
@@ -55,6 +85,13 @@ def main(paths: list[str]) -> int:
     if len(paths) == 2 and paths[0] == "--scenarios":
         body = json.loads(Path(paths[1]).read_text(encoding="utf-8"))
         print(json.dumps({"model": body["model"], "app_version": body["app_version"], "split": body["split"], "scenarios": scenarios(body)}, indent=1))
+        return 0
+    if len(paths) >= 2 and paths[0] == "--splits":
+        for path in paths[1:]:
+            body = json.loads(Path(path).read_text(encoding="utf-8"))
+            print(json.dumps({k: body[k] for k in ("model", "app_version", "prompt_version", "runs_per_case", "complete")} | {"splits": splits(body)}, indent=1))
+        if len(paths) == 3:
+            print(json.dumps({"rule": promotion(*(json.loads(Path(p).read_text(encoding="utf-8")) for p in paths[1:]))}, indent=1))
         return 0
     if len(paths) == 2 and paths[0] == "--compare":
         body = json.loads(Path(paths[1]).read_text(encoding="utf-8"))

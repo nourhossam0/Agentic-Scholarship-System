@@ -252,8 +252,43 @@ def search_plan(text: str, previous: dict | None) -> dict | None:
     return {"arguments": arguments, "eligibility_count": eligibility_count}
 
 
+_ELIGIBILITY_WORDS = re.compile(
+    r"\b(?:(?:meet|satisfy|fulfil+|match)\w* (?:all |the |its |their |every )*(?:[a-z]+ )?(?:requirements?|conditions?|criteria)|"
+    r"(?:can|could|would|may|will) i (?:still |even |actually )?(?:apply|qualify|get in|be accepted|be admitted)|(?:good|high|strong) enough)\b", re.I)
+_COMPARISON_WORDS = re.compile(
+    r"\b(?:side by side|differences? between|(?:vs|against each other)|which (?:one |of (?:them|these|those|the two) )?(?:is|costs?|has|takes?) "
+    r"(?:the )?(?:less|more|cheaper|cheapest|shorter|longer|earlier|later|lower|higher)|(?:cheaper|shorter|longer|costs? (?:less|more)) than)\b", re.I)
+# Words from the names and providers of the recorded scholarships: students often name one without saying "scholarship".
+_SCHOLARSHIP_NAMES = re.compile(
+    r"\b(?:chevening|fulbright|commonwealth|daad|deutschlandstipendium|knight.hennessy|aga khan|heinrich b(?:ö|oe?)ll|b(?:ö|oe)ll|friedrich naumann|"
+    r"konrad adenauer|rosa luxemburg|erasmus|sponsor\w*)\b", re.I)
+
+_NUMBER_LIST = r"#?\d{1,7}(?:(?:\s*,\s*(?:and\s+|or\s+)?|\s+(?:and|or|with|to|vs\.?|versus)\s+|\s*&\s*)(?:program(?:me)?\s+)?#?\d{1,7}\b)*"
+_NAMED_PROGRAMS = re.compile(rf"\bprogram(?:me)?s?(?: (?:ids?|numbers?|no\.?))?\s+(?P<ids>{_NUMBER_LIST})", re.I)
+_BARE_PAIR = re.compile(r"\b(?:between|compare)\s+(?P<ids>#?\d{1,7}\s+(?:and|with|to)\s+#?\d{1,7})\b(?!\s*(?:k\b|%|thousand|euros?|eur|usd|gbp|dollars?|pounds?|months?|years?))", re.I)
+
+
+def named_programs(text: str) -> list[int]:
+    """Program numbers the student wrote: "program 12", "programs 3, 4 and 9". A bare pair counts only in a comparison."""
+    found = [m["ids"] for m in _NAMED_PROGRAMS.finditer(text)]
+    if not found and (_COMPARISON_WORDS.search(text) or re.search(r"\bcompar\w*", text, re.I)):
+        found = [m["ids"] for m in _BARE_PAIR.finditer(text)]
+    return list(dict.fromkeys(int(n) for part in found for n in re.findall(r"\d+", part) if int(n) > 0))
+
+
+def lookup(text: str, offered: set[str]) -> dict | None:
+    """The read-only look-up for programs the student named, for when the model answers without having looked."""
+    ids = named_programs(text)
+    if 2 <= len(ids) <= 10 and "comparison" in _categories(text) and "program_comparison" in offered:
+        return {"name": "program_comparison", "args": {"program_ids": ids}}
+    if 1 <= len(ids) <= 5 and "get_program_details" in offered:
+        return {"name": "get_program_details", "args": {"program_ids": ids}}
+    return None
+
+
 def _categories(text: str) -> set[str]:
-    categories = set()
+    categories = {name for name, pattern in (("eligibility", _ELIGIBILITY_WORDS), ("comparison", _COMPARISON_WORDS), ("scholarship", _SCHOLARSHIP_NAMES))
+                  if pattern.search(text)}
     for category, pattern in {
         "database_search": r"\b(find|search|list|show|requirements?|details?|i want a master'?s?)\b|(?:ابحث|دور|اعرض|برامج|ماجستير)",
         "eligibility": r"\b(eligib\w*|qualify|chances|fit|suit\w*|can i apply|get into|international students)\b|(?:مؤهل|أهلية|فرص القبول|ينفع أقدم)",

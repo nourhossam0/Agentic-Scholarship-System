@@ -469,3 +469,83 @@ def test_direct_searches_need_no_coordinator_and_the_mode_is_off_by_default(tool
     model = ScriptedModel()
     assert "Found 20" in asyncio.run(turn(make_agent(toolbox, model), "Find 20 Computer Science programs in Germany"))["content"]
     assert not model.invocations
+
+
+AVAILABLE = {"program_search", "get_program_details", "eligibility", "program_comparison", "scholarship_search", "scholarship_match",
+             "create_application", "save_student_information", "recall_memory"}
+
+
+@pytest.mark.parametrize("text,tool", [
+    ("Do I satisfy all the conditions of program 12?", "eligibility"), ("Would I still qualify with a lower grade?", "eligibility"),
+    ("Is my English good enough for program 9?", "eligibility"), ("What is the difference between programs 3 and 4?", "program_comparison"),
+    ("Which one is shorter, 3 or 4?", "program_comparison"), ("Is the first cheaper than the second?", "program_comparison"),
+    ("Does the Commonwealth one cover rent?", "scholarship_search"), ("Is Knight-Hennessy still open?", "scholarship_search"),
+])
+def test_other_wordings_offer_the_right_tool(text, tool):
+    offered = initial_tools(text, AVAILABLE)
+    assert tool in offered and len(offered) < len(AVAILABLE)
+
+
+def test_program_numbers_are_read_only_where_a_program_is_meant():
+    from ai_agent.intent import named_programs
+    assert named_programs("Tell me about programme 12") == [12]
+    assert named_programs("programs 3, 4 and #9 please") == [3, 4, 9]
+    assert named_programs("Between 21 and 22, which one is shorter?") == [21, 22]
+    for text in ("a budget between 5000 and 9000 euros, which one is cheaper?", "between 12 and 24 months", "I graduated in 2023",
+                 "Find 20 programs in Germany", "IELTS between 6 and 7"):
+        assert named_programs(text) == [], text
+
+
+def details_tool(toolbox):
+    from mcp_server.tools.program_details import ProgramDetailsInput
+    toolbox.tools["get_program_details"] = SimpleNamespace(input_schema=ProgramDetailsInput.model_json_schema(), description="USE",
+                                                           annotations=ToolAnnotations(readOnlyHint=True))
+    toolbox._call_with_retry = AsyncMock(side_effect=lambda name, args: ToolCallResult(name, args, True, data={"programs": [], "not_found": args["program_ids"]}))
+
+
+def test_named_program_is_looked_up_when_the_model_answers_without_looking(toolbox):
+    details_tool(toolbox)
+    model = ScriptedModel(AIMessage("There is no such program."), AIMessage("Program 4711 was not found."))
+    final = asyncio.run(turn(make_agent(toolbox, model), "How big is program 4711?"))
+    assert [(r["name"], r["arguments"]["program_ids"]) for r in final["tools"]] == [("get_program_details", [4711])]
+    assert final["content"] == "Program 4711 was not found." and len(model.invocations) == 2
+
+
+def test_unsupported_answer_gets_one_chance_to_be_corrected(toolbox):
+    good = "Computer Science 1 costs EUR 1,234.56."
+    model = ScriptedModel(call("program_search", {"country": "Germany"}), AIMessage("It costs 9999 EUR."), AIMessage(good))
+    final = asyncio.run(turn(make_agent(toolbox, model), "Find programs in Germany and recommend one"))
+    assert final["content"] == good
+    assert "9999" in model.invocations[2][0][-1].content and "9999" not in final["content"]
+    model = ScriptedModel(AIMessage("It costs 9999 EUR."), AIMessage("It costs 8888 EUR."))   # never a third attempt
+    final = asyncio.run(turn(make_agent(toolbox, model), "What does it cost?", thread="other"))
+    assert len(model.invocations) == 2 and "8888" not in final["content"] and "9999" not in final["content"]
+
+
+def test_failed_correction_keeps_the_honest_message(toolbox):
+    model = ScriptedModel(AIMessage("It costs 9999 EUR."), ConnectionError("refused"))
+    final = asyncio.run(turn(make_agent(toolbox, model), "What does it cost?"))
+    assert final["error"] is None and "9999" not in final["content"] and "removed" in final["content"]
+
+
+def test_nationality_is_saved_only_when_the_student_said_it():
+    drop = local_tools.drop_unstated
+    assert drop({"nationality": "Egypt", "bachelor_degree": "unknown", "graduation_year": 2021}, ["I finished at Alexandria University in 2021"]) \
+        == ({"graduation_year": 2021}, ["bachelor_degree", "nationality"])
+    for said in ("I am Egyptian", "we Egyptians", "I hold a passport from Egypt", "\u0623\u0646\u0627 \u0645\u0635\u0631\u064a"):
+        assert drop({"nationality": "Egypt"}, [said])[1] == [], said
+    assert drop({"nationality": "India"}, ["I studied in Cairo"])[1] == ["nationality"]
+
+
+def test_assumed_score_keeps_the_rest_of_the_saved_profile(toolbox, monkeypatch):
+    monkeypatch.setattr(student_service, "get_profile", lambda _: {"gpa": 3.5, "bachelor_field": "Physics", "ielts_score": 7, "name": "Student", "email": "private@example.org"})
+    model = ScriptedModel(call("eligibility", {"program_id": 1, "profile": {"ielts_score": 5}}), AIMessage("Needs review."))
+    final = asyncio.run(turn(make_agent(toolbox, model), "Am I eligible for program 1 with a lower IELTS?"))
+    assert final["tools"][0]["arguments"] == {"program_id": 1, "profile": {"gpa": 3.5, "bachelor_field": "Physics", "ielts_score": 5}}
+
+
+def test_seed_is_fixed_unless_independent_runs_are_asked_for(monkeypatch):
+    monkeypatch.delenv("OLLAMA_SEED", raising=False)
+    assert AgentSettings().seed == 7
+    monkeypatch.setenv("OLLAMA_SEED", "random")
+    assert AgentSettings().seed is None

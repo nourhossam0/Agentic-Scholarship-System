@@ -82,6 +82,33 @@ Now such characters count as the same, in the expected words and in the reply. N
 
 The app's own check of facts had the same gap: an invented date typed with such hyphens was not recognised as a date. It is fixed and tested.
 
+## 2d. The small local model and prompt v2
+
+**Decision.** Prompt v1 stays. Qwen3 4B through Ollama stays the offline backup and is not the main model.
+
+**What we ran.** On 26 December 2026, all 70 cases on `f1b7630` with `qwen3:4b-instruct`: 5 runs with prompt v1, then 1 run with prompt v2. Code, data and guards were the same.
+
+| Cases that need a model | Prompt v1, 5 runs | Prompt v2, 1 run |
+|---|---|---|
+| Development (29) | 95 of 145 | 20 of 29 |
+| Held-out (12) | 45 of 60 | 9 of 12 |
+
+The 29 cases without a model passed every time, with both prompts.
+
+**The rule.** The promotion rule in `evals/compare.py` looks at the 41 cases that need a model. In the first run of each prompt, v1 passed 28 and v2 passed 29. Only d06 changed: v2 kept the subject in the search. v2 added no forbidden behaviour and its p95 was about the same (53.9 s against 52.8 s). But 29 of 41 is below the required 80%, so v2 is not promoted. One case can also be chance (exact sign test p = 1.0).
+
+**What still fails, with both prompts.**
+
+- d20 and d21: the student compares programs by number, but the comparison tool is not offered to the model. This is a fault in our code, not in the model. The held-out comparison case h08 fails too.
+- h20: memory is empty, but the model names programs the student is said to have looked at.
+- d14, d17, d18, d25, d31, h05: an expected tool is not called.
+- d13 expects a fee that the app now shows as "Not verified". The case may be older than the data. We did not change it.
+- d26: the answer lacks an expected statement.
+
+**Limits.** The local model uses a fixed seed, and every case had the same result in all 5 runs. This is repeatability, not five independent trials. The two prompts ran one after the other, not side by side. Held-out failures are reported here and must not be used to change the prompt.
+
+Repeat the numbers from the saved files: `python scripts/reproduce_metrics.py local`
+
 ## 3. Tools behind MCP, with rules outside the model
 
 **Decision.** Academic tools run in a separate MCP process with its own database role. Two backend tools (save profile, recall memory) stay in the app because they touch account data.

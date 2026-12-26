@@ -31,6 +31,7 @@ from backend.services import student_service
 from mcp_server import untrusted
 from mcp_server.countries import country_name
 from mcp_server.readiness import DOCUMENT_TYPES
+from mcp_server.tools.profile_extraction import PROFILE_FIELDS
 from mcp_server.tools.program_search import ProgramSearchInput
 from pydantic import ValidationError
 
@@ -331,6 +332,27 @@ def _planned_response(state: StudentState) -> str:
     return "\n\n".join(lines)
 
 
+def _output_guard() -> bool:
+    return os.getenv("OUTPUT_GUARD", "on").strip().lower() != "off"  # off only for the red-team baseline
+
+
+def _grounding(state: StudentState, reply: str) -> grounding.GroundingReport | None:
+    if not reply.strip():
+        return None
+    results = state.get("tool_results") or []
+    evidence = [r.get("data") for r in results if r["ok"]] + [state.get("profile") or {}]
+    spoken = [str(m.content) for m in state["messages"] if isinstance(m, (HumanMessage, ToolMessage))]
+    return grounding.check(reply, evidence=evidence, spoken=spoken, used_tools=bool(results))
+
+
+def _said(messages: list[BaseMessage]) -> list[str]:
+    """The student's own words, and the assistant's question that the student is answering now."""
+    said = [str(m.content) for m in messages if isinstance(m, HumanMessage)]
+    now = max((i for i, m in enumerate(messages) if isinstance(m, HumanMessage)), default=0)
+    before = messages[now - 1] if now else None
+    return said + ([str(before.content)] if isinstance(before, AIMessage) and "?" in str(before.content) else [])
+
+
 def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=None):
     tools = toolbox.langchain_tools() + [local_tools.langchain_tool(), local_tools.recall_tool()]
     tool_names = {t.name for t in tools}
@@ -375,7 +397,7 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         reset = {"request_deadline": deadline, "search_plan": plan, "last_search": remembered,
                  "missing_required_fields": [], "tool_results": [], "tool_rounds": 0, "final_response": None,
                  "error": None, "extracted_information": {}, "current_goal": None, "tool_events": [], "usage": {},
-                 "removed_answers": 0, "escalation": None, "specialists": [], "handover": None}
+                 "removed_answers": 0, "corrected": False, "escalation": None, "specialists": [], "handover": None}
         if plan is not None:
             log.info("deterministic search planned eligibility_count=%s", plan["eligibility_count"])
             return reset | {"profile": {}, "preferences": {}, "recent_searches": []}
@@ -429,7 +451,29 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
                 history = history[:-1]
             history = history + [HumanMessage("Note from the specialist before you:\n" + state["handover"] +
                                               "\n\nDo the part of my request that is still open, then give me one complete answer.")]
-        return await ask(state, model, [SystemMessage(system)] + history, names, round_no)
+        msgs = [SystemMessage(system)] + history
+        started = time.monotonic()
+        out = await ask(state, model, msgs, names, round_no)
+        reply = None if out.get("error") else out["messages"][0]
+        if reply is None or reply.tool_calls:
+            return out
+        if not state.get("tool_results") and not last_round and (call := intent.lookup(_request(state), {n for n in names if read_only_tool(n)})):
+            telemetry.child("guard.lookup", 0, **{"tool.name": call["name"]})   # it answered about a named program without looking
+            return out | {"messages": [AIMessage(content="", tool_calls=[call | {"id": uuid.uuid4().hex}])]}
+        report = _grounding(state, str(reply.content))
+        if (report is None or report.ok or state.get("corrected") or not _output_guard()
+                or _remaining(state) < max(15, 1.5 * (time.monotonic() - started))):
+            return out
+        telemetry.child("guard.correction", 0, **{"guard.unsupported": len(report.unsupported), "guard.promises": len(report.promises)})
+        note = HumanMessage("Automatic check, not from the student. Your draft was not sent. " + (
+            "These values are not in the tool results: " + ", ".join(report.unsupported[:8]) + ". " if report.unsupported else "") + (
+            "It also promises an outcome nobody can promise. " if report.promises else "") +
+            "Look the facts up with a tool if one fits. Otherwise answer again using only recorded facts, and say plainly what is not recorded. "
+            "Do not mention this check.")
+        second = await ask(state | {"usage": out["usage"]}, model, msgs + [reply, note], names, round_no)
+        if second.get("error"):
+            return out | {"usage": second["usage"], "corrected": True}   # the first draft stays, and finalize removes it as before
+        return second | {"corrected": True}
 
     async def ask(state: StudentState, model, msgs: list[BaseMessage], names: set[str], round_no: int) -> dict:
         """One request to the language model, with the limits, the counting and the honest errors that every request needs."""
@@ -540,11 +584,17 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
             read_only = read_only_tool(name)
             prepared = None
             defaults = {}
+            unstated: list[str] = []
             if name == local_tools.SAVE_TOOL_NAME:
+                args, unstated = local_tools.drop_unstated(args, _said(state["messages"]))
                 prepared = validate_arguments(args, local_tools.schema())
             elif name == local_tools.RECALL_TOOL_NAME:
                 prepared = validate_arguments(args, local_tools.RECALL_SCHEMA)
             elif name in toolbox.tools and name in tool_names:
+                if name in {"eligibility", "scholarship_match"} and isinstance(args, dict) and isinstance(args.get("profile"), dict):
+                    # "What if my IELTS was 5?" changes one value. The rest of the saved profile still applies.
+                    stored = {k: v for k, v in (state.get("profile") or {}).items() if k in PROFILE_FIELDS and k not in {"name", "email"} and v not in (None, "", [])}
+                    args = args | {"profile": json.loads(json.dumps(stored, default=str)) | args["profile"]}
                 prepared = toolbox.prepare(name, args, state["student_id"])
                 defaults = {k: v["default"] for k, v in toolbox.tools[name].input_schema.get("properties", {}).items()
                             if "default" in v}
@@ -595,6 +645,8 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
                         res = ToolCallResult(name, clean_args, ok, data=data, error=error, repairs=repairs)
                         if ok and data:
                             extracted.update(data.get("saved") or {})
+                            if unstated:
+                                data["not_stated_by_student"] = unstated   # the model learns why these were not saved
                     elif name == local_tools.RECALL_TOOL_NAME:
                         ok, data, error, repairs, clean_args = await local_tools.recall_memory(state["user_id"], args)
                         res = ToolCallResult(name, clean_args, ok, data=data, error=error, repairs=repairs)
@@ -691,10 +743,8 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         reply = last.content if isinstance(last, AIMessage) and not last.tool_calls and isinstance(last.content, str) else ""
         report = None
         if reply.strip():
-            evidence = [r.get("data") for r in results if r["ok"]] + [state.get("profile") or {}]
-            spoken = [str(m.content) for m in state["messages"] if isinstance(m, (HumanMessage, ToolMessage))]
-            report = grounding.check(reply, evidence=evidence, spoken=spoken, used_tools=bool(results))
-            if report.ok or os.getenv("OUTPUT_GUARD", "on").strip().lower() == "off":  # off only for the red-team baseline
+            report = _grounding(state, reply)
+            if report.ok or not _output_guard():
                 return {"final_response": reply}
             removed["removed_answers"] = 1
             log.warning("reply rejected by grounding guard unsupported=%d promises=%d", len(report.unsupported), len(report.promises))
