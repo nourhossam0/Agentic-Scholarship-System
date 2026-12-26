@@ -41,7 +41,7 @@ Copy these to a private, encrypted place, such as an external drive. Do not put 
 | Cases, attacks, red-team documents | `evals/cases/`, `evals/redteam_documents/` | Yes |
 | Results that may be quoted | `evals/results/`: `20261224T154941Z-dev-local-smoke`, `155546Z-redteam-nomodel`, `160051Z-memory`, `160051Z-redteam-nomodel`, `160052Z-all-nomodel` | Yes |
 | Results from uncommitted code, not to be quoted | `evals/results/`: `154710Z-memory`, `154834Z-all-nomodel`, `155520Z-redteam-nomodel`, `155627Z-redteam-nomodel` | No, on purpose |
-| Results of the final code `32093e8`: all cases without a model (5 runs) and trace cases | `evals/results/`: `20261226T191254Z-all-nomodel`, `20261226T191247Z-traces-nomodel` | Yes |
+| Results of the final code `0218df9` (and before it `32093e8`): all cases without a model (5 runs) and trace cases | `evals/results/`: `20261226T202305Z-all-nomodel`, `20261226T201755Z-traces-nomodel` (`20261226T191254Z-all-nomodel`, `20261226T191247Z-traces-nomodel`) | Yes |
 | Cases made from failed traces | `evals/cases/traces.json` | Yes |
 | Second round of labels, 25 new replies, and the judge | `evals/labels/fresh.csv`, `fresh.judge.json` | Yes |
 | Submission: PDF report with student numbers, and the zip | `outputs/submission/` | **No**, on purpose |
@@ -60,7 +60,7 @@ Copy these to a private, encrypted place, such as an external drive. Do not put 
 |---|---|---|
 | Dashboard and alert rules | `monitoring/grafana/`, made by `monitoring/build_grafana.py` | Yes |
 | Simulator report, 300 sessions | `outputs/simulator/20261224T155921Z-normal.json` | **No.** Commit a copy as evidence after the Docker run |
-| Alerts, drift and simulator reports | `docs/evidence_monitoring/13417e8/` (all four alerts), `docs/evidence_monitoring/32093e8/` (final code) | Yes |
+| Alerts, drift and simulator reports | `docs/evidence_monitoring/13417e8/` (all four alerts), `docs/evidence_monitoring/32093e8/`, `docs/evidence_monitoring/0218df9/` (final code) | Yes |
 
 ## Session material
 

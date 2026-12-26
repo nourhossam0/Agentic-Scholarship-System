@@ -806,6 +806,8 @@ State on Saturday 26 December 2026, evening. Sections 1 to 13 describe 24 Decemb
 
 **Added on the evening of 26 December (commit `32093e8`).** Programs can be named in the chat ("Informatics at TUM", "this program") instead of numbered. Each important fact shows how sure it is and why. Scores that no record contains are removed from replies. At most two password hashes run at once, after the simulator had used up the app's memory. Forgetting a memory record needs a confirmation. Four failed traces are now test cases (`evals/cases/traces.json`). Checks on this version: 145 of 145 runs without a model, 4 of 4 trace cases, 300 of 300 simulated sessions.
 
+**Last change (commit `0218df9`).** Questions about the deadline, language, fee or length of the program under discussion are answered from the record without a model. Checks on this version: 693 tests, 145 of 145 runs without a model, 4 of 4 trace cases, 300 of 300 simulated sessions.
+
 **GitHub.** `main` accepts a commit only when `tests`, `secrets` and `stack` are green. Push the feature branch first, wait for the checks, then update `main`. Ask the user before each push. `git log origin/main` shows what is there.
 
 ### Next tasks
