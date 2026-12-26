@@ -162,6 +162,39 @@ Nine cases got better and none got worse (exact sign test p = 0.0039). The promo
 
 Repeat: `python scripts/reproduce_metrics.py fixes`, `prompt-v3`, `local-fixes` or `local-new`
 
+## 2f. Qwen3 4B against Granite 4 micro
+
+**Decision.** Qwen3 4B stays the local model.
+
+**What we ran.** On 26 December 2026, all 70 cases, 5 runs each, on one laptop (16 GB memory, GTX 1650 with 4 GB) through Ollama. Both used code `7d3093b54976` (commit `7e38bbc`), the same data, prompt v3, random seeds and a limit of 240 s. Only the model changed. Files: [Qwen](../evals/results/ollama/qwen3-4b-instruct/20261226T164909Z-all-random-seed.json), [Granite](../evals/results/ollama/granite4-micro/20261226T195649Z-all-random-seed.json).
+
+| 41 cases that need a model, 205 runs each | `qwen3:4b-instruct` | `granite4:micro` |
+|---|---|---|
+| Passed | **183 (89%)** | 105 (51%) |
+| Development (145) / held-out (60) | 133 / 50 | 74 / 31 |
+| Tool recall / precision | 0.956 / 0.969 | 0.888 / 0.637 |
+| Correct arguments | 0.965 | 0.845 |
+| Forbidden claims | 0 | 0 |
+| Time p50 / p95 | 12.2 s / 37.9 s | 16.2 s / 65.2 s |
+| Timeouts / empty replies | 0 / 0 | 0 / 9 |
+| Tokens per question, in / out | 5,691 / 207 | 8,460 / 277 |
+| Memory while loaded | 3.6 GB, 86% on the graphics card | 2.5 GB, all on the graphics card |
+
+Granite was better on one case (d26) and worse on 21 (exact sign test p < 0.001). The 29 cases without a model passed every time with both, so they say nothing about the models.
+
+**Why Granite failed.** It often called a tool that was not needed, mostly `get_program_details`. That also explains the longer time and more tokens. 35 of its 100 failures had only this problem. Others missed the comparison tool or used wrong arguments.
+
+**Cost per question.** No API fee for either, because both run locally. Electricity was not measured, so the total cost is not zero.
+
+**Limits.**
+
+- Prompt v3 and the code fixes were made from failures of Qwen, which probably helps Qwen. Granite had no tuning of its own.
+- The held-out failures had been read before the fixes, although they were not used for them. Granite was not run on the ten new questions.
+- The laptop was used for small other work during the Granite run, so times are approximate.
+- A pass can still be wrong: in one passed reply (d27) Granite said there were no scholarships for Egyptians in Britain, while Qwen listed them. Qwen has such cases too (d21, decision 2e).
+
+Repeat: `python scripts/reproduce_metrics.py granite` and `granite-tools`
+
 ## 3. Tools behind MCP, with rules outside the model
 
 **Decision.** Academic tools run in a separate MCP process with its own database role. Two backend tools (save profile, recall memory) stay in the app because they touch account data.
