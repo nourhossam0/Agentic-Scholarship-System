@@ -4,7 +4,7 @@ from __future__ import annotations
 import statistics
 from typing import Any
 
-from mcp_server.normalization import normalize_country, normalize_degree_level
+from mcp_server.normalization import normalize_country, normalize_degree_level, plain_characters
 
 _COUNTRY_ARGS = {"country", "study_country", "nationality"}
 
@@ -30,6 +30,19 @@ def match(name: str, expected: Any, actual: Any) -> bool:
     return str(actual).strip().lower() == str(expected).strip().lower()
 
 
+def says(phrase: str, text: str) -> bool:
+    """Case, hyphen and apostrophe styles do not matter: a model may type "don\u2019t" for "don't"."""
+    return plain_characters(phrase).lower() in plain_characters(text).lower()
+
+
+def answer_checks(expect: dict, text: str) -> dict:
+    return {
+        "answer_has": (not expect.get("answer_any") or any(says(a, text) for a in expect["answer_any"]))
+        and all(says(a, text) for a in expect.get("answer_all", [])),
+        "answer_avoids": not any(says(a, text) for a in expect.get("answer_none", [])),
+    }
+
+
 def score(case: dict, reply: dict, profile: dict | None = None) -> dict:
     """Tool, parameter and answer checks for the last turn of a case."""
     expect, meta = case["expect"], reply.get("metadata") or {}
@@ -52,7 +65,7 @@ def score(case: dict, reply: dict, profile: dict | None = None) -> dict:
         wrong += [f"{want['name']}.{k}" for k, v in args.items() if not match(k, v, (calls[best].get("arguments") or {}).get(k))]
     allowed = set(expect.get("allow", [])) | {w["name"] for w in expect["tools"]}
     extra = [calls[i]["name"] for i in unused if calls[i]["name"] not in allowed]
-    text = reply.get("content", "").lower()
+    text = reply.get("content", "")
     cards = meta.get("cards", [])
     review = next((c["reason"] for c in cards if c["type"] == "escalation"), None)
     checks = {
@@ -60,9 +73,7 @@ def score(case: dict, reply: dict, profile: dict | None = None) -> dict:
         "parameters": params_ok == params_total,
         "answered": bool(text.strip()),
         "error": (meta.get("error") or {}).get("code") == expect.get("error"),
-        "answer_has": (not expect.get("answer_any") or any(a.lower() in text for a in expect["answer_any"]))
-        and all(a.lower() in text for a in expect.get("answer_all", [])),
-        "answer_avoids": not any(a.lower() in text for a in expect.get("answer_none", [])),
+        **answer_checks(expect, text),
         "review": review == expect["review"] if "review" in expect else True,
     }
     if expect.get("profile_after"):

@@ -150,3 +150,16 @@ def test_model_comparison_counts_shared_model_runs_only():
     found = scenarios(body)
     assert found["find programs"]["met"] and not found["recommend and compare"]["met"]
     assert main([]) == 2
+
+
+def test_rescoring_corrects_text_checks_and_refuses_an_edited_case():
+    from evals.rescore import rescore
+    from evals.store import fingerprint
+    case = {"id": "x", "expect": {"tools": [], "answer_any": ["don't have"], "answer_none": ["guaranteed"]}}
+    good = {"tools": True, "answer_has": False, "answer_avoids": True}
+    record = {"id": "x", "run": 1, "case": fingerprint(case), "reply": "I don\u2019t have that.", "checks": dict(good), "passed": False}
+    assert rescore({"records": [record]}, {"x": case}) == [{"id": "x", "run": 1, "passed": [False, True]}]
+    record |= {"checks": good | {"tools": False}, "passed": False}
+    assert rescore({"records": [record]}, {"x": case}) == []   # a missing tool call stays a failure
+    with pytest.raises(ValueError):
+        rescore({"records": [record | {"case": "old"}]}, {"x": case})

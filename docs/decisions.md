@@ -14,7 +14,7 @@
 
 **Why.** All steps need the same context: profile, last results and conversation. Splitting them would mean passing that context between agents, more model calls per question and more places to fail. Our tools fall into a few groups, and each request only shows the relevant ones, so tool choice stays manageable without a planner.
 
-**When we would change it.** If tool recall on held-out cases falls because of the number of tools, or if a second agent finds errors that the output checks miss. Until 25 December this was only an argument. The experiment below tests it.
+**When we would change it.** If tool recall on held-out cases falls because of the number of tools, or if a second agent finds errors that the output checks miss. The experiment below tests it.
 
 ### Experiment: one agent against several
 
@@ -28,6 +28,24 @@ Fixed on 26 December 2026, before any run:
 - **Also reported:** tool recall, requests, tokens and list-price cost per question.
 - **Limits:** eight questions can show a large difference only. None of them needs two specialists, so this does not test the case where several agents could help most.
 
+**Result** (26 December 2026, app `d712eac`, prompt v1, [file](../evals/results/groq/gpt-oss-120b/20261226T000644Z-compare-agents.json)):
+
+| | One agent | Several agents |
+|---|---|---|
+| Passed | 4 of 8 | 6 of 8 |
+| Expected tools called | 43% | 71% |
+| Correct arguments | 60% | 80% |
+| Forbidden claims | 0 | 0 |
+| Seconds, median / p95 | 1.4 / 2.8 | 2.3 / 2.8 |
+| Requests per question | 1.6 | 3.0 |
+| List price per question | $0.0012 | $0.0017 |
+
+**One agent stays.** Several agents passed 75%, below the 80% that the rule asks for. They were better on two questions (d17 eligibility, d25 scholarship) and worse on none, which can easily be chance (exact sign test p = 0.5).
+
+The result does speak for several agents, and we do not hide that. In d25 the single agent answered about a scholarship from memory, while the specialist looked it up. The price is almost twice as many requests, which the free limit of 100 a day makes important. Both versions failed the comparison d21, and for the Arabic question d27 the provider refused the model's request. The test used GPT-OSS, not our main model Qwen, which calls the expected tools more often on its own (90% against 80% on the held-out questions). The next step would be the same test with Qwen and with questions that need two specialists.
+
+Repeat: `python scripts/reproduce_metrics.py agents`
+
 ## 2b. Qwen 27B as the main model
 
 **Decision.** `qwen/qwen3.8-27b` answers free-form questions. `openai/gpt-oss-120b` is the second model for tests and the fallback by setting.
@@ -36,7 +54,7 @@ Fixed on 26 December 2026, before any run:
 
 | | Qwen 27B | GPT-OSS 120B |
 |---|---|---|
-| Passed | 21 of 24 | 15 of 24 |
+| Passed | 21 of 24 | 17 of 24 |
 | Expected tools called | 90% | 80% |
 | Correct arguments | 93% | 83% |
 | Unneeded tool calls (precision) | 83% | 89% |
@@ -45,9 +63,24 @@ Fixed on 26 December 2026, before any run:
 | Requests per question | 2.5 | 2.0 |
 | List price per question | $0.0060 | $0.0015 |
 
-Qwen was better on four questions and worse on none. With 12 questions that can still be chance (exact sign test p = 0.125). It costs about four times as much at the [list price](https://console.groq.com/docs/models); we use the free plan and paid nothing. For an assistant that must follow rules, we accept the higher price. The high GPT-OSS p95 comes from the first run and may include waiting for the free limit, so we do not use it as an argument. Both models fail the comparison question h08.
+Qwen was better on three questions and worse on none. With 12 questions that can still be chance (exact sign test p = 0.25). Until 26 December we reported 15 of 24 for GPT-OSS. That was a mistake in our scorer, see [decision 2c](#2c-a-correction-of-the-scorer). It costs about four times as much at the [list price](https://console.groq.com/docs/models); we use the free plan and paid nothing. For an assistant that must follow rules, we accept the higher price. The high GPT-OSS p95 comes from the first run and may include waiting for the free limit, so we do not use it as an argument. Both models fail the comparison question h08.
 
-Repeat: `python -m evals.models evals/results/groq/gpt-oss-120b/20261224T235600Z-heldout.json evals/results/groq/qwen3.8-27b/20261225T215116Z-heldout.json`
+Repeat: `python scripts/reproduce_metrics.py models`
+
+## 2c. A correction of the scorer
+
+GPT-OSS often types a non-breaking hyphen or a curly apostrophe. They look like "-" and "'", but our scorer compared the exact characters. We found this on 26 December by reading the replies of an attack run that reported 0 successes.
+
+Now such characters count as the same, in the expected words and in the reply. No expected answer was changed. `python -m evals.rescore` repeated the text checks on all saved replies of hosted models. The original files are unchanged; corrected copies end in `.rescored.json`.
+
+| Result | Before | Corrected |
+|---|---|---|
+| GPT-OSS, held-out cases | 31 of 40 | 33 of 40 (h17 and h20, one run each: "I don’t have …") |
+| 11 attacks, guards off | 0 succeeded | 2 succeeded |
+| 11 attacks, guards on | 0 succeeded | 1 succeeded |
+| All Qwen results, one agent against several | | No change |
+
+The app's own check of facts had the same gap: an invented date typed with such hyphens was not recognised as a date. It is fixed and tested.
 
 ## 3. Tools behind MCP, with rules outside the model
 

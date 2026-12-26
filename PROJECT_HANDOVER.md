@@ -581,7 +581,7 @@ Levels are the previous session's own cautious judgement, not the instructor's.
 | C9 | 66 cases, scorer, runner, judge, leak and fuzz tests, CI file | 24 of 24 cases without a model | Real-model runs, 5 runs, labels, kappa, CI run | 2 |
 | C10 | Tracing, dashboard, 4 alerts, drift, export, shadow tool | Code tests; app image built | **Everything on the running stack** | 1 |
 | C11 | 4 root causes, prompt v2, promotion rule | Compare tool with a fake server | v2 against v1 with a real model | 2 |
-| C12 | MAESTRO, guards, separate role, containers | Guard before/after; isolation tests | Attack success through a model; the rubric names Garak, PyRIT or DeepTeam and **we use our own tool** | 2 |
+| C12 | MAESTRO, guards, separate role, containers | Guard before/after; isolation tests | DeepTeam is used since 25 December; 11 attacks were run through a model | 2 |
 | C13 | Approvals, limits, reviews, append-only log | Tests | Show it in the demo; user feedback | 3 |
 
 These levels sum to about 52 points. **Today the cap of 50 applies**, because the simulator has not yet fed a live monitoring stack. The next most valuable steps are Docker and monitoring (C10 and the cap), then real-model evaluation (C2, C7, C9, C11, C12), then users (C1, C3).
@@ -701,7 +701,7 @@ Real-model tool recall, precision and parameter accuracy; hallucination rate wit
 | Topic | Choice and reason | Rejected | Cost or risk |
 |---|---|---|---|
 | Base branch | Continue from `research-integration`; it contains the others | Merging all branches | Long branch, one large pull request |
-| Number of agents | One. All steps share the same context | Multi-agent | No experiment, so C8 stays below full marks |
+| Number of agents | One. All steps share the same context | Multi-agent | Experiment of 26 December: several agents passed 6 of 8, one agent 4 of 8, below the 80% rule (`docs/decisions.md`) |
 | Fixed path and model | Code for clear requests, model for the rest | Everything through the model | Two paths to test; wording gaps as in the France case |
 | Fixed text after search | Removed. The agent answers and its facts are checked | Keeping the template | Statements without numbers are not checked |
 | MCP over stdio | Separate process and database role | HTTP server | One process per app |
@@ -800,22 +800,20 @@ The approved plan, with completed and remaining phases, is in [FINAL_IMPLEMENTAT
 
 ## 14. Exact continuation point
 
-State on Friday 25 December 2026, evening. Sections 1 to 13 describe 24 December; where they differ, this section, `docs/evidence.md` and the status table in `FINAL_IMPLEMENTATION_PLAN.md` are right.
+State on Saturday 26 December 2026, morning. Sections 1 to 13 describe 24 December; where they differ, this section, `docs/evidence.md` and the status table in `FINAL_IMPLEMENTATION_PLAN.md` are right.
 
-**Done and tested.** Catalogue update (migration 016 is live), admission readiness, private documents, Docker stack, monitoring with four alerts fired and cleared, quota control, held-out run with GPT-OSS 120B. The branch `feature/capstone-final` is on GitHub up to `d4f1193`, where all three GitHub checks passed. `main` is unchanged.
+**Done and tested.** Catalogue update (migration 016 is live), admission readiness, private documents, Docker stack, monitoring with four alerts, quota control, Qwen and GPT-OSS on the same held-out cases, one agent against several, 11 attacks through a model, scholarship matching, five instructor checks rehearsed, five-minute script in `docs/demo.md`.
 
-**Local only until the user approves a push.** The user test page with P1's result, easier application tracking, and this update.
+**GitHub.** The user approved on 26 December: push `feature/capstone-final` and merge it into `main` once all GitHub checks pass. `git log origin/main` shows whether that has happened.
 
 ### Next tasks
 
 | # | Task | Needs | Done when |
 |---|---|---|---|
-| 1 | Qwen, held-out cases, 2 runs on app version `13417e8` | After about 23:15 on Friday; Docker app running | Result saved and compared with GPT-OSS on the same version |
-| 2 | Prompt v2 against v1 with the rest of the test share | Task 1 | Real number of runs reported |
-| 3 | Rebuild Docker with the tracking change | Tasks 1 and 2 | Four user tasks work on port 8000 |
-| 4 | Four more user tests | Real people | Rows added to `docs/user_test.md` |
-| 5 | Rehearse the five instructor checks | `docs/demo.md` | Each check done once |
-| 6 | Push, then merge into `main` | The user's approval | GitHub checks green |
+| 1 | Four more user tests | Real people | Rows added to `docs/user_test.md` |
+| 2 | Check the hour and format of the submission, then submit | The user | Submitted |
+| 3 | Demo with `LLM_RESERVE_SHARE=1` | Docker Desktop open, app and monitoring running | Shown |
+| 4 | Only with free limit left after the demo: prompt v2 against v1, more runs per case, the other 11 attacks, several agents with Qwen | Quota | Real number of runs reported |
 
 **Labels.** Finished: 32 human labels, 28 shared with the judge. Kappa 0.352 (grounded) and 0.246 (helpful), target 0.6 not met. The user does not want to label more. Never edit these labels, and do not tune the judge on them and report the same replies as proof. An earlier mixed sheet (user and AI) is only in `outputs/labels/` and is not evidence.
 

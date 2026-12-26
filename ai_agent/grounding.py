@@ -11,6 +11,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
+from mcp_server.normalization import plain_characters
+
 _MONTHS = {m: i for i, names in enumerate((
     ("january", "jan"), ("february", "feb"), ("march", "mar"), ("april", "apr"), ("may",), ("june", "jun"),
     ("july", "jul"), ("august", "aug"), ("september", "sep", "sept"), ("october", "oct"), ("november", "nov"),
@@ -45,7 +47,7 @@ class GroundingReport:
 
 def _normalize(text: str) -> str:
     text = "".join(str(int(c)) if c.isdigit() and not c.isascii() and c.isdecimal() else c for c in text)
-    return _THOUSANDS.sub("", text)
+    return plain_characters(_THOUSANDS.sub("", text))
 
 
 def _dates(text: str) -> tuple[list[tuple], str]:
@@ -65,7 +67,7 @@ def _numbers(text: str) -> set[float]:
 
 def check(reply: str, *, evidence: Any, spoken: list[str], used_tools: bool) -> GroundingReport:
     corpus = _normalize("\n".join([json.dumps(evidence, ensure_ascii=False, default=str), *spoken]))
-    text = _normalize(reply)
+    reply = text = _normalize(reply)
     unsupported = []
     for url in _URL.findall(text):
         if url.rstrip(".,;:!?/") not in corpus:

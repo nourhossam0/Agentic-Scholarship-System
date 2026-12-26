@@ -1,6 +1,6 @@
 # Handover manifest
 
-State on 25 December 2026. "In Git" means committed on `feature/capstone-final`. That branch is on GitHub up to `d4f1193`; later commits and everything marked "No" exist only on this laptop.
+State on 26 December 2026. "In Git" means committed on `feature/capstone-final`. That branch is on GitHub; everything marked "No" exists only on this laptop.
 
 ## Needs a private backup
 
@@ -8,7 +8,7 @@ Copy these to a private, encrypted place, such as an external drive. Do not put 
 
 | Location | Size | Content | Importance |
 |---|---|---|---|
-| Whole project folder, including `.git` | About 0.7 GB plus `.git` and `.venv` (`.venv` can be left out) | Later commits and all files not in Git | **Highest** |
+| Whole project folder, including `.git` | About 0.7 GB plus `.git` and `.venv` (`.venv` can be left out) | All files not in Git | **Highest** |
 | `backups/` | 308 MB | Verified dumps of the live database, 9 folders. **Contains private student data** | High |
 | Live database `admissions_agent` | In PostgreSQL, not in the folder | The newest dump, with a proven restore, is `backups/live_20261225_before_016`. Migration 016 and its data came after it and can be loaded again from `db/data/` | High |
 | `outputs/catalogue_comprehensive/` | 85 MB | All pages retrieved and extractions of the second round | High. Needed for better extraction |
@@ -45,7 +45,7 @@ Copy these to a private, encrypted place, such as an external drive. Do not put 
 | Prompt versions | `prompts/system/v1.txt`, `v2.txt` | Yes |
 | Sheet for human labels | `evals/labels/20261224T211245Z-heldout.csv` (32 labels by one person); label page and the unusable mixed copy in `outputs/labels/` | Sheet yes |
 | Judge labels, 28 of 32 | `evals/labels/20261224T211245Z-heldout.judge.json` | Yes |
-| Held-out results of the hosted models | `evals/results/groq/` | Yes |
+| Results of the hosted models: held-out cases, comparisons, attacks. Files ending in `.rescored.json` are corrected copies, made by `evals/rescore.py` | `evals/results/groq/` | Yes |
 | Threat model and red-team report | `docs/threat_model.md` | Yes |
 | User test results | `docs/user_test.md` | Yes. 1 of 5 people |
 

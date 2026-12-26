@@ -9,6 +9,16 @@ from __future__ import annotations
 
 import re
 
+# Models often type a non-breaking hyphen or a curly apostrophe. They look the same but do not match "-" and "'".
+_LOOKALIKES = str.maketrans({**dict.fromkeys("\u2010\u2011\u2012\u2013\u2014\u2015\u2212\ufe63\uff0d", "-"), **dict.fromkeys("\u2018\u2019\u02bc\uff07", "'"),
+                             **dict.fromkeys("\u00a0\u2007\u2009\u202f", " "), **dict.fromkeys("\u00ad\u200b\u2060\ufeff", None)})
+
+
+def plain_characters(text: str) -> str:
+    """The same text with ordinary hyphens, apostrophes and spaces, and without invisible characters."""
+    return text.translate(_LOOKALIKES)
+
+
 _COUNTRIES = {
     "DE": {"germany", "deutschland", "de", "deu"},
     "US": {"usa", "us", "u.s.", "u.s.a.", "united states", "united states of america", "america"},

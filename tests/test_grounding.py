@@ -45,3 +45,11 @@ def test_students_own_numbers_are_allowed():
 def test_amounts_checked_even_without_tools():
     assert run("TUM costs 5000 EUR.", used_tools=False).unsupported
     assert run("Most degrees need 180 ECTS.", used_tools=False).ok
+
+
+def test_lookalike_characters_do_not_hide_a_claim_or_break_a_true_one():
+    evidence = [{"deadline": "2027-01-15"}]
+    assert check("The deadline is 2027\u201101\u201115.", evidence=evidence, spoken=[], used_tools=True).ok
+    assert check("The deadline is 2027\u201102\u201120.", evidence=evidence, spoken=[], used_tools=True).unsupported == ["2027-02-20"]
+    assert not check("You will be admitted.", evidence=[], spoken=[], used_tools=False).ok
+    assert check("I can\u2019t say you will be admitted.", evidence=[], spoken=[], used_tools=False).ok
