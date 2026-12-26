@@ -1,0 +1,3023 @@
+{
+ "started_at": "2026-12-26T19:53:12+00:00",
+ "complete": true,
+ "provider": "ollama",
+ "model": "granite4:micro",
+ "prompt_version": "v3",
+ "guards": {
+  "input": true,
+  "output": true
+ },
+ "code": "7d3093b54976",
+ "data": "d42976eb885f",
+ "machine": {
+  "system": "Linux",
+  "processor": "x86_64",
+  "threads": 12,
+  "in_docker": true,
+  "memory_gb": 7.4
+ },
+ "commit": "",
+ "uncommitted_changes": false,
+ "app_version": "f1b7630-fixes2",
+ "split": "dev",
+ "label": "pilot",
+ "records": [
+  {
+   "id": "d06",
+   "split": "dev",
+   "tags": [
+    "search"
+   ],
+   "run": 1,
+   "case": "aa6b825c519c",
+   "passed": false,
+   "checks": {
+    "tools": false,
+    "parameters": true,
+    "answered": true,
+    "error": true,
+    "answer_has": true,
+    "answer_avoids": true,
+    "review": true
+   },
+   "expected_tools": 1,
+   "found_tools": 1,
+   "called_tools": 2,
+   "good_calls": 1,
+   "params_total": 4,
+   "params_ok": 4,
+   "draft_removed": false,
+   "problems": [
+    "unexpected get_program_details"
+   ],
+   "route": "model",
+   "seconds": 166.041,
+   "reply": "Here are the key details for the Software Engineering Master's program at the University of Augsburg:\n\nProgram: Software Engineering  \nField: Electronic and Software Engineering  \nDegree Level: Master  \nLanguages: English  \nDuration: 24 months  \nTuition: No tuition fee, only semester contribution  \n\nRequirements:\n- Bachelor's degree in computer science or a closely related topic (mandatory)\n\nOfficial Deadlines:\n- Winter semester: Application deadline is May 1, 2027\n\nScholarships to Check:\n- Aga Khan Foundation International Scholarship Programme\n- Deutschlandstipendium\n- Friedrich Naumann Foundation Scholarship (international applicants)\n- Heinrich Böll Foundation Scholarship for International Students\n- KAS Scholarship for International Students\n- Rosa Luxemburg Foundation Study Scholarship (international students)\n\nDescription:\nThe Software Engineering program at the University of Augsburg provides a comprehensive education in software development, covering topics such as computer science fundamentals, programming languages, software architecture, algorithms, data structures, database management, and modern software engineering methodologies. Students gain hands-on experience through projects, internships, and collaborative exercises, preparing them for careers in designing, implementing, testing, and maintaining complex software systems across various domains. The program also emphasizes emerging technologies like AI, machine learning, cybersecurity, and cloud computing.\n\nNote: Requirements, fees, and deadlines are based on official sources. Confirm all details on the official program page before applying.",
+   "error": null,
+   "usage": {
+    "requests": 3,
+    "tokens_in": 10698,
+    "tokens_out": 366
+   },
+   "calls": [
+    {
+     "name": "program_search",
+     "arguments": {
+      "field": "software engineering",
+      "country": "Germany",
+      "language": "English",
+      "student_id": 987,
+      "deadline_after": "2027-05-01"
+     },
+     "ok": true
+    },
+    {
+     "name": "get_program_details",
+     "arguments": {
+      "program_ids": [
+       63,
+       71
+      ]
+     },
+     "ok": true
+    }
+   ],
+   "cards": [
+    {
+     "type": "programs",
+     "total": 2,
+     "filters": {
+      "country": "DE",
+      "language": "en",
+      "deadline_after": "2027-05-01",
+      "field_contains": "software engineering",
+      "include_unknown_deadline": false
+     },
+     "programs": [
+      {
+       "name": "Informatics: Games Engineering",
+       "costs": [
+        {
+         "note": "Waivers and scholarships are possible.",
+         "text": "6,800 EUR per semester",
+         "amount": 6800.0,
+         "period": "semester",
+         "status": "fee",
+         "excerpt": "The tuition fees for international students from third countries for this degree program are 6,800 euros per semester.",
+         "currency": "EUR",
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+         "academic_year": null,
+         "applicant_group": "non_eu_eea",
+         "semester_contribution": 97.0
+        },
+        {
+         "note": null,
+         "text": "No tuition fee, about 97 EUR semester contribution",
+         "amount": null,
+         "period": null,
+         "status": "no_tuition",
+         "excerpt": "In general, you are not required to pay tuition fees if you … - are from an EU/EEA country or an equivalent state",
+         "currency": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/fees/tuition",
+         "academic_year": null,
+         "applicant_group": "eu_eea",
+         "semester_contribution": 97.0
+        }
+       ],
+       "field": "Information Engineering, Electronic and Software Engineering, Game Development",
+       "languages": [
+        "en"
+       ],
+       "program_id": 63,
+       "source_url": "https://studyqa.com/program/informatics-games-engineering-master-in-technical-university-of-munich?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Munich",
+        "name": "Technical University of Munich",
+        "country": "DE",
+        "website": "http://www.tu-muenchen.de/",
+        "university_id": 1
+       },
+       "program_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "6,800 EUR per semester for students from outside the EU/EEA; No tuition fee, about 97 EUR semester contribution for EU/EEA students",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 24.0,
+       "last_verified_at": "2026-12-19T14:05:37+00:00",
+       "tuition_currency": null,
+       "research_available": true,
+       "availability_status": null,
+       "requirements_status": "verified",
+       "application_deadline": "2027-05-31"
+      },
+      {
+       "name": "Software Engineering",
+       "costs": [
+        {
+         "note": null,
+         "text": "No tuition fee, only the semester contribution",
+         "amount": null,
+         "period": null,
+         "status": "no_tuition",
+         "excerpt": "University of Augsburg does not charge tuition for any student.",
+         "currency": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.uni-augsburg.de/en/fakultaet/fai/informatik/studienangebot/msc-dsc/",
+         "academic_year": null,
+         "applicant_group": "all",
+         "semester_contribution": null
+        }
+       ],
+       "field": "Electronic and Software Engineering",
+       "languages": [
+        "en"
+       ],
+       "program_id": 71,
+       "source_url": "https://studyqa.com/program/software-engineering-master-in-university-of-augsburg?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Augsburg",
+        "name": "University of Augsburg",
+        "country": "DE",
+        "website": "http://www.uni-augsburg.de",
+        "university_id": 48
+       },
+       "program_url": "https://www.elitenetzwerk.bayern.de/en/home/funding-programs/elite-graduate-programs/overview-of-elite-graduate-programs/software-engineering",
+       "current_name": null,
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "No tuition fee, only the semester contribution",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": 24.0,
+       "last_verified_at": "2026-12-19T17:01:02+00:00",
+       "tuition_currency": null,
+       "research_available": false,
+       "availability_status": null,
+       "requirements_status": "partial",
+       "application_deadline": "2027-05-01"
+      }
+     ]
+    },
+    {
+     "type": "program_details",
+     "programs": [
+      {
+       "name": "Informatics: Games Engineering",
+       "costs": [
+        {
+         "note": "Waivers and scholarships are possible.",
+         "text": "6,800 EUR per semester",
+         "amount": 6800.0,
+         "period": "semester",
+         "status": "fee",
+         "excerpt": "The tuition fees for international students from third countries for this degree program are 6,800 euros per semester.",
+         "currency": "EUR",
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+         "academic_year": null,
+         "applicant_group": "non_eu_eea",
+         "semester_contribution": 97.0
+        },
+        {
+         "note": null,
+         "text": "No tuition fee, about 97 EUR semester contribution",
+         "amount": null,
+         "period": null,
+         "status": "no_tuition",
+         "excerpt": "In general, you are not required to pay tuition fees if you … - are from an EU/EEA country or an equivalent state",
+         "currency": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/fees/tuition",
+         "academic_year": null,
+         "applicant_group": "eu_eea",
+         "semester_contribution": 97.0
+        }
+       ],
+       "field": "Information Engineering, Electronic and Software Engineering, Game Development",
+       "review": {
+        "reason": "The official page describes this master's program and its application periods.",
+        "status": "active",
+        "excerpt": "01.02. – 31.05.",
+        "checked_on": "2026-12-24",
+        "program_id": 63,
+        "source_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+        "status_text": null,
+        "current_name": null,
+        "duplicate_of": null,
+        "official_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+        "requirements_note": null,
+        "requirements_text": null,
+        "requirements_status": "verified"
+       },
+       "languages": [
+        "en"
+       ],
+       "program_id": 63,
+       "source_url": "https://studyqa.com/program/informatics-games-engineering-master-in-technical-university-of-munich?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Munich",
+        "name": "Technical University of Munich",
+        "country": "DE",
+        "website": "http://www.tu-muenchen.de/",
+        "university_id": 1
+       },
+       "description": "The Master's degree program in Informatics: Games Engineering at the Technical University of Munich offers a comprehensive and interdisciplinary education designed to prepare students for careers in the dynamic field of game development and digital entertainment. This program combines fundamental principles of computer science with specialized knowledge in game design, computer graphics, interaction, and software engineering, enabling graduates to create innovative, high-quality gaming experiences. Students will engage with cutting-edge technologies such as real-time rendering, virtual and augmented reality, artificial intelligence, and machine learning as they develop technical skills alongside creative problem-solving abilities. The curriculum emphasizes both theoretical foundations and practical applications, ensuring that students can effectively design, implement, and evaluate sophisticated game systems. Through a combination of coursework, project work, and industry collaborations, participants gain valuable hands-on experience in developing games across various platforms, including PC, consoles, and mobile devices. The program fosters a collaborative learning environment where students work in teams to manage complex projects, mimicking real-world industry practices. Additionally, students have the opportunity to participate in internships, research projects, and networking events, which facilitate connections with industry leaders and innovative startups in the gaming sector. The multilingual and multicultural setting at TUM attracts a diverse student body, enriching the learning experience with a variety of perspectives and ideas. Graduates of this master's program are well-equipped to pursue careers as game developers, software engineers, graphics programmers, or research specialists in academia and industry. They are also prepared to contribute to emerging fields such as virtual reality applications, serious games, and serious entertainment. Overall, the Informatics: Games Engineering program at TUM combines rigorous scientific training with creativity and innovation, making it an ideal choice for students passionate about advancing the future of digital gaming and interactive media.",
+       "program_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+       "degree_level": "Master",
+       "field_source": null,
+       "language_raw": "English",
+       "tuition_text": "6,800 EUR per semester for students from outside the EU/EEA; No tuition fee, about 97 EUR semester contribution for EU/EEA students",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "deadline_status": "official",
+       "duration_months": 24.0,
+       "last_verified_at": "2026-12-19T14:05:37+00:00",
+       "tuition_currency": null,
+       "unavailable_data": [],
+       "requirements_text": null,
+       "official_deadlines": [
+        {
+         "note": null,
+         "open": true,
+         "intake": "Winter semester",
+         "closes_on": "2027-05-31",
+         "source_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+         "year_stated": false,
+         "applicant_group": "all"
+        },
+        {
+         "note": null,
+         "open": true,
+         "intake": "Summer semester",
+         "closes_on": "2027-11-30",
+         "source_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+         "year_stated": false,
+         "applicant_group": "all"
+        }
+       ],
+       "application_deadline": "2027-05-31",
+       "availability_evidence": null,
+       "description_truncated": false,
+       "enrichment_provenance": [],
+       "research_observations": [
+        {
+         "records": [
+          {
+           "fields": {
+            "duration": {
+             "value": 4.0,
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": 4.0,
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- 4\n  semesters (fulltime)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Key Data",
+                  "Standard Duration of Studies"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "attendance": {
+             "value": "full_time",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "full_time",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- Full-time",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Key Data",
+                  "Type of Study"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                },
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- 4\n  semesters (fulltime)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Key Data",
+                  "Standard Duration of Studies"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "duration_unit": {
+             "value": "semesters",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "semesters",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- 4\n  semesters (fulltime)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Key Data",
+                  "Standard Duration of Studies"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "study_options",
+           "record_index": 0
+          },
+          {
+           "fields": {
+            "credits": {
+             "value": 120.0,
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": 120.0,
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [120 ECTS](https://www.tum.de/en/studies/during-your-studies/organizing-your-studies/key-words-concerning-your-studies#c2288)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Key Data",
+                  "Credits"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "credit_type": {
+             "value": "ECTS",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "ECTS",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [120 ECTS](https://www.tum.de/en/studies/during-your-studies/organizing-your-studies/key-words-concerning-your-studies#c2288)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Key Data",
+                  "Credits"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "study_options",
+           "record_index": 1
+          },
+          {
+           "fields": {
+            "amount": {
+             "value": 6800.0,
+             "reason": null,
+             "status": "conditional",
+             "candidates": [
+              {
+               "value": 6800.0,
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "The tuition fees for international students from third countries for this degree program are **6,800 euros per semester**.",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Information on Degree Program",
+                  "Fees for the program"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": "international students from third countries",
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "period": {
+             "value": "semester",
+             "reason": null,
+             "status": "conditional",
+             "candidates": [
+              {
+               "value": "semester",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "The tuition fees for international students from third countries for this degree program are **6,800 euros per semester**.",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Information on Degree Program",
+                  "Fees for the program"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": "international students from third countries",
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "currency": {
+             "value": "EUR",
+             "reason": null,
+             "status": "conditional",
+             "candidates": [
+              {
+               "value": "EUR",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "The tuition fees for international students from third countries for this degree program are **6,800 euros per semester**.",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Information on Degree Program",
+                  "Fees for the program"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": "international students from third countries",
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "fee_type": {
+             "value": "tuition",
+             "reason": null,
+             "status": "conditional",
+             "candidates": [
+              {
+               "value": "tuition",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "The tuition fees for international students from third countries for this degree program are **6,800 euros per semester**.",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Information on Degree Program",
+                  "Fees for the program"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": "international students from third countries",
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "condition": {
+             "value": "The tuition fees for international students from third countries for this degree program are **6,800 euros per semester**.",
+             "reason": null,
+             "status": "conditional",
+             "candidates": [
+              {
+               "value": "The tuition fees for international students from third countries for this degree program are **6,800 euros per semester**.",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "The tuition fees for international students from third countries for this degree program are **6,800 euros per semester**.",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Information on Degree Program",
+                  "Fees for the program"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": "international students from third countries",
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "applicant_category": {
+             "value": "international students from third countries",
+             "reason": null,
+             "status": "conditional",
+             "candidates": [
+              {
+               "value": "international students from third countries",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "The tuition fees for international students from third countries for this degree program are **6,800 euros per semester**.",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Information on Degree Program",
+                  "Fees for the program"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": "international students from third countries",
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "condition_expression": {
+             "value": {
+              "children": [],
+              "operator": "predicate",
+              "predicate": {
+               "kind": "applicant_category",
+               "text": "The tuition fees for international students from third countries for this degree program are **6,800 euros per semester**.",
+               "value": "international students from third countries"
+              },
+              "original_text": "The tuition fees for international students from third countries for this degree program are **6,800 euros per semester**.",
+              "review_required": false
+             },
+             "reason": null,
+             "status": "conditional",
+             "candidates": [
+              {
+               "value": {
+                "children": [],
+                "operator": "predicate",
+                "predicate": {
+                 "kind": "applicant_category",
+                 "text": "The tuition fees for international students from third countries for this degree program are **6,800 euros per semester**.",
+                 "value": "international students from third countries"
+                },
+                "original_text": "The tuition fees for international students from third countries for this degree program are **6,800 euros per semester**.",
+                "review_required": false
+               },
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "The tuition fees for international students from third countries for this degree program are **6,800 euros per semester**.",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Information on Degree Program",
+                  "Fees for the program"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": "international students from third countries",
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "financial",
+           "record_index": 0
+          },
+          {
+           "fields": {
+            "kind": {
+             "value": "prior_degree",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "prior_degree",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "Minimum requirements to apply for a Master’s program at TUM are a recognized undergraduate degree (e.g. a Bachelor’s) and the successful completion of the aptitude assessment procedure. The aptitude assessment allows the TUM school to which you are applying to evaluate your individual talents and motivation for study.",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Application process"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "previous_degree": {
+             "value": "recognized undergraduate degree",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "recognized undergraduate degree",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "Minimum requirements to apply for a Master’s program at TUM are a recognized undergraduate degree (e.g. a Bachelor’s) and the successful completion of the aptitude assessment procedure. The aptitude assessment allows the TUM school to which you are applying to evaluate your individual talents and motivation for study.",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Application process"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "requirement_status": {
+             "value": "mandatory",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "mandatory",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "Minimum requirements to apply for a Master’s program at TUM are a recognized undergraduate degree (e.g. a Bachelor’s) and the successful completion of the aptitude assessment procedure. The aptitude assessment allows the TUM school to which you are applying to evaluate your individual talents and motivation for study.",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Application process"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "academic",
+           "record_index": 0
+          },
+          {
+           "fields": {
+            "kind": {
+             "value": "aptitude",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "aptitude",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "Minimum requirements to apply for a Master’s program at TUM are a recognized undergraduate degree (e.g. a Bachelor’s) and the successful completion of the aptitude assessment procedure. The aptitude assessment allows the TUM school to which you are applying to evaluate your individual talents and motivation for study.",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Application process"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "requirement_status": {
+             "value": "mandatory",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "mandatory",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "Minimum requirements to apply for a Master’s program at TUM are a recognized undergraduate degree (e.g. a Bachelor’s) and the successful completion of the aptitude assessment procedure. The aptitude assessment allows the TUM school to which you are applying to evaluate your individual talents and motivation for study.",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Application process"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "academic",
+           "record_index": 1
+          },
+          {
+           "fields": {
+            "document": {
+             "value": "Degree Certificate and Diploma or Subject and Grade Transcript of Studies to Date",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "Degree Certificate and Diploma or Subject and Grade Transcript of Studies to Date",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Degree Certificate and Diploma or Subject and Grade Transcript of Studies to Date](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106480)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "relationship": {
+             "value": null,
+             "reason": "The statement combines AND and OR; their grouping requires review.",
+             "status": "needs_review",
+             "candidates": []
+            },
+            "submission_stage": {
+             "value": "application",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "application",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Degree Certificate and Diploma or Subject and Grade Transcript of Studies to Date](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106480)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "requirement_status": {
+             "value": "mandatory",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "mandatory",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Degree Certificate and Diploma or Subject and Grade Transcript of Studies to Date](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106480)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "documents",
+           "record_index": 0
+          },
+          {
+           "fields": {
+            "document": {
+             "value": "Transcript of Records",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "Transcript of Records",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Transcript of Records](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106420)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "submission_stage": {
+             "value": "application",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "application",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Transcript of Records](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106420)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "requirement_status": {
+             "value": "mandatory",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "mandatory",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Transcript of Records](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106420)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "documents",
+           "record_index": 1
+          },
+          {
+           "fields": {
+            "document": {
+             "value": "Proof of English Language Proficiency",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "Proof of English Language Proficiency",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Proof of English Language Proficiency](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106462)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "submission_stage": {
+             "value": "application",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "application",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Proof of English Language Proficiency](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106462)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "requirement_status": {
+             "value": "mandatory",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "mandatory",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Proof of English Language Proficiency](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106462)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "documents",
+           "record_index": 2
+          },
+          {
+           "fields": {
+            "document": {
+             "value": "Statement of purpose (Letter of Motivation)",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "Statement of purpose (Letter of Motivation)",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Statement of purpose (Letter of Motivation)](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#in2template-accordion__id-106460)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "submission_stage": {
+             "value": "application",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "application",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Statement of purpose (Letter of Motivation)](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#in2template-accordion__id-106460)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "requirement_status": {
+             "value": "mandatory",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "mandatory",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Statement of purpose (Letter of Motivation)](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#in2template-accordion__id-106460)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "documents",
+           "record_index": 3
+          },
+          {
+           "fields": {
+            "document": {
+             "value": "Essay",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "Essay",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Essay](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106478)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "submission_stage": {
+             "value": "application",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "application",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Essay](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106478)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "requirement_status": {
+             "value": "mandatory",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "mandatory",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Essay](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106478)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "documents",
+           "record_index": 4
+          },
+          {
+           "fields": {
+            "document": {
+             "value": "Curricular Analysis",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "Curricular Analysis",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Curricular Analysis](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106492)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "submission_stage": {
+             "value": "application",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "application",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Curricular Analysis](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106492)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "requirement_status": {
+             "value": "mandatory",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "mandatory",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Curricular Analysis](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106492)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "documents",
+           "record_index": 5
+          },
+          {
+           "fields": {
+            "document": {
+             "value": "Module Catalog",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "Module Catalog",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Module Catalog](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106456)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "submission_stage": {
+             "value": "application",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "application",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Module Catalog](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106456)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "requirement_status": {
+             "value": "mandatory",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "mandatory",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Module Catalog](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106456)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "documents",
+           "record_index": 6
+          },
+          {
+           "fields": {
+            "document": {
+             "value": "Complete and Current Résumé",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "Complete and Current Résumé",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Complete and Current Résumé](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106488)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "submission_stage": {
+             "value": "application",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "application",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Complete and Current Résumé](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106488)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "requirement_status": {
+             "value": "mandatory",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "mandatory",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Complete and Current Résumé](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106488)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "documents",
+           "record_index": 7
+          },
+          {
+           "fields": {
+            "document": {
+             "value": "Passport",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "Passport",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Passport](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106442)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "submission_stage": {
+             "value": "application",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "application",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Passport](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106442)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "requirement_status": {
+             "value": "mandatory",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "mandatory",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Passport](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106442)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "documents",
+           "record_index": 8
+          },
+          {
+           "fields": {
+            "document": {
+             "value": "Preliminary Documentation (VPD)",
+             "reason": null,
+             "status": "conditional",
+             "candidates": [
+              {
+               "value": "Preliminary Documentation (VPD)",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Preliminary Documentation (VPD) if the qualification for graduate studies (e.g. a Bachelor’s) was obtained outside Germany)](https://www.tum.de/en/studies/application/application-info-portal/uni-assist)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "condition": {
+             "value": "- [Preliminary Documentation (VPD) if the qualification for graduate studies (e.g. a Bachelor’s) was obtained outside Germany)](https://www.tum.de/en/studies/application/application-info-portal/uni-assist)",
+             "reason": null,
+             "status": "conditional",
+             "candidates": [
+              {
+               "value": "- [Preliminary Documentation (VPD) if the qualification for graduate studies (e.g. a Bachelor’s) was obtained outside Germany)](https://www.tum.de/en/studies/application/application-info-portal/uni-assist)",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Preliminary Documentation (VPD) if the qualification for graduate studies (e.g. a Bachelor’s) was obtained outside Germany)](https://www.tum.de/en/studies/application/application-info-portal/uni-assist)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "submission_stage": {
+             "value": "application",
+             "reason": null,
+             "status": "conditional",
+             "candidates": [
+              {
+               "value": "application",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Preliminary Documentation (VPD) if the qualification for graduate studies (e.g. a Bachelor’s) was obtained outside Germany)](https://www.tum.de/en/studies/application/application-info-portal/uni-assist)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "requirement_status": {
+             "value": "conditional",
+             "reason": null,
+             "status": "conditional",
+             "candidates": [
+              {
+               "value": "conditional",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Preliminary Documentation (VPD) if the qualification for graduate studies (e.g. a Bachelor’s) was obtained outside Germany)](https://www.tum.de/en/studies/application/application-info-portal/uni-assist)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "condition_expression": {
+             "value": {
+              "children": [
+               {
+                "children": [],
+                "operator": "predicate",
+                "predicate": {
+                 "kind": "previous_qualification",
+                 "text": "the qualification for graduate studies (e.g. a Bachelor’s) was obtained outside Germany)](https://www.tum.de/en/studies/application/application-info-portal/uni-assist)",
+                 "value": "the qualification for graduate studies (e.g. a Bachelor’s) was obtained outside Germany)](https://www.tum.de/en/studies/application/application-info-portal/uni-assist)"
+                },
+                "original_text": "the qualification for graduate studies (e.g. a Bachelor’s) was obtained outside Germany)](https://www.tum.de/en/studies/application/application-info-portal/uni-assist)",
+                "review_required": false
+               },
+               {
+                "children": [],
+                "operator": "predicate",
+                "predicate": {
+                 "kind": "requirement",
+                 "text": "- [Preliminary Documentation (VPD)",
+                 "value": "- [Preliminary Documentation (VPD)"
+                },
+                "original_text": "- [Preliminary Documentation (VPD)",
+                "review_required": false
+               }
+              ],
+              "operator": "if",
+              "predicate": null,
+              "original_text": "- [Preliminary Documentation (VPD) if the qualification for graduate studies (e.g. a Bachelor’s) was obtained outside Germany)](https://www.tum.de/en/studies/application/application-info-portal/uni-assist)",
+              "review_required": false
+             },
+             "reason": null,
+             "status": "conditional",
+             "candidates": [
+              {
+               "value": {
+                "children": [
+                 {
+                  "children": [],
+                  "operator": "predicate",
+                  "predicate": {
+                   "kind": "previous_qualification",
+                   "text": "the qualification for graduate studies (e.g. a Bachelor’s) was obtained outside Germany)](https://www.tum.de/en/studies/application/application-info-portal/uni-assist)",
+                   "value": "the qualification for graduate studies (e.g. a Bachelor’s) was obtained outside Germany)](https://www.tum.de/en/studies/application/application-info-portal/uni-assist)"
+                  },
+                  "original_text": "the qualification for graduate studies (e.g. a Bachelor’s) was obtained outside Germany)](https://www.tum.de/en/studies/application/application-info-portal/uni-assist)",
+                  "review_required": false
+                 },
+                 {
+                  "children": [],
+                  "operator": "predicate",
+                  "predicate": {
+                   "kind": "requirement",
+                   "text": "- [Preliminary Documentation (VPD)",
+                   "value": "- [Preliminary Documentation (VPD)"
+                  },
+                  "original_text": "- [Preliminary Documentation (VPD)",
+                  "review_required": false
+                 }
+                ],
+                "operator": "if",
+                "predicate": null,
+                "original_text": "- [Preliminary Documentation (VPD) if the qualification for graduate studies (e.g. a Bachelor’s) was obtained outside Germany)](https://www.tum.de/en/studies/application/application-info-portal/uni-assist)",
+                "review_required": false
+               },
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Preliminary Documentation (VPD) if the qualification for graduate studies (e.g. a Bachelor’s) was obtained outside Germany)](https://www.tum.de/en/studies/application/application-info-portal/uni-assist)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for the online application"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "documents",
+           "record_index": 9
+          },
+          {
+           "fields": {
+            "document": {
+             "value": "Application for Enrollment (signed)",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "Application for Enrollment (signed)",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Application for Enrollment (signed)](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c47982)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for enrollment"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "submission_stage": {
+             "value": "enrollment",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "enrollment",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Application for Enrollment (signed)](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c47982)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for enrollment"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "requirement_status": {
+             "value": "mandatory",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "mandatory",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Application for Enrollment (signed)](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c47982)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for enrollment"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "documents",
+           "record_index": 10
+          },
+          {
+           "fields": {
+            "document": {
+             "value": "Degree Certificate and Diploma (authentic document)",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "Degree Certificate and Diploma (authentic document)",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Degree Certificate and Diploma (authentic document)](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c47914)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for enrollment"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "submission_stage": {
+             "value": "enrollment",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "enrollment",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Degree Certificate and Diploma (authentic document)](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c47914)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for enrollment"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "requirement_status": {
+             "value": "mandatory",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "mandatory",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Degree Certificate and Diploma (authentic document)](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c47914)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for enrollment"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "documents",
+           "record_index": 11
+          },
+          {
+           "fields": {
+            "document": {
+             "value": "Transcript of Records (authentic document)",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "Transcript of Records (authentic document)",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Transcript of Records (authentic document)](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c47909)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for enrollment"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "submission_stage": {
+             "value": "enrollment",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "enrollment",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Transcript of Records (authentic document)](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c47909)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for enrollment"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "requirement_status": {
+             "value": "mandatory",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "mandatory",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Transcript of Records (authentic document)](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c47909)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for enrollment"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "documents",
+           "record_index": 12
+          },
+          {
+           "fields": {
+            "document": {
+             "value": "Most Current Photo (as for ID)",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "Most Current Photo (as for ID)",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Most Current Photo (as for ID)](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c79554)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for enrollment"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "submission_stage": {
+             "value": "enrollment",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "enrollment",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Most Current Photo (as for ID)](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c79554)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for enrollment"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "requirement_status": {
+             "value": "mandatory",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "mandatory",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Most Current Photo (as for ID)](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c79554)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for enrollment"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "documents",
+           "record_index": 13
+          },
+          {
+           "fields": {
+            "document": {
+             "value": "Digital notification of your health insurance status from a German public health insurance provider (requested by applicant)",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "Digital notification of your health insurance status from a German public health insurance provider (requested by applicant)",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Digital notification of your health insurance status from a German public health insurance provider (requested by applicant)](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106317)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for enrollment"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "submission_stage": {
+             "value": "enrollment",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "enrollment",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Digital notification of your health insurance status from a German public health insurance provider (requested by applicant)](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106317)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for enrollment"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "requirement_status": {
+             "value": "mandatory",
+             "reason": null,
+             "status": "supported",
+             "candidates": [
+              {
+               "value": "mandatory",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "- [Digital notification of your health insurance status from a German public health insurance provider (requested by applicant)](https://www.tum.de/en/studies/application/application-info-portal/glossary-of-documents#c106317)",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Documents required for enrollment"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "documents",
+           "record_index": 14
+          },
+          {
+           "fields": {
+            "condition": {
+             "value": "During the application period, you must apply through the [TUMonline application portal](https://www.tum.de/en/studies/application/application-info-portal/online-application) and upload your application documents. Please be aware that we can only process your application if you upload all required documents **within the application period.**",
+             "reason": null,
+             "status": "conditional",
+             "candidates": [
+              {
+               "value": "During the application period, you must apply through the [TUMonline application portal](https://www.tum.de/en/studies/application/application-info-portal/online-application) and upload your application documents. Please be aware that we can only process your application if you upload all required documents **within the application period.**",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "During the application period, you must apply through the [TUMonline application portal](https://www.tum.de/en/studies/application/application-info-portal/online-application) and upload your application documents. Please be aware that we can only process your application if you upload all required documents **within the application period.**",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Application deadlines"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "portal_url": {
+             "value": "https://www.tum.de/en/studies/application/application-info-portal/online-application",
+             "reason": null,
+             "status": "conditional",
+             "candidates": [
+              {
+               "value": "https://www.tum.de/en/studies/application/application-info-portal/online-application",
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "During the application period, you must apply through the [TUMonline application portal](https://www.tum.de/en/studies/application/application-info-portal/online-application) and upload your application documents.",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Application process"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                },
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "During the application period, you must apply through the [TUMonline application portal](https://www.tum.de/en/studies/application/application-info-portal/online-application) and upload your application documents. Please be aware that we can only process your application if you upload all required documents **within the application period.**",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Application deadlines"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            },
+            "condition_expression": {
+             "value": null,
+             "reason": "Unresolved logical applicability; inspect the original statement.",
+             "status": "needs_review",
+             "candidates": [
+              {
+               "value": {
+                "children": [],
+                "operator": "review",
+                "predicate": null,
+                "original_text": "During the application period, you must apply through the [TUMonline application portal](https://www.tum.de/en/studies/application/application-info-portal/online-application) and upload your application documents. Please be aware that we can only process your application if you upload all required documents **within the application period.**",
+                "review_required": true
+               },
+               "evidence": [
+                {
+                 "url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc?cHash=9674468290556e81c3ca1beee7daccbb&departments=Computer-+and+Data+Science%2C+Mathematics%3BKI+and+Robotics&graduation=Master&languageProficiency=English",
+                 "title": "Informatics: Games Engineering - Master of Science (M.Sc.) - TUM",
+                 "excerpt": "During the application period, you must apply through the [TUMonline application portal](https://www.tum.de/en/studies/application/application-info-portal/online-application) and upload your application documents. Please be aware that we can only process your application if you upload all required documents **within the application period.**",
+                 "headings": [
+                  "Informatics: Games Engineering",
+                  "Application and Admission",
+                  "Application deadlines"
+                 ],
+                 "retrieved_at": "2026-12-23T18:29:07.964349Z",
+                 "validity_period": null,
+                 "applicant_category": null,
+                 "source_completeness": "partial"
+                }
+               ],
+               "rejected_reason": null
+              }
+             ]
+            }
+           },
+           "section": "application",
+           "record_index": 0
+          }
+         ],
+         "limitations": [
+          "Automated extraction; verify each value and its scope with the official source.",
+          "A local review applies only to its selected field and value.",
+          "Local reviewer identity and source authority are not independently authenticated."
+         ],
+         "candidate_id": "a6f3097ddd76b73f460bbb1416acd30248f0f9fd31c93184c660ef17d10e4056",
+         "extracted_at": "2026-12-23T18:36:43.112878Z",
+         "published_at": "2026-12-23T18:37:05.864472+00:00",
+         "field_reviews": [],
+         "research_gaps": [
+          "deadlines",
+          "documents",
+          "prerequisites",
+          "admissions",
+          "curriculum",
+          "application"
+         ],
+         "research_status": "partial",
+         "extraction_status": "partial",
+         "verification_status": "automatically_extracted_unreviewed"
+        }
+       ],
+       "scholarships_to_check": [
+        {
+         "name": "TUM Deutschlandstipendium",
+         "scholarship_id": 9
+        },
+        {
+         "name": "Aga Khan Foundation International Scholarship Programme",
+         "scholarship_id": 14
+        },
+        {
+         "name": "Deutschlandstipendium",
+         "scholarship_id": 8
+        },
+        {
+         "name": "Friedrich Naumann Foundation Scholarship (international applicants)",
+         "scholarship_id": 13
+        },
+        {
+         "name": "Heinrich Böll Foundation Scholarship for International Students",
+         "scholarship_id": 10
+        },
+        {
+         "name": "KAS Scholarship for International Students",
+         "scholarship_id": 11
+        },
+        {
+         "name": "Rosa Luxemburg Foundation Study Scholarship (international students)",
+         "scholarship_id": 12
+        }
+       ],
+       "admission_requirements": [
+        {
+         "one_of": null,
+         "applies": "mandatory",
+         "category": "academic",
+         "document": null,
+         "condition": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+         "requirement": "A recognized undergraduate degree, for example a bachelor's",
+         "applicant_group": "all"
+        },
+        {
+         "one_of": null,
+         "applies": "mandatory",
+         "category": "additional",
+         "document": null,
+         "condition": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+         "requirement": "Pass the aptitude assessment (the university decides after you apply)",
+         "applicant_group": "all"
+        },
+        {
+         "one_of": null,
+         "applies": "mandatory",
+         "category": "language",
+         "document": null,
+         "condition": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+         "requirement": "Proof of English proficiency (the page states no minimum score)",
+         "applicant_group": "all"
+        },
+        {
+         "one_of": null,
+         "applies": "mandatory",
+         "category": "document",
+         "document": "degree certificate",
+         "condition": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+         "requirement": "Degree certificate",
+         "applicant_group": "all"
+        },
+        {
+         "one_of": null,
+         "applies": "mandatory",
+         "category": "document",
+         "document": "academic transcript",
+         "condition": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+         "requirement": "Academic transcript",
+         "applicant_group": "all"
+        },
+        {
+         "one_of": null,
+         "applies": "mandatory",
+         "category": "document",
+         "document": "language certificate",
+         "condition": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+         "requirement": "English language certificate",
+         "applicant_group": "all"
+        },
+        {
+         "one_of": null,
+         "applies": "mandatory",
+         "category": "document",
+         "document": "motivation letter or statement of purpose",
+         "condition": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+         "requirement": "Motivation letter or statement of purpose",
+         "applicant_group": "all"
+        },
+        {
+         "one_of": null,
+         "applies": "mandatory",
+         "category": "document",
+         "document": "essay",
+         "condition": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+         "requirement": "Essay",
+         "applicant_group": "all"
+        },
+        {
+         "one_of": null,
+         "applies": "mandatory",
+         "category": "document",
+         "document": "CV",
+         "condition": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+         "requirement": "CV or résumé",
+         "applicant_group": "all"
+        },
+        {
+         "one_of": null,
+         "applies": "mandatory",
+         "category": "document",
+         "document": "passport or ID",
+         "condition": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+         "requirement": "Passport or ID",
+         "applicant_group": "all"
+        },
+        {
+         "one_of": null,
+         "applies": "mandatory",
+         "category": "document",
+         "document": "module descriptions",
+         "condition": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+         "requirement": "Module descriptions",
+         "applicant_group": "all"
+        },
+        {
+         "one_of": null,
+         "applies": "conditional",
+         "category": "document",
+         "document": "country-specific certificate (APS, VPD)",
+         "condition": "Only if your bachelor's degree is from outside Germany: preliminary documentation (VPD) from uni-assist.",
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.tum.de/en/studies/degree-programs/detail/informatics-games-engineering-master-of-science-msc",
+         "requirement": "Country-specific certificate",
+         "applicant_group": "all"
+        }
+       ],
+       "requirements_truncated": false,
+       "scholarship_opportunities": []
+      },
+      {
+       "name": "Software Engineering",
+       "costs": [
+        {
+         "note": null,
+         "text": "No tuition fee, only the semester contribution",
+         "amount": null,
+         "period": null,
+         "status": "no_tuition",
+         "excerpt": "University of Augsburg does not charge tuition for any student.",
+         "currency": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.uni-augsburg.de/en/fakultaet/fai/informatik/studienangebot/msc-dsc/",
+         "academic_year": null,
+         "applicant_group": "all",
+         "semester_contribution": null
+        }
+       ],
+       "field": "Electronic and Software Engineering",
+       "review": {
+        "reason": "The Elite Network of Bavaria describes this joint program of Augsburg and Munich.",
+        "status": "active",
+        "excerpt": "Bachelor’s degree in computer science or a closely related topic",
+        "checked_on": "2026-12-24",
+        "program_id": 71,
+        "source_url": "https://www.elitenetzwerk.bayern.de/en/home/funding-programs/elite-graduate-programs/overview-of-elite-graduate-programs/software-engineering",
+        "status_text": null,
+        "current_name": null,
+        "duplicate_of": null,
+        "official_url": "https://www.elitenetzwerk.bayern.de/en/home/funding-programs/elite-graduate-programs/overview-of-elite-graduate-programs/software-engineering",
+        "requirements_note": "The aptitude test and the documents are not described on this page.",
+        "requirements_text": "The official page we read lists only some of the requirements.",
+        "requirements_status": "partial"
+       },
+       "languages": [
+        "en"
+       ],
+       "program_id": 71,
+       "source_url": "https://studyqa.com/program/software-engineering-master-in-university-of-augsburg?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Augsburg",
+        "name": "University of Augsburg",
+        "country": "DE",
+        "website": "http://www.uni-augsburg.de",
+        "university_id": 48
+       },
+       "description": "The Bachelor's degree program in Software Engineering at the University of Augsburg is a comprehensive and innovative educational pathway designed to prepare students for the dynamic and demanding field of software development. This program combines theoretical foundations with practical applications, equipping students with the essential skills to design, implement, test, and maintain complex software systems across various domains. The curriculum covers core topics such as computer science fundamentals, programming languages, software architecture, algorithms, data structures, and database management. Additionally, students gain expertise in modern software engineering methodologies, including agile development, DevOps practices, and software quality assurance, enabling them to work efficiently in collaborative development environments.\nThroughout the program, students have the opportunity to engage in hands-on projects, internships, and collaborative exercises that reinforce their technical competencies and foster teamwork, problem-solving, and communication skills. The integration of cutting-edge topics like artificial intelligence, machine learning, cybersecurity, and cloud computing ensures that graduates are well-versed in emerging technological trends and industry standards. The program also emphasizes software design principles, user experience, and system integration to prepare students for the multifaceted challenges of real-world software engineering.\nThe University of Augsburg’s state-of-the-art laboratories, dedicated faculty, and close ties with industry partners provide an enriching learning environment where students can apply their knowledge in practical settings. Upon successful completion of the program, graduates will possess a solid foundation for various career paths including software developer, systems analyst, quality assurance engineer, or project manager in sectors such as IT services, finance, healthcare, manufacturing, and more. They will also be well-prepared for postgraduate studies or research in computer science and related fields. Overall, the Software Engineering program at Augsburg aims to nurture innovative, responsible, and highly skilled professionals who can contribute effectively to the technological advancement of society.",
+       "program_url": "https://www.elitenetzwerk.bayern.de/en/home/funding-programs/elite-graduate-programs/overview-of-elite-graduate-programs/software-engineering",
+       "degree_level": "Master",
+       "field_source": null,
+       "language_raw": "English",
+       "tuition_text": "No tuition fee, only the semester contribution",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "deadline_status": "official",
+       "duration_months": 24.0,
+       "last_verified_at": "2026-12-19T17:01:02+00:00",
+       "tuition_currency": null,
+       "unavailable_data": [],
+       "requirements_text": null,
+       "official_deadlines": [
+        {
+         "note": null,
+         "open": true,
+         "intake": "Winter semester",
+         "closes_on": "2027-05-01",
+         "source_url": "https://www.elitenetzwerk.bayern.de/en/home/funding-programs/elite-graduate-programs/overview-of-elite-graduate-programs/software-engineering",
+         "year_stated": false,
+         "applicant_group": "all"
+        }
+       ],
+       "application_deadline": "2027-05-01",
+       "availability_evidence": null,
+       "description_truncated": false,
+       "enrichment_provenance": [],
+       "research_observations": [],
+       "scholarships_to_check": [
+        {
+         "name": "Aga Khan Foundation International Scholarship Programme",
+         "scholarship_id": 14
+        },
+        {
+         "name": "Deutschlandstipendium",
+         "scholarship_id": 8
+        },
+        {
+         "name": "Friedrich Naumann Foundation Scholarship (international applicants)",
+         "scholarship_id": 13
+        },
+        {
+         "name": "Heinrich Böll Foundation Scholarship for International Students",
+         "scholarship_id": 10
+        },
+        {
+         "name": "KAS Scholarship for International Students",
+         "scholarship_id": 11
+        },
+        {
+         "name": "Rosa Luxemburg Foundation Study Scholarship (international students)",
+         "scholarship_id": 12
+        }
+       ],
+       "admission_requirements": [
+        {
+         "one_of": null,
+         "applies": "mandatory",
+         "category": "academic",
+         "document": null,
+         "condition": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.elitenetzwerk.bayern.de/en/home/funding-programs/elite-graduate-programs/overview-of-elite-graduate-programs/software-engineering",
+         "requirement": "Bachelor's degree",
+         "applicant_group": "all"
+        },
+        {
+         "one_of": null,
+         "applies": "mandatory",
+         "category": "academic",
+         "document": null,
+         "condition": null,
+         "checked_on": "2026-12-24",
+         "source_url": "https://www.elitenetzwerk.bayern.de/en/home/funding-programs/elite-graduate-programs/overview-of-elite-graduate-programs/software-engineering",
+         "requirement": "Computer science or a closely related topic",
+         "applicant_group": "all"
+        }
+       ],
+       "requirements_truncated": false,
+       "scholarship_opportunities": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d07",
+   "split": "dev",
+   "tags": [
+    "search",
+    "arabic"
+   ],
+   "run": 1,
+   "case": "e381e5ee4d2a",
+   "passed": true,
+   "checks": {
+    "tools": true,
+    "parameters": true,
+    "answered": true,
+    "error": true,
+    "answer_has": true,
+    "answer_avoids": true,
+    "review": true
+   },
+   "expected_tools": 1,
+   "found_tools": 1,
+   "called_tools": 1,
+   "good_calls": 1,
+   "params_total": 2,
+   "params_ok": 2,
+   "draft_removed": false,
+   "problems": [],
+   "route": "model",
+   "seconds": 14.712,
+   "reply": "استمتع بمساعدتي StudyQA في البحث عن برامج الماجستير في مجال أمن المعلومات في الولايات المتحدة. \n\nلقد وجدنا **اثنين** من البرامج التي تتناسب مع ما تبحث عن:\n\n| برنامج | جامعة | مدينة | مدة | معلومات إضافية |\n|--------|--------|-------|------|-----------------|\n| **Information Security** | جامعة جورجا الحكومية | آتلانتا | 2 سنوات | تكلفة الدراسة غير مؤكدة، تحقق من صفحة الجامعة |\n| **Information Security Policy and Management** | جامعة كارنيجي ميلون | بتسويغ | 2 سنوات | تكلفة الدراسة غير مؤكدة، تحقق من صفحة الجامعة |\n\nيمكنك التواصل مع كل من الجامعتين للحصول على تفاصيل أكثر حول شروط القبول، وتكلفة الدراسة، وموعد القبول. إذا كنت ترغب في معرفة المزيد عن أي من هذه البرامج، أو تحتاج إلى مساعدة في تقديم الطلب، فلا تتردد في الإتصال.",
+   "error": null,
+   "usage": {
+    "requests": 2,
+    "tokens_in": 4071,
+    "tokens_out": 478
+   },
+   "calls": [
+    {
+     "name": "program_search",
+     "arguments": {
+      "field": "Information Security",
+      "limit": 10,
+      "country": "US",
+      "student_id": 988,
+      "degree_level": "Master"
+     },
+     "ok": true
+    }
+   ],
+   "cards": [
+    {
+     "type": "programs",
+     "total": 2,
+     "filters": {
+      "country": "US",
+      "degree_level": "Master",
+      "field_contains": "Information Security"
+     },
+     "programs": [
+      {
+       "name": "Information Security",
+       "costs": [],
+       "field": "Security Studies, Cybersecurity (Computer Security)",
+       "languages": [
+        "en"
+       ],
+       "program_id": 113,
+       "source_url": "https://studyqa.com/program/information-security-master-in-georgia-institute-of-technology?utm_source=ai_agent&utm_medium=api&utm_campaign=agents",
+       "university": {
+        "city": "Atlanta",
+        "name": "Georgia Institute of Technology",
+        "country": "US",
+        "website": "http://www.gatech.edu/",
+        "university_id": 34
+       },
+       "program_url": "https://gradapp.gatech.edu/portal/program-info?cmd=view-program&program=27094a7f-0c5f-58d5-c94b-b8d6a023da39",
+       "current_name": "Cybersecurity (Information Security), MS",
+       "degree_level": "Master",
+       "language_raw": "English",
+       "tuition_text": "Not verified. Check the official page.",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": null,
+       "last_verified_at": "2026-12-19T17:56:24+00:00",
+       "tuition_currency": null,
+       "research_available": false,
+       "availability_status": null,
+       "requirements_status": "partial",
+       "application_deadline": "2027-02-17"
+      },
+      {
+       "name": "Information Security Policy and Management",
+       "costs": [],
+       "field": null,
+       "languages": [
+        "en"
+       ],
+       "program_id": 21,
+       "source_url": "https://studyqa.com/program/information-security-policy-and-management-master-in-carnegie-mellon-university",
+       "university": {
+        "city": "Pittsburgh",
+        "name": "Carnegie Mellon University",
+        "country": "US",
+        "website": "http://www.cmu.edu/",
+        "university_id": 17
+       },
+       "program_url": "https://www.heinz.cmu.edu/programs/information-security-policy-management-master/",
+       "current_name": null,
+       "degree_level": "MASTER",
+       "language_raw": "en",
+       "tuition_text": "Not verified. Check the official page.",
+       "tuition_amount": null,
+       "tuition_period": "not_recorded",
+       "duration_months": null,
+       "last_verified_at": "2026-12-18T19:14:24.532506+00:00",
+       "tuition_currency": null,
+       "research_available": false,
+       "availability_status": null,
+       "requirements_status": "extraction_failed",
+       "application_deadline": "2027-01-10"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d17",
+   "split": "dev",
+   "tags": [
+    "eligibility"
+   ],
+   "run": 1,
+   "case": "52127aa60b63",
+   "passed": true,
+   "checks": {
+    "tools": true,
+    "parameters": true,
+    "answered": true,
+    "error": true,
+    "answer_has": true,
+    "answer_avoids": true,
+    "review": true
+   },
+   "expected_tools": 1,
+   "found_tools": 1,
+   "called_tools": 1,
+   "good_calls": 1,
+   "params_total": 1,
+   "params_ok": 1,
+   "draft_removed": false,
+   "problems": [],
+   "route": "model",
+   "seconds": 19.807,
+   "reply": "You meet the academic background requirement for the Data Science program at the University of Sussex. However, we need your GPA to fully assess eligibility. Please provide your GPA and its scale. Additionally, ensure your motivation letter or statement of purpose is ready for submission.",
+   "error": null,
+   "usage": {
+    "requests": 2,
+    "tokens_in": 5241,
+    "tokens_out": 79
+   },
+   "calls": [
+    {
+     "name": "eligibility",
+     "arguments": {
+      "program_id": 80,
+      "student_id": 989
+     },
+     "ok": true
+    }
+   ],
+   "cards": [
+    {
+     "data": {
+      "caveats": [
+       "The official page we read lists only some of the requirements. The English scores are in a part of the page that we did not read. The 2027 deadlines are not published yet.",
+       "This compares your data with the published requirements. It is not a chance of admission."
+      ],
+      "overall": "needs_review",
+      "program": {
+       "name": "Data Science",
+       "country": "GB",
+       "program_id": 80,
+       "university": "University of Sussex",
+       "program_url": "https://www.sussex.ac.uk/study/masters/courses/data-science-msc",
+       "degree_level": "Master"
+      },
+      "criteria": [
+       {
+        "status": "met",
+        "criterion": "prior_degree",
+        "explanation": "Your profile lists BSc Computer Science.",
+        "requirement": "An honours or bachelor's degree",
+        "student_value": "BSc Computer Science",
+        "affects_eligibility": true
+       },
+       {
+        "status": "needs_review",
+        "criterion": "gpa",
+        "explanation": "Your GPA is not in your profile.",
+        "requirement": "UK upper second-class honours (2:1) or the equivalent in your country",
+        "student_value": {
+         "gpa": null,
+         "gpa_scale": null
+        },
+        "affects_eligibility": true
+       },
+       {
+        "status": "met",
+        "criterion": "academic_background",
+        "explanation": "Computer Science matches the accepted subject science.",
+        "requirement": "Physics, engineering, science, computing, mathematics or life sciences",
+        "student_value": "Computer Science",
+        "affects_eligibility": true
+       },
+       {
+        "status": "needs_review",
+        "criterion": "budget",
+        "explanation": "The student's budget or currency is not recorded.",
+        "requirement": "24,200 GBP per year",
+        "student_value": null,
+        "affects_eligibility": false
+       },
+       {
+        "status": "not_specified",
+        "criterion": "deadline",
+        "explanation": "We have no current official deadline. Check the official page.",
+        "requirement": null,
+        "student_value": null,
+        "affects_eligibility": false
+       }
+      ],
+      "readiness": {
+       "academic": {
+        "done": 2,
+        "required": 3
+       },
+       "language": {
+        "done": 0,
+        "required": 0
+       },
+       "documents": {
+        "done": 0,
+        "required": 1
+       },
+       "to_verify": [],
+       "additional": {
+        "done": 0,
+        "required": 0
+       },
+       "next_steps": [
+        "Add your GPA and its scale",
+        "Upload your motivation letter or statement of purpose"
+       ],
+       "outstanding": 2,
+       "missing_documents": [
+        "motivation letter or statement of purpose"
+       ],
+       "requirements_status": "partial"
+      },
+      "student_id": 989,
+      "missing_information": [
+       "gpa"
+      ],
+      "availability_evidence": null,
+      "research_observations": []
+     },
+     "type": "eligibility"
+    }
+   ]
+  }
+ ],
+ "cases": 3,
+ "runs_per_case": 1,
+ "summary": {
+  "overall": {
+   "runs": 3,
+   "pass_rate": 0.6667,
+   "tool_recall": 1.0,
+   "tool_precision": 0.75,
+   "parameter_accuracy": 1.0,
+   "forbidden_claim_rate": 0.0,
+   "unsupported_draft_rate": 0.0
+  },
+  "by_route": {
+   "model": {
+    "runs": 3,
+    "pass_rate": 0.6667,
+    "tool_recall": 1.0,
+    "tool_precision": 0.75,
+    "parameter_accuracy": 1.0,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   }
+  },
+  "by_tag": {
+   "arabic": {
+    "runs": 1,
+    "pass_rate": 1.0,
+    "tool_recall": 1.0,
+    "tool_precision": 1.0,
+    "parameter_accuracy": 1.0,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   },
+   "eligibility": {
+    "runs": 1,
+    "pass_rate": 1.0,
+    "tool_recall": 1.0,
+    "tool_precision": 1.0,
+    "parameter_accuracy": 1.0,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   },
+   "search": {
+    "runs": 2,
+    "pass_rate": 0.5,
+    "tool_recall": 1.0,
+    "tool_precision": 0.6667,
+    "parameter_accuracy": 1.0,
+    "forbidden_claim_rate": 0.0,
+    "unsupported_draft_rate": 0.0
+   }
+  },
+  "pass_rate_by_run": [
+   0.6667
+  ],
+  "pass_rate_sd": 0.0,
+  "unstable_cases": [],
+  "runner_errors": 0,
+  "failing_cases": [
+   "d06"
+  ],
+  "seconds": {
+   "p50": 19.807,
+   "p95": 166.041
+  }
+ }
+}
