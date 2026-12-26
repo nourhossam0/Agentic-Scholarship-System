@@ -250,6 +250,9 @@ def _result_lines(results: list[dict]) -> list[str]:
         elif name == "program_comparison":
             ranking = data.get("ranking")
             criteria = data.get("ranking_criteria") or []
+            lines += [f"- {p['name']} (ID {p['program_id']}), {p['university']}: tuition {p['tuition']}; deadline {p['application_deadline']}"
+                      + "".join(f"; {fact[0].lower() + fact[1:]}" for fact in p.get("advantages") or []) for p in data.get("programs") or []]
+            lines += [n for n in data.get("notes") or [] if "different currencies" in n]
             lines.append("Comparison results are in the table." +
                          (f" Ranked program IDs: {', '.join(map(str, ranking))}." if ranking else "") +
                          (f" Ranking criteria: {', '.join(criteria)}." if criteria else ""))

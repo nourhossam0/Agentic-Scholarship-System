@@ -2,7 +2,8 @@
 
 recent       the newest records, whatever the question says
 fulltext     PostgreSQL full-text match only
-combined     full-text match, newest first when nothing matches (what the agent uses)
+combined     full-text match, newest first when nothing matches (what the agent used until 26 December 2026)
+synonyms     as combined, and also other names of the same subject or country (what the agent uses)
 
 All rows live in one transaction that is rolled back, so the database is left unchanged.
 """
@@ -20,8 +21,9 @@ from mcp_server import db
 from .run import HERE, changed, git
 
 KS = (1, 3, 5)
-METHODS = {"recent": lambda user, q: memory.recent(user, 5), "fulltext": lambda user, q: memory.fulltext(user, q, 5),
-           "combined": lambda user, q: memory.recall(user, q, 5)["memories"]}
+METHODS = {"recent": lambda user, q: memory.recent(user, 5), "fulltext": lambda user, q: memory.fulltext(user, q, 5, same=False),
+           "combined": lambda user, q: memory.fulltext(user, q, 5, same=False) or memory.recent(user, 5),
+           "synonyms": lambda user, q: memory.recall(user, q, 5)["memories"]}
 
 
 def add_student(conn) -> int:

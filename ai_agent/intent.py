@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 
 from mcp_server.countries import country_by_name
-from mcp_server.normalization import normalize_country, normalize_degree_level, normalize_language
+from mcp_server.normalization import plain_characters, normalize_country, normalize_degree_level, normalize_language
 
 from .local_tools import RECALL_TOOL_NAME, SAVE_TOOL_NAME
 
@@ -143,15 +143,36 @@ def readiness_plan(line: str) -> dict | None:
     return arguments
 
 
+_ONE = r"(?:the )?(?:programs? |numbers? |ids? )?#?\d{1,9}"
+_SEVERAL = rf"{_ONE}(?:(?:,? (?:and|or|with|to|against|vs\.?|versus)|,) {_ONE})+"
+_MEASURE = (r"(?:(?:is|are|costs?|has|have|takes?|closes?) )?(?:the )?(?:cheap(?:er|est)|less(?: expensive| money| time)?|least(?: expensive)?|short(?:er|est)|"
+            r"more expensive|most expensive|long(?:er|est)|(?:lower|lowest|higher|highest) (?:fees?|tuition|costs?|price)|(?:earlier|earliest|later|latest)(?: deadline)?)")
+_WHICH = rf"which(?: one| program| of them)? {_MEASURE}"
+_COMPARE = re.compile(
+    rf"(?:(?:please|can you|could you) )?(?:compare {_SEVERAL}|(?:put|show|place)(?: me)? {_SEVERAL} (?:side by side|next to each other))(?: for me)?|"
+    rf"(?:what is|what's|what are|show me) the differences? between {_SEVERAL}|"
+    rf"(?:between|of|out of) {_SEVERAL},? {_WHICH}|{_WHICH}[,:]?(?: between)? {_SEVERAL}|is {_ONE} {_MEASURE} than {_ONE}|"
+    r"(?:قارن|مقارنة)(?: لي)?(?: بين)?(?: ال\w+| برنامج)? \d{1,9}(?: ?و ?(?:ال\w+ |برنامج )?\d{1,9})+", re.I)
+
+
+def comparison_plan(line: str) -> dict | None:
+    """A question that names its programs by number and asks for facts. "Better" or "best" needs judgement and goes to the model."""
+    line = re.sub(r"\bprogramme(s?)\b", r"program\1", line, flags=re.I)
+    ids = [int(n) for n in re.findall(r"\d+", line)]
+    return {"program_ids": ids} if _COMPARE.fullmatch(line) and 2 <= len(ids) <= 10 and len(set(ids)) == len(ids) and 0 not in ids else None
+
+
 def direct_plan(text: str) -> dict | None:
     """Requests that name exactly one tool and its argument: scholarships, one document, one program."""
-    line = re.sub(r" please$", "", " ".join(text.split()).rstrip("!?").removesuffix("."), flags=re.I)
+    line = re.sub(r" please$", "", " ".join(plain_characters(text).split()).rstrip("!?؟").removesuffix("."), flags=re.I)
     if found := _DOCUMENT.fullmatch(line):
         return {"tool": "read_document", "arguments": {"file_name": found["file"]}, "eligibility_count": None}
     if (found := _DETAILS.fullmatch(line)) and int(found["id"]) > 0:
         return {"tool": "get_program_details", "arguments": {"program_ids": [int(found["id"])]}, "eligibility_count": None}
     if (arguments := readiness_plan(re.sub(r"\bprogramme(s?)\b", r"program\1", line, flags=re.I))) is not None:
         return {"tool": "application_readiness", "arguments": arguments, "eligibility_count": None}
+    if (arguments := comparison_plan(line)) is not None:
+        return {"tool": "program_comparison", "arguments": arguments, "eligibility_count": None}
     if _RECALL.fullmatch(line):
         return {"tool": RECALL_TOOL_NAME, "arguments": {"query": line}, "eligibility_count": None}
     return scholarship_plan(text)
@@ -258,7 +279,7 @@ def _categories(text: str) -> set[str]:
         "database_search": r"\b(find|search|list|show|requirements?|details?|i want a master'?s?)\b|(?:ابحث|دور|اعرض|برامج|ماجستير)",
         "eligibility": r"\b(eligib\w*|qualify|chances|fit|suit\w*|can i apply|get into|international students)\b|(?:مؤهل|أهلية|فرص القبول|ينفع أقدم)",
         "readiness": r"\b(ready|readiness|missing|outstanding|next steps?|still need|transcripts?|motivation letters?|statement of purpose|recommendation letters?|cv|required documents?)\b|(?:ناقص|خطاب الدافع|الأوراق المطلوبة|المستندات المطلوبة)",
-        "comparison": r"\b(compar\w*|rank\w*|better|versus|recommend\w*|choose|best|pros and cons)\b|(?:قارن|مقارنة|أفضل)",
+        "comparison": r"\b(compar\w*|rank\w*|better|versus|vs|recommend\w*|choose|best|pros and cons|cheap(?:er|est)|(?:costs?|pay) less|less expensive|differences?|differ|side by side|between)\b|(?:قارن|مقارنة|أفضل)",
         "application_management": r"\b(application\w*|(?<!can i )appl(?:y|ied|ying)|track\w*|withdraw\w*|cancel\w*|submit\w*|documents?|my deadlines?)\b|(?:طلب التقديم|طلبات|انسحاب|مستندات|قدم ?لي|التقديم|إلغاء|الغي|ألغي)",
         "scholarship": r"\b(scholarships?|funding|funded|financial aid|grants?|stipends?|bursar\w+)\b|(?:منحة|منح|تمويل)",
         "document": r"\b[\w-]+\.(?:pdf|txt|md)\b",

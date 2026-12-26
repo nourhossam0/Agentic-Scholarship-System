@@ -5,7 +5,7 @@ Write policy    one record per successful look-up in `KINDS`. Names and filters 
                 nothing from a turn that was handed to a person. Repeating a look-up refreshes its record.
 Expiry policy   a record expires after RETENTION_DAYS, only the newest MAX_RECORDS are kept, and deleting a
                 conversation or an account deletes its records. The student can also delete a single record.
-Retrieval       full-text match first, newest first when nothing matches (compared in evals/memory.py).
+Retrieval       full-text match with other names of the same subject (`_SAME`) first, newest first when nothing matches (compared in evals/memory.py).
 Every query is limited to one user.
 """
 from __future__ import annotations
@@ -27,6 +27,51 @@ _SKIP_ARGS = {"limit", "offset", "sort_by", "sort_order", "program_id", "program
 _TALK = re.compile(r"\b(?:what|which|did|do|does|have|had|i|me|my|you|we|the|a|an|that|those|it|remember|recall|remind|last|latest|recent(?:ly)?|"
                    r"previous(?:ly)?|earlier|before|again|time|ago|yesterday|week|month|look(?:ed|ing)?|see|saw|seen|find|found|show(?:ed)?|"
                    r"search(?:ed|es)?|check(?:ed)?|open(?:ed)?|compar(?:ed?|ing|ison)|about|for|at|up|of|in|on|with|and|was|were|programs?|programmes?)\b", re.I)
+
+# Other names for a subject or country, and their Arabic words. Records are written in English, with the subject as the student or the catalogue named it.
+_SAME = tuple((frozenset(names.split("|")), arabic.split("|") if arabic else []) for names, arabic in (
+    ("artificial intelligence|ai|machine learning|deep learning|neural networks|intelligent systems", "ذكاء اصطناعي|الذكاء الاصطناعي|تعلم الآلة|تعلم الالة"),
+    ("data science|data analytics|big data|statistics|data analysis", "علوم البيانات|علم البيانات|تحليل البيانات|الإحصاء"),
+    ("computer science|informatics|computing|software engineering|programming|coding", "علوم الحاسب|علوم الكمبيوتر|حاسبات|البرمجة|المعلوماتية"),
+    ("cybersecurity|cyber security|information security|it security|hacking|network security", "الأمن السيبراني|أمن المعلومات"),
+    ("robotics|robots|robotic|automation|mechatronics", "روبوت|ميكاترونكس|ميكاترونيات"),
+    ("renewable energy|green power|green energy|clean energy|sustainable energy|solar|wind power|energy", "الطاقة"),
+    ("environment|environmental|climate|climate change|sustainability|ecology", "البيئة|المناخ|الاستدامة"),
+    ("business|management|business administration|mba|entrepreneurship|running a company", "إدارة الأعمال|ادارة الاعمال|الإدارة"),
+    ("finance|banking|investment|accounting|money", "التمويل والبنوك|المالية|المحاسبة|البنوك"),
+    ("economics|economy|econometrics", "الاقتصاد|اقتصاد"),
+    ("medicine|medical|clinical|healthcare|health", "الطب|الصحة|طبية"),
+    ("public health|epidemiology|global health|disease", "الصحة العامة"),
+    ("biology|biotechnology|life sciences|genetics|molecular", "الأحياء|التكنولوجيا الحيوية|الوراثة"),
+    ("biomedical|biomedical engineering|medical engineering|medical devices", "الهندسة الطبية"),
+    ("mechanical engineering|mechanical|machines", "الهندسة الميكانيكية|ميكانيكا"),
+    ("electrical engineering|electronics|electrical", "الهندسة الكهربائية|كهرباء|الإلكترونيات"),
+    ("civil engineering|construction|structural|bridges|buildings", "الهندسة المدنية"),
+    ("architecture|urban planning|urban design|city planning", "العمارة|هندسة معمارية|تخطيط المدن"),
+    ("automotive|vehicle|cars|automobile|mobility|transport", "السيارات"),
+    ("aerospace|aviation|aeronautics|space|aircraft", "الطيران|الفضاء"),
+    ("physics|quantum|astrophysics|astronomy", "الفيزياء|فيزياء"),
+    ("chemistry|chemical|materials", "الكيمياء|كيمياء"),
+    ("mathematics|maths|math", "الرياضيات|رياضيات"),
+    ("law|legal|llm|human rights", "القانون|الحقوق"),
+    ("politics|political science|international relations|public policy|diplomacy|government", "العلوم السياسية|العلاقات الدولية"),
+    ("education|teaching|pedagogy", "التربية|التعليم"),
+    ("psychology|mental health|cognitive|mind|neuroscience", "علم النفس"),
+    ("media|journalism|communication|film", "الإعلام|الصحافة"),
+    ("art|design|fine arts|creative", "الفنون|التصميم"),
+    ("marketing|advertising", "التسويق"),
+    ("human-computer interaction|hci|user experience|ux|user interface", "تجربة المستخدم"),
+    ("germany|german", "ألمانيا|المانيا"), ("united kingdom|uk|britain|british|england", "بريطانيا|المملكة المتحدة|إنجلترا|انجلترا"),
+    ("united states|usa|american|america", "أمريكا|امريكا|الولايات المتحدة"),
+    ("scholarship|scholarships|funding|grant|grants|financial aid|bursary", "منحة|منح|تمويل"),
+    ("compared|comparison|side by side|versus", "قارنت|مقارنة"), ("eligibility|qualify|eligible", "مؤهل|أهلية"),
+))
+
+
+def expand(query: str) -> str:
+    """The question plus the other names of every subject or country it mentions."""
+    text = " " + re.sub(r"[^\w+-]+", " ", query.lower()) + " "
+    return " ".join([query, *(" ".join(sorted(names)) for names, arabic in _SAME if any(f" {n} " in text for n in names) or any(a in text for a in arabic))])
 
 
 def _words(value) -> str:
@@ -93,15 +138,17 @@ def recent(user_id: int, limit: int = 5) -> list[dict]:
         return _rows(conn.execute(_SELECT + " ORDER BY m.created_at DESC, m.memory_id DESC LIMIT %(limit)s", {"user": user_id, "limit": limit}).fetchall())
 
 
-def fulltext(user_id: int, query: str, limit: int = 5) -> list[dict]:
-    """Any shared word counts; more and rarer-in-text matches rank first, then the newest."""
+def fulltext(user_id: int, query: str, limit: int = 5, same: bool = True) -> list[dict]:
+    """Any shared word counts, and with `same` also other names of the subject. Matches of the student's own words rank first."""
     words = _TALK.sub(" ", query)
+    wider = _TALK.sub(" ", expand(query)) if same else words
     with get_connection() as conn:
         return _rows(conn.execute(
-            f"""WITH q AS (SELECT string_agg(quote_literal(lexeme), ' | ')::tsquery AS q FROM unnest(to_tsvector('english', %(words)s)))
+            f"""WITH q AS (SELECT (SELECT string_agg(quote_literal(lexeme), ' | ')::tsquery FROM unnest(to_tsvector('english', %(wider)s))) AS q,
+                                  (SELECT string_agg(quote_literal(lexeme), ' | ')::tsquery FROM unnest(to_tsvector('english', %(words)s))) AS own)
                 SELECT found.* FROM ({_SELECT.replace(' AS conversation', ' AS conversation, m.search')}) found, q WHERE found.search @@ q.q
-                ORDER BY ts_rank(found.search, q.q) DESC, found.created_at DESC, found.memory_id DESC LIMIT %(limit)s""",
-            {"user": user_id, "words": words, "limit": limit}).fetchall())
+                ORDER BY coalesce(ts_rank(found.search, q.own), 0) DESC, ts_rank(found.search, q.q) DESC, found.created_at DESC, found.memory_id DESC LIMIT %(limit)s""",
+            {"user": user_id, "words": words, "wider": wider, "limit": limit}).fetchall())
 
 
 def recall(user_id: int, query: str, limit: int = 5) -> dict:
