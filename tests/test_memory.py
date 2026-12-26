@@ -73,3 +73,9 @@ def test_isolation_refresh_expiry_and_deletion(tx_conn):
     memory.remember(user, second, [ROBOTICS])
     tx_conn.execute("DELETE FROM conversations WHERE conversation_id = %s", (second,))
     assert memory.recent(user) == []
+
+
+def test_other_names_of_a_subject_are_added_only_when_it_is_mentioned():
+    from backend.services.memory_service import expand
+    assert "robotics" in expand("the robots one") and "Germany".lower() in expand("\u0628\u0631\u0627\u0645\u062c \u0641\u064a \u0623\u0644\u0645\u0627\u0646\u064a\u0627")
+    assert expand("what did I open yesterday") == "what did I open yesterday"

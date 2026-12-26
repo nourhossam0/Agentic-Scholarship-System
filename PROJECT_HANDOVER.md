@@ -800,9 +800,9 @@ The approved plan, with completed and remaining phases, is in [FINAL_IMPLEMENTAT
 
 ## 14. Exact continuation point
 
-State on Saturday 26 December 2026, morning. Sections 1 to 13 describe 24 December; where they differ, this section, `docs/evidence.md` and the status table in `FINAL_IMPLEMENTATION_PLAN.md` are right.
+State on Saturday 26 December 2026, evening. Sections 1 to 13 describe 24 December; where they differ, this section, `docs/evidence.md` and the status table in `FINAL_IMPLEMENTATION_PLAN.md` are right.
 
-**Done and tested.** Catalogue update (migration 016 is live), admission readiness, private documents, Docker stack, monitoring with four alerts, quota control, Qwen and GPT-OSS on the same held-out cases, one agent against several, 11 attacks through a model, all 70 cases with local Qwen3 4B before and after the fixes (5 runs each, `docs/decisions.md` 2d and 2e; fixes on branch `feature/studyqa-eval-fixes`, not merged), scholarship matching, five instructor checks rehearsed, five-minute script in `docs/demo.md`.
+**Done and tested.** Catalogue update (migration 016 is live), admission readiness, private documents, Docker stack, monitoring with four alerts, quota control, Qwen and GPT-OSS on the same held-out cases, one agent against several, 11 attacks through a model, all 70 cases with local Qwen3 4B (5 runs, `docs/decisions.md` 2d), scholarship matching, five instructor checks rehearsed, five-minute script in `docs/demo.md`. The colleague's branch `feature/studyqa-eval-fixes` is merged: all 70 cases five times with Qwen3 4B before and after the fixes (`docs/decisions.md` 2e), better tool choice, prompt v3 (not the default).
 
 **GitHub.** The user approved on 26 December: push `feature/capstone-final` and merge it into `main` once all GitHub checks pass. `git log origin/main` shows whether that has happened.
 
@@ -812,6 +812,7 @@ State on Saturday 26 December 2026, morning. Sections 1 to 13 describe 24 Decemb
 |---|---|---|---|
 | 1 | Four more user tests | Real people | Rows added to `docs/user_test.md` |
 | 2 | Check the hour and format of the submission, then submit | The user | Submitted |
+| 2b | Colleague's laptop: Qwen3 4B and Granite 4 micro, all 70 cases, 5 runs each on the new version, `OLLAMA_SEED=random` | Two hours | Both result files committed, model comparison in `docs/evidence.md` replaced by these two; Qwen 27B stays as a separate line |
 | 3 | Demo with `LLM_RESERVE_SHARE=0` (step 7 in `docs/demo.md`), so that an unseen case may use the kept 25% | Docker Desktop open, app and monitoring running | Shown |
 | 4 | Only with free limit left after the demo, all with Qwen 27B: prompts v2 and v3 against v1, more runs per case, the other 11 attacks, several agents | Quota | Real number of runs reported |
 

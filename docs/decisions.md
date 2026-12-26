@@ -109,13 +109,31 @@ The 29 cases without a model passed every time, with both prompts.
 
 Repeat the numbers from the saved files: `python scripts/reproduce_metrics.py local`
 
-## 2e. Fixes after the local run, and prompt v3
+## 2e. Fixes found with the local runs, and prompt v3
 
-**Decision.** The code fixes stay. With Qwen3 4B, use prompt v3 (`PROMPT_VERSION=v3`). The default stays v1, because v3 has not been tested with our main model, Qwen 27B.
+**Decision.** The code fixes stay. Prompt v1 stays the default, because v3 has not been tested with our main model, Qwen 27B. With the local Qwen3 4B, use v3 (`PROMPT_VERSION=v3`).
 
-**What changed.** The right tools are offered when a student names programs by number or a scholarship by name. If the model answers about a named program without looking, the app looks it up. A draft that the fact check rejects gets one chance to be corrected. A nationality the student never stated is not saved. An assumed score no longer replaces the whole profile. A scholarship asked for by name is shown as closed instead of hidden. Prompt v3 adds short rules and invented examples. Changes were chosen on development cases only.
+**What we changed**, from failures of development cases:
 
-**Result.** All 70 cases, 5 runs each, Qwen3 4B, 26 December 2026. Before: `f1b7630`, prompt v1, fixed seed. After: commit `7e38bbc` (the result file shows `f1b7630-fixes2`, code `7d3093b54976`), prompt v3, random seeds.
+- Questions about conditions, comparisons and scholarships by name now offer the right tool, also in other wordings.
+- If the model answers about a numbered program without looking it up, the code looks it up first.
+- An answer with a value that is not in the tool results goes back to the model once. A second bad answer is removed as before.
+- A nationality is saved only if the student stated it. An assumed score changes one value and keeps the rest of the profile.
+- A scholarship asked for by name is shown as closed instead of hidden.
+- Prompt v3 adds rules and invented examples for these situations.
+
+**Step by step.** Qwen3 4B through Ollama, the 29 development cases that need a model, one run each, fixed seed:
+
+| Version | Passed | Forbidden claims |
+|---|---|---|
+| Before (`f1b7630`, prompt v1, [file](../evals/results/ollama/qwen3-4b-instruct/20261226T141728Z-all.json)) | 19 of 29 | 0 |
+| Code fixes, prompt v1 ([file](../evals/results/ollama/qwen3-4b-instruct/20261226T161419Z-dev-fixes-code-only.json)) | 25 of 29 | 0 |
+| Same code, prompt v3 ([file](../evals/results/ollama/qwen3-4b-instruct/20261226T162510Z-dev-fixes-prompt-v3.json)) | 27 of 29 | 0 |
+| Second round of code fixes, prompt v3 ([file](../evals/results/ollama/qwen3-4b-instruct/20261226T163622Z-dev-fixes2-prompt-v3.json)) | 26 of 29 | 0 |
+
+The code fixes were better on six cases and worse on none (exact sign test p = 0.03) and met the promotion rule. Prompt v3 also met the rule on these cases, but its own gain can be chance (three better, one worse, p = 0.63). We did not run code and prompt apart on held-out cases.
+
+**Full run.** All 70 cases, 5 runs each. Before: `f1b7630`, prompt v1, fixed seed. After: commit `7e38bbc` (the [file](../evals/results/ollama/qwen3-4b-instruct/20261226T164909Z-all-random-seed.json) shows `f1b7630-fixes2`, code `7d3093b54976`), prompt v3, random seeds.
 
 | Cases that need a model | Before | After |
 |---|---|---|
@@ -126,9 +144,7 @@ Repeat the numbers from the saved files: `python scripts/reproduce_metrics.py lo
 
 Nine cases got better and none got worse (exact sign test p = 0.0039). The promotion rule is met. The 29 cases without a model passed every time.
 
-**Which part helped.** One run each on the 29 development cases: 19 before, 25 with the code fixes, 27 with prompt v3 as well, and 26 after the last three corrections. We did not run code and prompt apart on held-out cases.
-
-**Ten new questions** ([file](../evals/inbox/fresh_20261226.json)), written after the fixes and before any run: 35 of 50 passed. Seven passed every time and three never did:
+**Ten new questions** ([questions](../evals/cases/fresh_20261226.json), [result](../evals/results/ollama/qwen3-4b-instruct/20261226T174405Z-inbox-random-seed.json)), written after the fixes and before any run: 35 of 50 passed. Seven passed every time and three never did:
 
 - n03: "program 70 or program 74?" starts a search instead of a comparison.
 - n04: "Is my background okay for program 121?" reads the program but does not check eligibility. Some replies call a history degree "mostly compatible".
@@ -136,9 +152,15 @@ Nine cases got better and none got worse (exact sign test p = 0.0039). The promo
 
 **What still fails.** d13 (expects a fee now shown as "Not verified"), d26, h08 and h20 always; d31 in 2 of 5 runs.
 
-**Limits.** Before and after differ in code, prompt and seed. Most of the gain is on development cases, which we used for the fixes. On held-out cases one more case passes (h05). The new questions pass less often (70%), so unknown wording is still a weakness. The same AI assistant built the fixes and wrote the new questions. A passed case can still contain a mistake: in all 5 runs of d21 the model called a program cheaper although the other fee is not recorded. Even with random seeds the replies are very similar, because the model runs at a low temperature.
+**Limits.**
 
-Repeat the numbers: `python scripts/reproduce_metrics.py local-fixes` and `local-new`
+- **The current version has not been measured with a model.** After these runs, the fixed path for comparisons by program number, the wider memory search and a new guard rule were added and merged, with tests. The numbers above belong to `7e38bbc`.
+- Nothing here was run with Qwen 27B.
+- Before and after differ in code, prompt and seed. Most of the gain is on development cases, which we used to find the faults. On held-out cases one more case passes (h05).
+- The new questions pass less often (70%), so unknown wording is still a weakness. The same AI assistant built the fixes and wrote these questions.
+- A passed case can still contain a mistake: in all 5 runs of d21 the model called a program cheaper although the other fee is not recorded. Even with random seeds the replies are very similar, because the model runs at a low temperature.
+
+Repeat: `python scripts/reproduce_metrics.py fixes`, `prompt-v3`, `local-fixes` or `local-new`
 
 ## 3. Tools behind MCP, with rules outside the model
 
@@ -158,17 +180,18 @@ The model receives the system prompt, needed profile fields without name or emai
 | What is not | Fees, deadlines and eligibility results (they change), chat text, documents, anything from a turn handed to a person |
 | How long | 180 days, at most 200 records. Repeating a look-up refreshes it. Deleting a conversation deletes its records |
 | Who sees it | Only that student, who can delete single records |
-| How it is found | PostgreSQL full-text search, newest first when nothing matches |
+| How it is found | PostgreSQL full-text search that also knows other names of a subject or country, newest first when nothing matches |
 
-We compared three methods on 38 questions about 36 invented records (`python -m evals.memory`):
+We compared four methods on 38 questions about 36 invented records (`python -m evals.memory`):
 
 | Method | Recall@1 | Recall@3 | Recall@5 |
 |---|---|---|---|
 | Newest records only | 0.158 | 0.211 | 0.289 |
 | Full-text search only | 0.671 | 0.711 | 0.711 |
-| Full-text, then newest (used) | 0.803 | 0.868 | 0.868 |
+| Full-text, then newest (used until 26 December) | 0.803 | 0.868 | 0.868 |
+| The same with other names of a subject (used) | 0.868 | 0.921 | 0.921 |
 
-It is weak when a question uses other words than the record ("green power" for "renewable energy"): recall@3 is 0.2 on five such questions. Arabic questions only work through the newest-first fallback. An embedding index would probably help, but would add a model and memory. We wrote both the records and the questions, so real use may differ.
+The list of other names (36 groups in English and Arabic, `_SAME` in `memory_service.py`) was written from general subject names before it was measured, and measured once. Only the example "green power" was known from the test. Arabic questions rose from 0.67 to 1.0 (three questions). It is still weak when a question uses other words than the record: recall@3 rose from 0.2 to only 0.4 on five such questions. Result: [file](../evals/results/20261226T165858Z-memory.json). An embedding index would probably help, but would add a model and memory. We wrote both the records and the questions, so real use may differ.
 
 ## 6. Facts and answers
 

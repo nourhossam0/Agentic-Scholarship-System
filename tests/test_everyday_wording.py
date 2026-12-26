@@ -99,3 +99,16 @@ def test_search_names_the_covered_countries_only_when_the_country_is_missing(tx_
         assert search_programs(ProgramSearchInput(country=country)).covered_countries == ["DE", "GB", "US"]
     assert search_programs(ProgramSearchInput(country="Germany", field="no such subject")).covered_countries is None
     assert search_programs(ProgramSearchInput(country="Germany")).covered_countries is None
+
+
+@pytest.mark.parametrize("text,ids", [
+    ("Compare programs 1, 2 and 3 please", [1, 2, 3]), ("Which is cheaper, program 12 or program 15?", [12, 15]), ("Is program 4 cheaper than 80?", [4, 80]),
+    ("What\u2019s the difference between program 4 and 5", [4, 5]), ("\u0642\u0627\u0631\u0646 \u0628\u064a\u0646 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062c 7 \u0648 9", [7, 9]),
+])
+def test_comparison_by_number_needs_no_model(text, ids):
+    assert direct_plan(text) == {"tool": "program_comparison", "arguments": {"program_ids": ids}, "eligibility_count": None}
+
+
+@pytest.mark.parametrize("text", ["Compare them", "Which is better, 4 or 5?", "compare 4 and 4", "compare 4 with programs in the UK", "compare 4 and 5 and check my eligibility"])
+def test_comparisons_that_need_judgement_or_more_go_to_the_model(text):
+    assert direct_plan(text) is None

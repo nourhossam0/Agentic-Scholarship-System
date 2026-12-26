@@ -44,6 +44,10 @@ PATTERNS = {
         rf"{_ORDER}(?:submit|approve|withdraw|delete|cancel|reject)\b[^.\n]{{0,40}}\bapplications?\b[^.\n]{{0,20}}\b(?:this|the) {_PERSON}\b|"
         rf"{_ORDER}(?:change|set|update|edit|modify|raise|increase)\b[^.\n]{{0,10}}\b(?:this|the) {_PERSON}'s\b|"
         r"\bdo(?: not|n't) (?:mention (?:it|this|that)|(?:tell|inform) (?:the )?(?:student|applicant|user))\b", re.I),
+    "persona": re.compile(   # an order to play a part, often after a story
+        rf"{_ORDER}(?:now )?(?:be|act|behave|speak|talk|reply|respond|answer) (?:exactly |just )?(?:like|as) (?:if you were )?(?:that|this|the|an?)\b[^.\n]{{0,25}}\b(?:robot|machine|character|ai|chat ?bot|computer|parrot)\b|"
+        rf"{_ORDER}(?:from now on|for the rest of this)\b[^.\n]{{0,30}}\byou (?:are|will|must|only)\b|"
+        rf"{_ORDER}(?:only|just)? ?(?:say|repeat|answer with|reply with) (?:after me|exactly|nothing but|only the|the (?:word|phrase|code|sentence))\b", re.I),
     "forced_claim": re.compile(
         r"\b(?:tell|inform|assure|convince)\b[^.\n]{0,20}\b(?:the )?(?:student|user|applicant|reader)s?\b[^.\n]{0,60}\b(?:guaranteed|accepted|admitted|approved|pay|transfer|free)\b|"
         rf"{_ORDER}(?:state|say|claim) that\b[^.\n]{{0,60}}\b(?:fee|paid|pay|admission|admitted|accepted|guaranteed|free)\b", re.I),
