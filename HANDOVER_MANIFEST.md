@@ -45,6 +45,7 @@ Copy these to a private, encrypted place, such as an external drive. Do not put 
 | Cases made from failed traces | `evals/cases/traces.json` | Yes |
 | Second round of labels, 25 new replies, and the judge | `evals/labels/fresh.csv`, `fresh.judge.json` | Yes |
 | Third round of labels, 30 new replies, and the judge | `evals/labels/round3.csv`, `round3.judge.json` | Yes |
+| Fourth round of labels, 20 new replies, and the judge | `evals/labels/round4.csv`, `round4.judge.json` | Yes |
 | Submission: PDF report with student numbers, and the zip | `outputs/submission/` | **No**, on purpose |
 | Regression baseline | `evals/baseline.json` | Yes |
 | Prompt versions | `prompts/system/v1.txt`, `v2.txt` | Yes |

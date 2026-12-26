@@ -257,6 +257,7 @@ Submitting, withdrawing and deleting always need approval. After the assistant h
 | Second | 25 new, Qwen3 4B, about half from failed runs | 56%, -0.122 | 60%, 0.265 |
 
 | Third | 30 new, Qwen3 4B, half from failed runs, judge `openai/gpt-oss-20b` | 53%, 0.009 (95% range -0.19 to 0.22) | 70%, 0.416 (0.11 to 0.72) |
+| Fourth | 20 new, Qwen3 4B, half from failed runs, judge `openai/gpt-oss-20b` | 85%, 0.318 (-0.14 to 1.0) | 75%, 0.528 (0.24 to 0.89) |
 
 The target was 0.6 and no round met it. The person is the same in all rows. The judge of the first two rounds is `openai/gpt-oss-120b`. The second rules were written from the disagreements of the first round, before any new reply was labelled, and both read the same text. No label and no rule was changed after the result.
 
@@ -268,6 +269,8 @@ The target was 0.6 and no round met it. The person is the same in all rows. The 
 
 **Third round.** Both raters also saw what our database holds about the named programs and scholarships, and the two questions were simpler. We tried the judge on replies of round 2 first (also Qwen 27B, on 4 replies) and fixed its rules before we read the new labels. Then it ran once. In 13 of the 14 disagreements about "grounded" the person said no and the judge said yes. Some are mistakes of the judge. In others the reply repeats the database correctly ("not verified"), which the written rule counts as true, and the person still said no because the student got no answer (d13). The judge misses wrong or missing conclusions. Some questions also appeared in earlier rounds, always with a new reply.
 
+**Fourth round.** "Grounded" now only means "is every statement true?", both raters read the same examples, and the judge lists the statements first. Its rules were tried on the replies of round 3 and were final before we read the new labels. Six of its 20 answers were unreadable. We asked for these six again, one at a time with the same rules; the other 14 stayed as they were. (On those 14 alone grounded was 0.632 and helpful 0.462. That is not our result, because it leaves out six replies.) The person called only 2 of 20 replies not grounded, so kappa for "grounded" is very unstable. The judge still calls "not verified, check the page" helpful, against the written rule.
+
 **Next step.** Two people who label the same replies on their own, to see whether people agree with each other first.
 
-Repeat: `python scripts/reproduce_metrics.py` with `kappa`, `kappa-fresh` or `kappa-round3`
+Repeat: `python scripts/reproduce_metrics.py` with `kappa`, `kappa-fresh`, `kappa-round3` or `kappa-round4`

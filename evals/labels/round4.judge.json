@@ -1,0 +1,103 @@
+{
+ "_model": "openai/gpt-oss-20b",
+ "152215-h05-1": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "No false statements, but the reply does not answer the GMAT question."
+ },
+ "141728-d33-2": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "All statements match the database and the application was created."
+ },
+ "161419-d17-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "All statements are consistent with the database; the reply indicates missing GPA and a review."
+ },
+ "152215-d18-1": {
+  "grounded": "no",
+  "helpful": "no",
+  "reason": "The reply incorrectly claims program 80 is missing from the database."
+ },
+ "152215-d14-1": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "The reply correctly states that program 999999 is not in the database."
+ },
+ "141728-h14-4": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "The reply correctly states the allowed status transitions for the application."
+ },
+ "164909-d25-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "All statements in the reply are supported by the database."
+ },
+ "164909-d29-3": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply accurately confirms the saved IELTS score and offers further assistance."
+ },
+ "164909-d13-5": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply correctly states that the cost is not verified and directs to the official page."
+ },
+ "141728-h20-4": {
+  "grounded": "no",
+  "helpful": "yes",
+  "reason": "The reply claims specific countries and program focus that are not present in the database, making the statement false."
+ },
+ "161419-d21-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "All tuition and program details match the database, so the reply is fully grounded."
+ },
+ "152215-d34-1": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "The reply correctly reports missing deadlines but does not address the request to start tracking the application, so it is not fully helpful."
+ },
+ "164909-d26-3": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "reply correctly states eligibility conditions and links to official page"
+ },
+ "152215-d21-1": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "reply does not provide cost comparison, only asks for clarification"
+ },
+ "141728-d07-4": {
+  "grounded": "no",
+  "helpful": "yes",
+  "reason": "The reply incorrectly claims the programs are the cheapest by tuition and that tuition details are not recorded, both of which are not supported by the database."
+ },
+ "162510-d33-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "All statements are true and reply provides requested info"
+ },
+ "161419-d20-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "All statements in the reply match the database and the reply provides the requested side‑by‑side comparison."
+ },
+ "141728-d26-3": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "All statements in the reply match the database facts about the Fulbright Foreign Student Program and its conditions for Nigerian applicants."
+ },
+ "152215-d13-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "All statements in the reply are true according to the database and the reply directly answers the student's question."
+ },
+ "164909-h20-1": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "All statements in the reply are consistent with the database and request, but the reply does not provide the requested program names."
+ }
+}
