@@ -45,7 +45,7 @@ Copy these to a private, encrypted place, such as an external drive. Do not put 
 | Prompt versions | `prompts/system/v1.txt`, `v2.txt` | Yes |
 | Sheet for human labels | `evals/labels/20261224T211245Z-heldout.csv` (32 labels by one person); label page and the unusable mixed copy in `outputs/labels/` | Sheet yes |
 | Judge labels, 28 of 32 | `evals/labels/20261224T211245Z-heldout.judge.json` | Yes |
-| Results of the local model Qwen3 4B: all 70 cases with prompt v1 (5 runs) and v2 (1 run). `20261226T141426Z-heldout` is only a speed test of 3 cases | `evals/results/ollama/` | Yes |
+| Results of the local model Qwen3 4B: all 70 cases with prompt v1 (5 runs), v2 (1 run) and after the fixes with v3 (5 runs, `random-seed`), and ten new questions (`inbox`). `20261226T141426Z-heldout` is only a speed test of 3 cases | `evals/results/ollama/` | Yes |
 | Results of the hosted models: held-out cases, comparisons, attacks. Files ending in `.rescored.json` are corrected copies, made by `evals/rescore.py` | `evals/results/groq/` | Yes |
 | Threat model and red-team report | `docs/threat_model.md` | Yes |
 | User test results | `docs/user_test.md` | Yes. 1 of 5 people |

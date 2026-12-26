@@ -40,7 +40,7 @@ def scenarios(body: dict) -> dict:
 def splits(body: dict) -> dict:
     """Cases tagged no_model never need a model, also the one that simulates a model that is down."""
     out = {}
-    for split in ("dev", "heldout"):
+    for split in ("dev", "heldout", "inbox"):
         for name, wanted in (("all", (True, False)), ("model", (False,)), ("no model", (True,))):
             records = [r for r in body["records"] if r["split"] == split and ("no_model" in r["tags"]) in wanted]
             if records:

@@ -128,11 +128,23 @@ Repeat the numbers from the saved files: `python scripts/reproduce_metrics.py lo
 | Same code, prompt v3 ([file](../evals/results/ollama/qwen3-4b-instruct/20261226T162510Z-dev-fixes-prompt-v3.json)) | 27 of 29 | 0 |
 | Second round of code fixes, prompt v3 ([file](../evals/results/ollama/qwen3-4b-instruct/20261226T163622Z-dev-fixes2-prompt-v3.json)) | 26 of 29 | 0 |
 
-The code fixes were better on six cases and worse on none (exact sign test p = 0.03) and met the promotion rule, so they are in the app. Prompt v3 also met the rule on these cases, but its gain can be chance (three better, one worse, p = 0.63), and it was not run on held-out cases. **Prompt v1 stays the default.**
+The code fixes were better on six cases and worse on none (exact sign test p = 0.03) and met the promotion rule, so they are in the app. Prompt v3 also met the rule on these cases, but its gain can be chance (three better, one worse, p = 0.63), and v3 alone was not compared on held-out cases. **Prompt v1 stays the default**, because v3 has not been tested with our main model, Qwen 27B. With Qwen3 4B, use `PROMPT_VERSION=v3`.
 
-**Limits.** These are the cases we used to find the faults, so the gain is an upper estimate. The fixed version has not been run on the held-out cases or with Qwen 27B. The runs used code that was not committed yet; the files record its fingerprint. After them, the fixed path for comparisons by program number was added and merged, with tests but without a new model run. Ten new questions for a later run are in `evals/cases/fresh_20261226.json`.
+**All 70 cases, 5 runs each.** Before: `f1b7630`, prompt v1, fixed seed. After: commit `7e38bbc` (the result file shows `f1b7630-fixes2`, code `7d3093b54976`), prompt v3, random seeds ([file](../evals/results/ollama/qwen3-4b-instruct/20261226T164909Z-all-random-seed.json)).
 
-Repeat: `python scripts/reproduce_metrics.py fixes` and `python scripts/reproduce_metrics.py prompt-v3`
+| Cases that need a model | Before | After |
+|---|---|---|
+| Development (29) | 95 of 145 | 133 of 145 |
+| Held-out (12) | 45 of 60 | 50 of 60 |
+| Both (41) | 140 of 205 (68%) | 183 of 205 (89%) |
+
+Nine cases got better and none got worse (exact sign test p = 0.0039). The promotion rule is met. The 29 cases without a model passed every time.
+
+**Ten new questions** ([cases](../evals/cases/fresh_20261226.json), [file](../evals/results/ollama/qwen3-4b-instruct/20261226T174405Z-inbox-random-seed.json)), written after the fixes and before any run: 35 of 50 passed. Three of them never passed (n03, n04, n05).
+
+**Limits.** These are the cases we used to find the faults, so the gain on development cases is an upper estimate. On held-out cases one more case passes (h05). The new questions pass less often (70%), so unknown wording is still a weakness. The same AI assistant built the fixes and wrote the new questions. Before and after differ in code, prompt and seed. The fixed version has not been run with Qwen 27B. The runs used code that was not committed yet; the files record its fingerprint. After them, the fixed path for comparisons by program number was added and merged, with tests but without a new model run.
+
+Repeat: `python scripts/reproduce_metrics.py` with `fixes`, `prompt-v3`, `local-fixes` or `local-new`
 
 ## 3. Tools behind MCP, with rules outside the model
 
