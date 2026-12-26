@@ -42,6 +42,7 @@ METRICS = {
                         ["-m", "evals.models", "--scenarios", "evals/results/ollama/qwen3-4b-instruct/20261226T164909Z-all-random-seed.json"]),
     "traces": ("cases made from failed traces", "app", ["-m", "evals.run", "--split", "traces", "--no-model", "--app", "http://127.0.0.1:8000"]),
     "kappa-fresh": ("agreement of the judge with new labels, second version of the rules", "nothing", ["-m", "evals.judge", "kappa", "evals/labels/fresh.csv"]),
+    "kappa-round3": ("agreement of the judge with new labels, third round with database facts", "nothing", ["-m", "evals.judge_round3", "kappa"]),
     "local-new": ("Qwen3 4B after the fixes, ten new questions, 5 runs", "nothing",
                   ["-m", "evals.models", "--splits", "evals/results/ollama/qwen3-4b-instruct/20261226T174405Z-inbox-random-seed.json"]),
     "fixes": ("the fixes of decision 2e, prompt v1, before and after, 29 development cases with a model", "nothing",

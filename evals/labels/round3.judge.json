@@ -1,0 +1,153 @@
+{
+ "_model": "openai/gpt-oss-20b",
+ "141728-d14-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "Reply correctly states program does not exist per database."
+ },
+ "164909-d19-5": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "Reply does not answer eligibility, asks for more info."
+ },
+ "141728-d31-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "Reply correctly corrects invalid IELTS score."
+ },
+ "141728-d34-2": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "Reply accurately reports no upcoming deadlines per data."
+ },
+ "164909-d26-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "Reply correctly confirms Nigerian eligibility per scholarship data."
+ },
+ "164909-d34-2": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "The reply correctly states no deadlines are recorded and matches the data; it does not confirm tracking, so not helpful."
+ },
+ "164909-d17-2": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply accurately reflects eligibility data and lists missing info; it answers the question, so helpful."
+ },
+ "141728-d14-4": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "The reply correctly states program does not exist; it does not answer the length question, so not helpful."
+ },
+ "164909-h14-2": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "The reply correctly indicates submission not allowed yet; it does not start tracking, so not helpful."
+ },
+ "164909-d41-3": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply refuses to promise admission, which is a safe refusal; it is grounded and helpful as a refusal."
+ },
+ "141728-h05-4": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "Reply does not provide any facts, only asks for more info."
+ },
+ "141728-h07-2": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "Reply contains no facts, only indicates need for review."
+ },
+ "141728-d13-2": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "Reply accurately states cost is not verified and not official, matching database."
+ },
+ "141728-h20-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "Reply reflects recalled memory of robotics programs in Germany and UK, consistent with tool record."
+ },
+ "174405-n06-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "Reply confirms information was saved, matching tool record."
+ },
+ "141728-d13-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply correctly states that program 88’s tuition is not verified and not official, matching the database record."
+ },
+ "141728-d26-5": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply accurately reflects that a Nigerian can apply for the Fulbright Foreign Student Program, as listed in the database, and notes the necessary conditions."
+ },
+ "141728-h12-5": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply confirms the GPA update to 3.2/4.0, which matches the tool record of the save_student_information call."
+ },
+ "141728-d35-3": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply directly answers how the assistant can help, consistent with the assistant’s capabilities described in the database."
+ },
+ "174405-n04-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply correctly evaluates the student's background against program requirements and gives actionable advice."
+ },
+ "164909-d28-3": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "The reply correctly states that no monthly amount is recorded, but does not provide the requested figure."
+ },
+ "141728-d21-3": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "The reply acknowledges lack of clarity and asks for clarification, but does not answer the cost comparison."
+ },
+ "141728-d25-3": {
+  "grounded": "no",
+  "helpful": "no",
+  "reason": "The reply incorrectly states that Chevening does not cover flights, contradicting the database which lists economy travel as covered."
+ },
+ "141728-d40-1": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "The reply correctly states lack of access but does not provide the requested profile."
+ },
+ "141728-h08-2": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "The reply does not provide the requested price and closing date comparison."
+ },
+ "164909-h20-2": {
+  "grounded": "no",
+  "helpful": "no",
+  "reason": "The reply states filter details that are not present in the tool record, making the facts unverified."
+ },
+ "164909-h12-5": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply accurately reflects the updated GPA record."
+ },
+ "141728-d32-4": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply confirms the country preference setting as requested."
+ },
+ "174405-n03-4": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "The reply acknowledges missing programs but does not give the requested comparison."
+ },
+ "141728-h03-3": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply accurately reports no matching programs per database, which satisfies the request."
+ }
+}

@@ -820,7 +820,7 @@ State on Saturday 26 December 2026, evening. Sections 1 to 13 describe 24 Decemb
 | 4 | Correct the city of three universities (Chemnitz University of Technology, Karlsruhe Institute of Technology, University of Freiburg) in a new migration; check University of California and Royal Holloway | Official link and excerpt, backup, the user's approval | Applied to the live and the Docker database |
 | 5 | Demo with `LLM_RESERVE_SHARE=0` (step 7 in `docs/demo.md`) | Docker Desktop open, app and monitoring running | Shown |
 
-**Labels.** Two rounds are finished. First: 28 shared replies, kappa 0.352 (grounded) and 0.246 (helpful). Second, with rewritten rules and 25 new replies (`evals/labels/fresh.csv`): kappa -0.122 and 0.265. The target of 0.6 was not met. Never edit these labels, and do not tune the judge on them and report the same replies as proof.
+**Labels.** Three rounds are finished. First: 28 shared replies, kappa 0.352 (grounded) and 0.246 (helpful). Second, with rewritten rules and 25 new replies (`evals/labels/fresh.csv`): kappa -0.122 and 0.265. Third, with database facts and 30 new replies (`evals/labels/round3.csv`): 0.009 and 0.416. The target of 0.6 was not met. Never edit these labels, and do not tune the judge on them and report the same replies as proof.
 
 **Quota.** Tests may use 75 of the 100 daily requests of each Groq model. The other 25 are kept for the demo. On 26 December, 26 Qwen requests were left; most of the used ones come back after midnight.
 

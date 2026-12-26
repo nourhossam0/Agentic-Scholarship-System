@@ -44,6 +44,7 @@ Copy these to a private, encrypted place, such as an external drive. Do not put 
 | Results of the final code `0218df9` (and before it `32093e8`): all cases without a model (5 runs) and trace cases | `evals/results/`: `20261226T202305Z-all-nomodel`, `20261226T201755Z-traces-nomodel` (`20261226T191254Z-all-nomodel`, `20261226T191247Z-traces-nomodel`) | Yes |
 | Cases made from failed traces | `evals/cases/traces.json` | Yes |
 | Second round of labels, 25 new replies, and the judge | `evals/labels/fresh.csv`, `fresh.judge.json` | Yes |
+| Third round of labels, 30 new replies, and the judge | `evals/labels/round3.csv`, `round3.judge.json` | Yes |
 | Submission: PDF report with student numbers, and the zip | `outputs/submission/` | **No**, on purpose |
 | Regression baseline | `evals/baseline.json` | Yes |
 | Prompt versions | `prompts/system/v1.txt`, `v2.txt` | Yes |

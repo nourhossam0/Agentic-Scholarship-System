@@ -256,7 +256,9 @@ Submitting, withdrawing and deleting always need approval. After the assistant h
 | First | 28, Qwen 27B, held-out cases | 82%, 0.352 | 75%, 0.246 |
 | Second | 25 new, Qwen3 4B, about half from failed runs | 56%, -0.122 | 60%, 0.265 |
 
-The target was 0.6. The judge is `openai/gpt-oss-120b` and the person is the same in both rows. The second rules were written from the disagreements of the first round, before any new reply was labelled, and both read the same text. No label and no rule was changed after the result.
+| Third | 30 new, Qwen3 4B, half from failed runs, judge `openai/gpt-oss-20b` | 53%, 0.009 (95% range -0.19 to 0.22) | 70%, 0.416 (0.11 to 0.72) |
+
+The target was 0.6 and no round met it. The person is the same in all rows. The judge of the first two rounds is `openai/gpt-oss-120b`. The second rules were written from the disagreements of the first round, before any new reply was labelled, and both read the same text. No label and no rule was changed after the result.
 
 **Why they disagree the second time.**
 
@@ -264,6 +266,8 @@ The target was 0.6. The judge is `openai/gpt-oss-120b` and the person is the sam
 - The judge is stricter about contradictions inside a reply and about a date limit (h11, d06).
 - In every reply that the person called not grounded, the person also called it not helpful. The two questions are not clearly separate.
 
+**Third round.** Both raters also saw what our database holds about the named programs and scholarships, and the two questions were simpler. We tried the judge on replies of round 2 first (also Qwen 27B, on 4 replies) and fixed its rules before we read the new labels. Then it ran once. In 13 of the 14 disagreements about "grounded" the person said no and the judge said yes. Some are mistakes of the judge. In others the reply repeats the database correctly ("not verified"), which the written rule counts as true, and the person still said no because the student got no answer (d13). The judge misses wrong or missing conclusions. Some questions also appeared in earlier rounds, always with a new reply.
+
 **Next step.** Two people who label the same replies on their own, to see whether people agree with each other first.
 
-Repeat: `python scripts/reproduce_metrics.py kappa` and `kappa-fresh`
+Repeat: `python scripts/reproduce_metrics.py` with `kappa`, `kappa-fresh` or `kappa-round3`
