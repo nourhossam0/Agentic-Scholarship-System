@@ -812,12 +812,12 @@ State on Saturday 26 December 2026, morning. Sections 1 to 13 describe 24 Decemb
 |---|---|---|---|
 | 1 | Four more user tests | Real people | Rows added to `docs/user_test.md` |
 | 2 | Check the hour and format of the submission, then submit | The user | Submitted |
-| 3 | Demo with `LLM_RESERVE_SHARE=1` | Docker Desktop open, app and monitoring running | Shown |
+| 3 | Demo with `LLM_RESERVE_SHARE=0` (step 7 in `docs/demo.md`), so that an unseen case may use the kept 25% | Docker Desktop open, app and monitoring running | Shown |
 | 4 | Only with free limit left after the demo: prompt v2 against v1, more runs per case, the other 11 attacks, several agents with Qwen | Quota | Real number of runs reported |
 
 **Labels.** Finished: 32 human labels, 28 shared with the judge. Kappa 0.352 (grounded) and 0.246 (helpful), target 0.6 not met. The user does not want to label more. Never edit these labels, and do not tune the judge on them and report the same replies as proof. An earlier mixed sheet (user and AI) is only in `outputs/labels/` and is not evidence.
 
-**Quota.** Tests may use 75 of the 100 daily requests of each Groq model. Saturday is kept for the demo: `LLM_RESERVE_SHARE=1`.
+**Quota.** Tests may use 75 of the 100 daily requests of each Groq model. The other 25 are kept for the demo. On 26 December, 26 Qwen requests were left; most of the used ones come back after midnight.
 
 ### Running on the laptop
 

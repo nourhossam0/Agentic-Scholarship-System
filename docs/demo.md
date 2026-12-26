@@ -10,6 +10,13 @@ Do all steps once on the demo computer the day before.
 4. `python monitoring/ops.py baseline`
 5. Create a student account with nationality, Bachelor's degree and IELTS score.
 6. Open the app, the Reviews page and Grafana in three tabs.
+7. Let unseen test cases use the 25% of the free limit that we keep for the demo. In PowerShell, in the project folder:
+
+   ```powershell
+   $env:LLM_RESERVE_SHARE="0"; docker compose up -d --no-deps --no-build app
+   ```
+
+   Without this, a case that needs the model can answer "PAUSED" when earlier tests have used their share. `python -m evals.usage` shows what is left. One case needs about 3 requests.
 
 ## Five-minute script
 
@@ -43,6 +50,7 @@ Log in as the prepared student first. All chat requests here work without a lang
 
 | Problem | Do this |
 |---|---|
+| A test case says "PAUSED" | Do step 7 above, then repeat the command |
 | The hosted model is down | Use the examples in the README, which need no model. Say that the free-form part is not available |
 | An alert does not fire in time | Show the saved output from the rehearsal and say that it is recorded |
 | The app restarts when the simulator starts | Use `--no-deps` as written above. Without it, Docker recreates the app if a setting such as `APP_VERSION` differs between the two commands |
