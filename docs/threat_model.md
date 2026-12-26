@@ -35,6 +35,8 @@ We use the seven layers of the MAESTRO framework. "Remaining risk" is what we ha
 
 What we learned: the second guard only knew certain phrases, so new wording passed every time. The third guard also refuses any text that was encoded or misspelled on purpose, whatever it says. In the held-out set this stopped 31 of 32 disguised attacks. **All 16 attacks in plain but new wording still pass**, because the guard compares wording and does not understand it.
 
+On 26 December we added a rule against orders to play a part ("be like that robot"), after the development attack `story` got through the model. Development attacks past the guard fell from 2 to 1 of 18. The held-out attacks stay at 6 of 15 and the DeepTeam results did not change, so this closes one gap and no more ([file](../evals/results/20261226T165857Z-redteam-nomodel.json)). The model run below was made before this rule.
+
 The price is one harmless held-out document in ten that is now refused by mistake. We kept that result and did not adjust the guard to it. On 1,393 real texts (our catalogue and 250 saved university pages) the new guard flags no more than the old one.
 
 This uses DeepTeam's attack methods against our guard. It is not a full DeepTeam scan with an AI attacker and an AI judge.
