@@ -109,6 +109,37 @@ The 29 cases without a model passed every time, with both prompts.
 
 Repeat the numbers from the saved files: `python scripts/reproduce_metrics.py local`
 
+## 2e. Fixes after the local run, and prompt v3
+
+**Decision.** The code fixes stay. With Qwen3 4B, use prompt v3 (`PROMPT_VERSION=v3`). The default stays v1, because v3 has not been tested with our main model, Qwen 27B.
+
+**What changed.** The right tools are offered when a student names programs by number or a scholarship by name. If the model answers about a named program without looking, the app looks it up. A draft that the fact check rejects gets one chance to be corrected. A nationality the student never stated is not saved. An assumed score no longer replaces the whole profile. A scholarship asked for by name is shown as closed instead of hidden. Prompt v3 adds short rules and invented examples. Changes were chosen on development cases only.
+
+**Result.** All 70 cases, 5 runs each, Qwen3 4B, 26 December 2026. Before: `f1b7630`, prompt v1, fixed seed. After: commit `7e38bbc` (the result file shows `f1b7630-fixes2`, code `7d3093b54976`), prompt v3, random seeds.
+
+| Cases that need a model | Before | After |
+|---|---|---|
+| Development (29) | 95 of 145 | 133 of 145 |
+| Held-out (12) | 45 of 60 | 50 of 60 |
+| Both (41) | 140 of 205 (68%) | 183 of 205 (89%) |
+| p95 | 46.6 s | 37.9 s |
+
+Nine cases got better and none got worse (exact sign test p = 0.0039). The promotion rule is met. The 29 cases without a model passed every time.
+
+**Which part helped.** One run each on the 29 development cases: 19 before, 25 with the code fixes, 27 with prompt v3 as well, and 26 after the last three corrections. We did not run code and prompt apart on held-out cases.
+
+**Ten new questions** ([file](../evals/inbox/fresh_20261226.json)), written after the fixes and before any run: 35 of 50 passed. Seven passed every time and three never did:
+
+- n03: "program 70 or program 74?" starts a search instead of a comparison.
+- n04: "Is my background okay for program 121?" reads the program but does not check eligibility. Some replies call a history degree "mostly compatible".
+- n05: the model does not search for the Knight-Hennessy scholarship.
+
+**What still fails.** d13 (expects a fee now shown as "Not verified"), d26, h08 and h20 always; d31 in 2 of 5 runs.
+
+**Limits.** Before and after differ in code, prompt and seed. Most of the gain is on development cases, which we used for the fixes. On held-out cases one more case passes (h05). The new questions pass less often (70%), so unknown wording is still a weakness. The same AI assistant built the fixes and wrote the new questions. A passed case can still contain a mistake: in all 5 runs of d21 the model called a program cheaper although the other fee is not recorded. Even with random seeds the replies are very similar, because the model runs at a low temperature.
+
+Repeat the numbers: `python scripts/reproduce_metrics.py local-fixes` and `local-new`
+
 ## 3. Tools behind MCP, with rules outside the model
 
 **Decision.** Academic tools run in a separate MCP process with its own database role. Two backend tools (save profile, recall memory) stay in the app because they touch account data.

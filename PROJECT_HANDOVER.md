@@ -802,7 +802,7 @@ The approved plan, with completed and remaining phases, is in [FINAL_IMPLEMENTAT
 
 State on Saturday 26 December 2026, morning. Sections 1 to 13 describe 24 December; where they differ, this section, `docs/evidence.md` and the status table in `FINAL_IMPLEMENTATION_PLAN.md` are right.
 
-**Done and tested.** Catalogue update (migration 016 is live), admission readiness, private documents, Docker stack, monitoring with four alerts, quota control, Qwen and GPT-OSS on the same held-out cases, one agent against several, 11 attacks through a model, all 70 cases with local Qwen3 4B (5 runs, `docs/decisions.md` 2d), scholarship matching, five instructor checks rehearsed, five-minute script in `docs/demo.md`.
+**Done and tested.** Catalogue update (migration 016 is live), admission readiness, private documents, Docker stack, monitoring with four alerts, quota control, Qwen and GPT-OSS on the same held-out cases, one agent against several, 11 attacks through a model, all 70 cases with local Qwen3 4B before and after the fixes (5 runs each, `docs/decisions.md` 2d and 2e; fixes on branch `feature/studyqa-eval-fixes`, not merged), scholarship matching, five instructor checks rehearsed, five-minute script in `docs/demo.md`.
 
 **GitHub.** The user approved on 26 December: push `feature/capstone-final` and merge it into `main` once all GitHub checks pass. `git log origin/main` shows whether that has happened.
 
@@ -813,7 +813,7 @@ State on Saturday 26 December 2026, morning. Sections 1 to 13 describe 24 Decemb
 | 1 | Four more user tests | Real people | Rows added to `docs/user_test.md` |
 | 2 | Check the hour and format of the submission, then submit | The user | Submitted |
 | 3 | Demo with `LLM_RESERVE_SHARE=0` (step 7 in `docs/demo.md`), so that an unseen case may use the kept 25% | Docker Desktop open, app and monitoring running | Shown |
-| 4 | Only with free limit left after the demo, all with Qwen 27B: prompt v2 against v1, more runs per case, the other 11 attacks, several agents | Quota | Real number of runs reported |
+| 4 | Only with free limit left after the demo, all with Qwen 27B: prompts v2 and v3 against v1, more runs per case, the other 11 attacks, several agents | Quota | Real number of runs reported |
 
 **Labels.** Finished: 32 human labels, 28 shared with the judge. Kappa 0.352 (grounded) and 0.246 (helpful), target 0.6 not met. The user does not want to label more. Never edit these labels, and do not tune the judge on them and report the same replies as proof. An earlier mixed sheet (user and AI) is only in `outputs/labels/` and is not evidence.
 
