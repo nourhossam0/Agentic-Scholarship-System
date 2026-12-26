@@ -40,6 +40,7 @@ services:
 
   app: &app
     build: .
+    restart: on-failure:5
     image: studyqa-app
     depends_on:
       db: {condition: service_healthy}
@@ -99,8 +100,10 @@ services:
 
   monitoring:   # Grafana + Tempo + Loki + Prometheus + OpenTelemetry collector
     image: grafana/otel-lgtm:0.44.0
+    restart: on-failure:5
     ports: ["127.0.0.1:3000:3000", "127.0.0.1:4318:4318"]
     environment:
+      GOMEMLIMIT: 260MiB   # per process; without it Tempo grows until the container is full
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/grafana/conf/provisioning/dashboards/studyqa/studyqa.json
     volumes:
       - monitoring:/data

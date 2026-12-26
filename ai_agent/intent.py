@@ -178,6 +178,33 @@ def direct_plan(text: str) -> dict | None:
     return scholarship_plan(text)
 
 
+_P = r"program #?(?P<id>\d{1,9})"
+_JUDGE = re.compile(r"\b(?:match\w*|eligible|qualif\w+|accept(?:s|ed)?|enough|meet|suit(?:s|able)?|fits?|can i (?:apply|get in\w*))\b", re.I)
+_ME = re.compile(r"\b(?:i|i'm|me|my)\b", re.I)
+_ASSUMED = re.compile(r"\b(?:if|would|had|were|assum\w*|suppose|instead|lower|higher|better|worse|different|another|without)\b", re.I)
+_APPLY = re.compile(rf"(?:please )?(?:(?:i|i'd)(?: would)? (?:need|want|like|wish|plan) to |how (?:can|do) i |help me (?:to )?)apply (?:for|to) {_P}", re.I)
+_STILL_OPEN = re.compile(r"(?:(?:what|which) (?:is|are) |what )?(?:the )?missing (?:requirements?|information|documents?)\b.{0,80}|what (?:else )?(?:is|do you) (?:still )?(?:missing|need)\b.{0,60}|"
+                         r"(?:what|which) (?:documents?|requirements?) am i (?:still )?missing", re.I)
+
+
+def program_plan(line: str, focus: int | None = None) -> dict | None:
+    """One known program: its name alone, "do I match it", "I want to apply", or what is still missing. All read only."""
+    line = " ".join(plain_characters(line).split()).rstrip("!?.؟ ")
+    ids = re.findall(r"\bprogram #?(\d{1,9})\b", line, re.I)
+    plan = lambda tool, arguments, **more: {"tool": tool, "arguments": arguments, "eligibility_count": None} | more  # noqa: E731
+    if len(ids) == 1:
+        number = int(ids[0])
+        if re.fullmatch(_P, line, re.I):
+            return plan("get_program_details", {"program_ids": [number]})
+        if _APPLY.fullmatch(line):
+            return plan("application_readiness", {"program_ids": [number]}, apply=number)
+        if len(line) <= 120 and _JUDGE.search(line) and _ME.search(line) and not _ASSUMED.search(line):
+            return plan("eligibility", {"program_id": number})
+    if not ids and focus and _STILL_OPEN.fullmatch(line):
+        return plan("application_readiness", {"program_ids": [focus]})
+    return None
+
+
 def scholarship_plan(text: str) -> dict | None:
     """A complete, unambiguous request to list or match scholarships; anything else goes to the model."""
     text = re.sub(r" please$", "", _plain(text).rstrip(".!?"), flags=re.I)

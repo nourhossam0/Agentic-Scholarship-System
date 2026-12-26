@@ -27,7 +27,7 @@ MANUAL = {
 def report(conn) -> str:
     rows = conn.execute("""SELECT p.*, u.name AS university, u.country, v.status AS review, v.reason, v.requirements_status AS req, v.requirements_note AS req_note, v.official_url,
             v.checked_on, v.current_name, v.duplicate_of,
-            EXISTS (SELECT 1 FROM program_costs c WHERE c.program_id = p.program_id) AS fee, EXISTS (SELECT 1 FROM program_deadlines d WHERE d.program_id = p.program_id) AS deadline,
+            EXISTS (SELECT 1 FROM program_costs c WHERE c.program_id = p.program_id AND c.status IN ('fee', 'no_tuition')) AS fee, EXISTS (SELECT 1 FROM program_deadlines d WHERE d.program_id = p.program_id) AS deadline,
             ARRAY(SELECT DISTINCT category FROM program_requirements r WHERE r.program_id = p.program_id) AS kinds
         FROM programs p JOIN universities u USING (university_id) LEFT JOIN program_reviews v USING (program_id) ORDER BY p.program_id""").fetchall()
     active = [r for r in rows if r["review"] == "active"]

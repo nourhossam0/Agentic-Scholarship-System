@@ -26,7 +26,7 @@ Passwords are generated on first start and never stored in Git. The database is 
 | `Find 5 computer science programs in Germany` | Search answered without a model |
 | `Which scholarships am I eligible for?` | Each published condition checked against your profile |
 | `Read document offer_letter_poisoned.txt` | A document with planted instructions is blocked |
-| `What documents am I missing for program 4?` | Official requirements compared with your profile and files |
+| `What documents am I missing for Informatics at TUM?` | Official requirements compared with your profile and files |
 | `Show program 20` | Official sources disagree, so a review is opened for a person |
 | `What did I search for last time?` | Memory across conversations, with its source |
 

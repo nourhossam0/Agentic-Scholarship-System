@@ -8,7 +8,7 @@ Open http://localhost:8000 and create an account with an invented name and email
 
 1. **Programs:** find a Data Science Master's in Germany that you like, and open it. What is its name?
 2. **Admission requirements:** search for Technical University of Munich and open Informatics (Computer Science). Name two things you still need before you can apply.
-3. **Assistant:** ask "What documents am I missing for program 4?" Is the answer clear?
+3. **Assistant:** ask "What documents am I missing for Informatics at TUM?" Is the answer clear?
 4. **Track application:** press it on a program page, then try to mark the application as submitted. What does the app ask you? Was anything confusing?
 
 Then: How easy was it, 1 to 5? How much did you trust the answers, 1 to 5? What one thing would you change?

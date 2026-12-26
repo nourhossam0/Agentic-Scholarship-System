@@ -4,6 +4,7 @@ python -m evals.run --split dev --runs 5
 python -m evals.run --split heldout --runs 5
 python -m evals.run --inbox                      score every case file dropped into evals/inbox/
 python -m evals.run --split heldout --resume     continue a stopped or paused run without repeating a finished case
+python -m evals.run --split traces --no-model    cases made from failed traces (python monitoring/ops.py export-failures)
 python -m evals.run --no-model --check           CI gate: cases that need no model, compared with evals/baseline.json
 
 Every case is saved at once, with the commit, model, prompt version and raw reply (see evals/store.py).
@@ -136,7 +137,7 @@ def check(summary: dict) -> list[str]:
 async def main() -> int:
     p = argparse.ArgumentParser(prog="evals.run", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--app", default="http://127.0.0.1:8000")
-    p.add_argument("--split", choices=("dev", "heldout", "all"), default="dev")
+    p.add_argument("--split", choices=("dev", "heldout", "all", "traces"), default="dev")
     p.add_argument("--inbox", action="store_true")
     p.add_argument("--no-model", action="store_true", help="only cases that never reach a language model")
     p.add_argument("--only", help="comma-separated case ids")

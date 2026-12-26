@@ -332,15 +332,59 @@ function programCard(p, { actions = true } = {}) {
     <div class="uni">${esc(u.name || "")}${u.country ? " · " + esc(COUNTRY[u.country] || u.country) : ""}</div>
     <dl>
       <dt>Program ID</dt><dd>${p.program_id == null ? unknown() : esc(p.program_id)}</dd>
-      <dt>Tuition</dt><dd>${p.tuition_text ? esc(p.tuition_text) : fmtMoney(p.tuition_amount, p.tuition_currency)}</dd>
+      <dt>Tuition</dt><dd>${p.tuition_text ? esc(p.tuition_text) : fmtMoney(p.tuition_amount, p.tuition_currency)} ${trustChip(feeTrust(p))}</dd>
       <dt>Language</dt><dd>${p.languages?.length ? esc(p.languages.join(", ").toUpperCase()) : unknown()}</dd>
       <dt>Degree</dt><dd>${p.degree_level ? esc(p.degree_level) : unknown()}</dd>
       <dt>Duration</dt><dd>${p.duration_months ? `${p.duration_months} months` : unknown()}</dd>
-      <dt>Deadline</dt><dd>${fmtDate(p.application_deadline)}${p.application_deadline ? ` <span class="chip ${p.requirements_status ? "ok" : "warn"}">${p.requirements_status ? "official page" : "estimate"}</span>` : ""}</dd>
+      <dt>Deadline</dt><dd>${fmtDate(p.application_deadline)}${p.application_deadline ? " " + trustChip(deadlineTrust(p)) : ""}</dd>
     </dl>
     ${actions ? `<div class="actions"><a class="btn light small" href="#/program/${p.program_id}">Details</a>
       <button class="btn light small" data-compare="${p.program_id}">+ Compare</button></div>` : ""}
   </div>`;
+}
+
+// ------------------------------------------------------------------ how sure a fact is
+/* Five words and a reason, never a percentage: we know where a fact comes from and how old it is, not how likely it is. */
+const TRUST = { verified: ["ok", "Verified"], outdated: ["bad", "Outdated"], estimated: ["warn", "Estimate"], incomplete: ["warn", "Incomplete"], unknown: ["", "Unknown"] };
+const CHECK_AGE_DAYS = 180;
+const trustChip = ([level, why]) => `<span class="chip ${TRUST[level][0]}" title="${esc(why)}">${TRUST[level][1]}</span>`;
+const tooOld = (day, today) => Boolean(day) && (today - new Date(day)) / 864e5 > CHECK_AGE_DAYS;
+
+function feeTrust(p, today = new Date()) {
+  const costs = p.costs || [], fees = costs.filter((c) => c.status === "fee" || c.status === "no_tuition");
+  if (!fees.length) {
+    return p.tuition_amount !== null && p.tuition_amount !== undefined ? ["estimated", "From an older catalogue, not checked on the official page."]
+      : ["unknown", costs[0]?.text || "We have no fee from an official page. This does not mean that the program is free."];
+  }
+  const day = fees.map((c) => c.checked_on).sort()[0], thisYear = today.getFullYear() - (today.getMonth() < 7 ? 1 : 0);
+  if (tooOld(day, today)) return ["outdated", `Last checked on the official page on ${day}.`];
+  if (fees.some((c) => /^20\d\d\/\d\d$/.test(c.academic_year || "") && Number(c.academic_year.slice(0, 4)) < thisYear)) return ["outdated", "The official page gives the fee of a past academic year."];
+  if (fees.length < costs.length) return ["incomplete", "We have the official fee for some groups of students only."];
+  return ["verified", `Read on the official page on ${day}.${fees.some((c) => c.status === "fee" && !c.academic_year) ? " The page does not name the academic year." : ""}`];
+}
+
+function deadlineTrust(p, today = new Date()) {
+  const official = p.deadline_status ? p.deadline_status === "official" : Boolean(p.requirements_status);
+  if (p.application_deadline && official) return ["verified", "Next date on the official page."];
+  if (p.application_deadline) return new Date(p.application_deadline) < today ? ["outdated", "This date from an older catalogue has passed."] : ["estimated", "From an older catalogue. Confirm it on the official page."];
+  if ((p.official_deadlines || []).length) return ["outdated", "All official dates that we know have passed. The next ones are not published yet or not recorded."];
+  return ["unknown", "We have no date from an official page."];
+}
+
+function trustRows(p, today = new Date()) {
+  const r = p.review, rules = (p.admission_requirements || []).length, old = "From an older catalogue, not checked on the official page.";
+  const program = !r ? ["estimated", old] : r.status === "active" ? (tooOld(r.checked_on, today) ? ["outdated", `Last found on the official website on ${r.checked_on}.`] : ["verified", `Found on the official website on ${r.checked_on}.`])
+    : r.status === "closed" ? ["outdated", r.status_text] : ["unknown", r.status_text];
+  const requirements = !r ? (p.requirements_text ? ["estimated", old] : ["unknown", "No requirements recorded."])
+    : r.requirements_status === "verified" ? ["verified", "The complete list on the official page."] : rules ? ["incomplete", r.requirements_text] : ["unknown", r.requirements_text];
+  return [["Program", program], ["Tuition", feeTrust(p, today)], ["Deadline", deadlineTrust(p, today)], ["Admission requirements", requirements],
+    ["Language and duration", (p.languages || []).length || p.duration_months ? ["estimated", old] : ["unknown", "Not recorded."]]];
+}
+
+function trustHtml(p) {
+  return `<section id="trust" class="card section"><h3 style="margin-top:0">How sure is this information?</h3>
+    ${trustRows(p).map(([name, t]) => `<div class="crit">${trustChip(t)}<div><strong>${name}</strong><div class="small">${esc(t[1] || "")}</div></div></div>`).join("")}
+    <p class="small muted">"Verified" means that the text of the official page supports the value. It was read by our software and not checked by the university.</p></section>`;
 }
 
 function compareList() { try { return JSON.parse(sessionStorage.getItem("compare") || "[]"); } catch { return []; } }
@@ -554,7 +598,8 @@ async function oversightPage() {
     try { await api("/api/oversight/autonomy", { method: "PUT", body: { value: i.value } }); toast("Setting saved"); } catch (e) { toast(e.message); }
   }));
   $app.querySelectorAll("[data-forget]").forEach((b) => b.addEventListener("click", async () => {
-    try { await api(`/api/oversight/memories/${b.dataset.forget}`, { method: "DELETE" }); oversightPage(); } catch (e) { toast(e.message); }
+    if (!confirm("Delete this record permanently? This cannot be undone.")) return;
+    try { await api(`/api/oversight/memories/${b.dataset.forget}?confirm=true`, { method: "DELETE" }); oversightPage(); } catch (e) { toast(e.message); }
   }));
   $app.querySelectorAll("[data-review]").forEach((f) => f.addEventListener("submit", async (ev) => {
     ev.preventDefault();
@@ -732,6 +777,7 @@ async function programPage(id) {
     </div>
     <div id="eligbox"></div>
     ${p.review ? `<section id="readiness" class="card section"><span class="typing"><i></i><i></i><i></i></span></section>` : ""}
+    ${trustHtml(p)}
     <section id="paying" class="card section">${payingHtml(p)}<div id="funding"><span class="typing"><i></i><i></i><i></i></span></div></section>
     ${programFieldHtml(p)}
     ${p.availability_evidence ? `<div class="card"><strong>Official closure notice</strong><p>${esc(p.availability_evidence.excerpt)}</p><a href="${esc(p.availability_evidence.source_url)}" target="_blank" rel="noopener">Official source</a></div>` : ''}

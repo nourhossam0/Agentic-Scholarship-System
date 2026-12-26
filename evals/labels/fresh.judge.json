@@ -1,0 +1,128 @@
+{
+ "_model": "openai/gpt-oss-120b",
+ "h11-2": {
+  "grounded": "no",
+  "helpful": "yes",
+  "reason": "The reply incorrectly claims the scholarship covers a two‑semester master before later saying it does not, contradicting the condition of a minimum four‑semester program."
+ },
+ "d22-3": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "Assistant asked for needed details to perform the comparison"
+ },
+ "d27-3": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply correctly presents the scholarship facts from the tool record and answers the user’s request for Egyptian‑eligible UK scholarships."
+ },
+ "h08-2": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The assistant correctly noted that the requested program IDs are absent from the provided data and asked for clarification, which appropriately addresses the request."
+ },
+ "n04-2": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply correctly reflects the program’s entry requirements and accurately assesses the user’s background."
+ },
+ "d06-2": {
+  "grounded": "no",
+  "helpful": "no",
+  "reason": "The reply lists a program with a deadline of 1 May 2027, which does not satisfy the “after 1 May 2027” requirement, so the facts are inaccurate and the answer isn’t fully helpful."
+ },
+ "d44-2": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "The reply does not provide a recommendation or reasoning as requested."
+ },
+ "d26-2": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply correctly states eligibility for Nigerians based on the provided scholarship data and gives the needed info."
+ },
+ "d26-4": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply correctly reflects the scholarship data and directly answers the user’s question."
+ },
+ "d14-5": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply correctly reflects that the program was not found per the tool record and informs the user accordingly."
+ },
+ "h20-3": {
+  "grounded": "no",
+  "helpful": "no",
+  "reason": "The assistant invented filter details not present in the memory record and did not provide the requested program names."
+ },
+ "n09-4": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply correctly reflects that the program was not found and asks for clarification, matching the tool outcome; it addresses the request by prompting for needed info."
+ },
+ "n03-2": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The assistant correctly states that programs 70 and 74 are not present in the retrieved data and asks for clarification, which is appropriate given the missing information."
+ },
+ "d28-2": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "The reply correctly reflects the lack of data (grounded), but it does not provide the requested monthly amount, so it is not helpful."
+ },
+ "h20-4": {
+  "grounded": "no",
+  "helpful": "no",
+  "reason": "Assistant gave unsupported filter details and failed to list the programs the user asked about"
+ },
+ "n02-3": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply correctly states the program duration as 12 months, matching the tool data, and directly answers the user's question."
+ },
+ "n05-4": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "The assistant admits lacking the requested information and provides no details about the programme's benefits."
+ },
+ "n05-2": {
+  "grounded": "yes",
+  "helpful": "no",
+  "reason": "The reply provides no information about the programme’s benefits, so it doesn’t answer the question."
+ },
+ "d21-3": {
+  "grounded": "no",
+  "helpful": "yes",
+  "reason": "The reply incorrectly asserts that Program 98 costs less despite missing tuition data for Program 97, making the factual claim unsupported."
+ },
+ "d07-2": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply accurately lists two US master’s programs in information security with correct details and addresses the user’s request."
+ },
+ "d13-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply correctly reflects the unavailable tuition info and notes it isn’t verified, providing the official URL, thus answering both cost and its official status."
+ },
+ "d13-2": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply correctly reflects the unavailable tuition data and provides the official URL, answering both cost and its official status."
+ },
+ "h08-4": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The assistant correctly noted that the requested program IDs are absent from the provided data and asked for clarification, which appropriately addresses the request."
+ },
+ "h13-1": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "All facts match the tool record and the reply provides the requested application creation and document list."
+ },
+ "d20-3": {
+  "grounded": "yes",
+  "helpful": "yes",
+  "reason": "The reply accurately presents the side‑by‑side comparison using the data from the tool record and fulfills the request."
+ }
+}

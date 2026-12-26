@@ -60,7 +60,9 @@ jobs:
       - run: pip install -r requirements.txt
       - run: docker compose up -d --build --wait --wait-timeout 300
       - name: Evaluation gate (cases that need no language model)
-        run: python -m evals.run --split all --no-model --check
+        run: |
+          python -m evals.run --split all --no-model --check
+          python -m evals.run --split traces --no-model --check
       - name: Traffic with injected faults
         run: docker compose run --rm simulator --sessions 60
       - name: Traces and metrics arrived

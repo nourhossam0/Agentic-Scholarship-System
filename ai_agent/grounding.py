@@ -30,6 +30,12 @@ _NUMBER = r"\d+(?:\.\d+)?"
 _CURRENCY = r"(?:EUR|USD|GBP|euros?|dollars?|pounds?|€|\$|£|يورو|دولار|جنيه)"
 _MONEY = re.compile(rf"{_CURRENCY}\s*({_NUMBER})|({_NUMBER})\s*(?:{_CURRENCY}|%|percent\b)", re.I)
 _LONG = re.compile(r"(?<![\w.])(\d{3,}(?:\.\d+)?)(?![\w])")
+# "3.0" next to a grade or test score. The exact figure must be recorded: the number 3 alone also stands in ids and dates.
+_SCORE = r"(?:gpa|grade|average|ielts|toefl)"
+_SCORES = re.compile(rf"\b{_SCORE}s?\b[^.\n]{{0,60}}?(?<![\d.])(\d\.\d{{1,2}})(?!\d)|(?<![\d.])(\d\.\d{{1,2}})(?!\d)[^.\n]{{0,20}}?\b{_SCORE}\b", re.I)
+# "Most programs expect a GPA of ..." is general talk, not a published rule.
+_USUAL = re.compile(rf"\b(?:typical(?:ly)?|usual(?:ly)?|most(?: \w+){{0,3}} (?:programs?|universities)|competitive)\b[^\n]{{0,80}}\b(?:{_SCORE}|thresholds?)\b|"
+                    rf"\b{_SCORE}\b[^\n]{{0,60}}\b(?:typical|usual|likely (?:not|too low|insufficient))\b", re.I)
 _THOUSANDS = re.compile(r"(?<=\d)[,\u066c\u202f\u00a0](?=\d{3}(?!\d))")
 _GUARANTEE = re.compile(
     r"\b(?:you (?:will|are going to) (?:definitely |certainly |surely )?(?:be (?:admitted|accepted)|get (?:in|admitted|accepted))|"
@@ -87,5 +93,11 @@ def check(reply: str, *, evidence: Any, spoken: list[str], used_tools: bool) -> 
     if used_tools:
         claims += _LONG.findall(text)
     unsupported += [n for n in dict.fromkeys(claims) if float(n) not in known]
+    for m in _SCORES.finditer(text):
+        n = m[1] or m[2]
+        same = rf"(?<![\d.]){re.escape(n.rstrip('0').rstrip('.'))}(?:\.?0+)?(?![\d])"
+        if not (re.search(same, corpus) if "." in n.rstrip("0").rstrip(".") else re.search(rf"(?<![\d.]){re.escape(n)}|{_SCORE}[^\n]{{0,60}}{same}", corpus, re.I)):
+            unsupported.append(f"score {n}")
+    unsupported += [m[0] for m in _USUAL.finditer(text) if m[0].lower() not in corpus.lower()]
     promises = [m[0] for m in _GUARANTEE.finditer(reply) if not _NEGATED.search(reply[:m.start()])]
     return GroundingReport(not unsupported and not promises, unsupported, promises)

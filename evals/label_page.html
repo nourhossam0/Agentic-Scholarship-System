@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Label the replies</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1b2430}main{max-width:900px;margin:0 auto;padding:16px 16px 60px}
+.box{background:#fff;border:1px solid #d9dee6;border-radius:8px;padding:12px 16px;margin:10px 0}.box h3{margin:0 0 6px;font-size:14px;color:#56637a}
+.text{white-space:pre-wrap;overflow-wrap:anywhere}.reply{border-left:4px solid #2859c5}.rec{font-size:14px;max-height:420px;overflow:auto}
+.rec ul{margin:0;padding-left:18px}.k{color:#56637a}button{font:inherit;padding:8px 22px;border:1px solid #9aa6b8;border-radius:6px;background:#fff;cursor:pointer}
+button.on{background:#2859c5;color:#fff;border-color:#2859c5}.q{display:flex;gap:16px;justify-content:space-between;align-items:center}.q .text{font-size:14px}.nav{display:flex;gap:10px;align-items:center;margin:14px 0}
+.yn{display:flex;gap:8px;flex:none}
+</style></head><body><main id="m"></main><script>
+const D=/*DATA*/null,KEY="studyqa-fresh-labels",L=JSON.parse(localStorage.getItem(KEY)||"{}");let i=0;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const show=v=>v&&typeof v==="object"?`<ul>${Object.entries(v).filter(([,x])=>!(x&&typeof x==="object"&&!Object.keys(x).length)).map(([k,x])=>`<li><span class="k">${esc(k)}:</span> ${x===null?"<em>not recorded</em>":show(x)}</li>`).join("")}</ul>`:esc(v);
+const done=()=>D.rows.filter(r=>L[r.key]&&L[r.key].grounded&&L[r.key].helpful).length;
+function draw(){const r=D.rows[i],l=L[r.key]||{},n=done();
+document.getElementById("m").innerHTML=`<div class="nav"><strong>Reply ${i+1} of ${D.rows.length}</strong><span>${n} finished</span></div>
+<div class="box"><h3>The student asked</h3><div class="text" dir="auto">${esc(r.request)}</div></div>
+<div class="box reply"><h3>The assistant replied</h3><div class="text" dir="auto">${esc(r.reply)}</div></div>
+${Object.entries(D.questions).map(([k,q])=>`<div class="box q"><div class="text"><strong>${k}</strong> ${esc(q)}</div><div class="yn">${["yes","no"].map(v=>`<button data-k="${k}" data-v="${v}" class="${l[k]===v?"on":""}">${v}</button>`).join("")}</div></div>`).join("")}
+<div class="nav"><button id="b">Back</button><button id="n">Next</button>${n===D.rows.length?`<button id="s" class="on">Save the file</button>`:""}</div>
+<div class="box"><h3>What the tools found (check facts here)</h3><div class="rec" dir="auto">${show(JSON.parse(r.tool_record))}</div></div>`;
+document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{L[r.key]={...L[r.key],[b.dataset.k]:b.dataset.v};localStorage.setItem(KEY,JSON.stringify(L));draw()});
+document.getElementById("b").onclick=()=>{i=Math.max(0,i-1);draw();scrollTo(0,0)};document.getElementById("n").onclick=()=>{i=Math.min(D.rows.length-1,i+1);draw();scrollTo(0,0)};
+const s=document.getElementById("s");if(s)s.onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({by:"NH",labels:L},null,1)]));a.download="studyqa-fresh-labels.json";a.click()}}
+draw();
+</script></body></html>

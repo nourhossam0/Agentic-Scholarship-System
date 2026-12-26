@@ -18,7 +18,7 @@ Made by `python scripts/report_quality.py`. "Official" means: we hold a link to 
 
 | Field | Official value | Share | Otherwise |
 |---|---|---|---|
-| Tuition or "no tuition" | 52 of 77 | 68% | shown as "Not verified" and left out of budget filters |
+| Tuition or "no tuition" | 48 of 77 | 62% | shown as "Not verified" and left out of budget filters |
 | Deadline | 30 of 77 | 39% | shown as not verified; the older date is not used |
 | Any admission requirement | 57 of 77 | 74% | the reason is shown, see below |
 | Complete requirement list | 32 of 77 | 42% | never reported as "eligible" |
@@ -136,7 +136,7 @@ New official names (shown next to the old name):
 | 47 | Mathematics and Foundations of Computer Science | University of Oxford | fee, deadline, requirements | [official page](https://www.ox.ac.uk/admissions/graduate/courses/msc-mathematics-and-foundations-computer-science) The site does not answer automated reading. Open each course page, section "Fees" and "Entry requirements". |
 | 49 | Computer Science | University of Oxford | fee, deadline, requirements | [official page](https://www.cs.ox.ac.uk/admissions/graduate/) The site does not answer automated reading. Open each course page, section "Fees" and "Entry requirements". |
 | 65 | Computer Science | University of Bonn | deadline, requirements | [official page](https://www.informatik.uni-bonn.de/en/studies/master-programs/master-computer-science) The admission rules are on a separate page that we did not read. |
-| 67 | Euroin Software Engineering (EMSE) | University of Kaiserslautern | deadline, requirements | [official page](https://emse.fi.upm.es/en/) The admission rules are on a separate page that we did not read. |
+| 67 | Euroin Software Engineering (EMSE) | University of Kaiserslautern | fee, deadline, requirements | [official page](https://emse.fi.upm.es/en/) The admission rules are on a separate page that we did not read. |
 | 74 | Software Engineering for Embedded Systems | University of Kaiserslautern | deadline, requirements | [official page](https://fernstudium.rptu.de/en/distance-learning-programmes/technology-engineering-and-natural-sciences/software-engineering-for-embedded-systems) The admission rules refer to the examination regulations. |
 | 77 | Game Development and Research | TH Köln – University of Applied Sciences | fee, deadline, requirements | [official page](https://colognegamelab.de/study-programs/ma-game-development-and-research/) The requirements are not in the text that we could read. |
 | 81 | Advanced Computer Science | The University of Manchester | fee, deadline, requirements | [official page](https://www.manchester.ac.uk/study/masters/) The course search could not be read. Find the course page and read "Fees" and "Entry requirements". |
@@ -153,3 +153,6 @@ New official names (shown next to the old name):
 | 112 | Computer Sciences | University of Massachusetts at Amherst | fee, requirements | [official page](https://www.cics.umass.edu/academics/ms-computer-science-campus) The admission rules are on a separate page that did not open. |
 | 113 | Information Security | Georgia Institute of Technology | fee, requirements | [official page](https://gradapp.gatech.edu/portal/program-info?cmd=view-program&program=27094a7f-0c5f-58d5-c94b-b8d6a023da39) The page does not list the application documents in the text that we read. |
 | 115 | Computer Engineering | University of Nebraska–Lincoln | fee | [official page](https://catalog.unl.edu/graduate-professional/programs/comp-ms/)  |
+| 118 | Computer Science | University of Sheffield | fee, deadline | [official page](https://sheffield.ac.uk/postgraduate/taught/courses/2027/computer-science-msc) The fee is loaded by a lookup form. Open the course page, section "Fees and funding". |
+| 119 | Advanced Computer Science | University of Sheffield | fee, deadline | [official page](https://sheffield.ac.uk/postgraduate/taught/courses/2027/advanced-computer-science-msc) The fee is loaded by a lookup form. Open the course page, section "Fees and funding". |
+| 120 | Data Science | University of Sheffield | fee, deadline | [official page](https://sheffield.ac.uk/postgraduate/taught/courses/2027/data-science-msc) The fee is loaded by a lookup form. Open the course page, section "Fees and funding". |

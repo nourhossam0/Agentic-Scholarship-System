@@ -4,7 +4,7 @@ from __future__ import annotations
 import asyncio
 from typing import Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from ..services import memory_service as memory
@@ -41,7 +41,9 @@ async def resolve(escalation_id: int, body: ResolveIn, user=Depends(current_user
 
 
 @router.delete("/memories/{memory_id}")
-async def forget(memory_id: int, user=Depends(current_user)):
+async def forget(memory_id: int, confirm: bool = False, user=Depends(current_user)):
+    if not confirm:
+        raise HTTPException(status_code=409, detail={"code": "confirmation_required", "message": "Deleting a memory is permanent. Send confirm=true."})
     await asyncio.to_thread(memory.forget, user.user_id, memory_id)
     await asyncio.to_thread(service.log, user.user_id, "student", "memory_deleted", memory_id=memory_id)
     return {"ok": True}

@@ -5,22 +5,27 @@ import hashlib
 import hmac
 import os
 import secrets
+import threading
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
 
+# One hash needs 64 MB. Without this limit, many sign-ups at once would use all memory of the container.
+_HASHES_AT_ONCE = threading.BoundedSemaphore(2)
 _hasher = PasswordHasher()  # argon2id with library defaults (RFC 9106 low-memory profile)
 # Used when the email does not exist, so a failed login takes the same time either way.
 _DUMMY_HASH = _hasher.hash("studyqa-dummy-password")
 
 
 def hash_password(password: str) -> str:
-    return _hasher.hash(password)
+    with _HASHES_AT_ONCE:
+        return _hasher.hash(password)
 
 
 def verify_password(password_hash: str | None, password: str) -> bool:
     try:
-        return _hasher.verify(password_hash or _DUMMY_HASH, password) and password_hash is not None
+        with _HASHES_AT_ONCE:
+            return _hasher.verify(password_hash or _DUMMY_HASH, password) and password_hash is not None
     except (VerifyMismatchError, VerificationError, InvalidHashError):
         return False
 

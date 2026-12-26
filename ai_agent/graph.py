@@ -18,6 +18,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 import time
 import uuid
 from typing import Any
@@ -35,7 +36,7 @@ from mcp_server.tools.profile_extraction import PROFILE_FIELDS
 from mcp_server.tools.program_search import ProgramSearchInput
 from pydantic import ValidationError
 
-from . import escalation, faults, grounding, intent, local_tools, prompts, quota, telemetry
+from . import escalation, faults, grounding, intent, local_tools, names, prompts, quota, telemetry
 from .config import AgentSettings
 from .llm import clean
 from .mcp_adapter import MCPToolbox, ToolCallResult
@@ -307,6 +308,37 @@ def partial_response(error: dict, results: list[dict]) -> str:
     return text
 
 
+def _discussed(results: list[dict]) -> dict:
+    """The programs that this turn showed, so that the next message can say "this program" or use a name."""
+    out: dict = {}
+    for r in results:
+        if not r["ok"] or r["name"] not in {"program_search", "program_comparison", "get_program_details", "application_readiness", "eligibility"}:
+            continue
+        data = r.get("data") or {}
+        rows = [data["program"]] if r["name"] == "eligibility" and data.get("program") else data.get("programs") or []
+        rows = [{"id": p["program_id"], "name": p["name"]} for p in rows if isinstance(p, dict) and p.get("program_id") and p.get("name")]
+        if len(rows) == 1:
+            out["focus"] = rows[0]
+        elif rows:
+            out |= {"seen_programs": rows[:50], "focus": None}
+    return out
+
+
+def _eligibility_text(data: dict, request: str = "") -> str:
+    """The verdict with every published rule and nothing else: no usual or typical thresholds."""
+    p = data["program"]
+    verdict = {"eligible": "you meet the published rules.", "not_eligible": "at least one published rule is not met.",
+               "needs_review": "the published rules cannot all be checked from your data."}.get(data["overall"], data["overall"])
+    sign = {"met": "Met", "not_met": "Not met", "needs_review": "Needs a check", "not_specified": "Not stated"}
+    lines = [f"**{p.get('name', 'This program')}**, {p.get('university', '')}: {verdict}",
+             "\n".join(f"- {c['criterion'].replace('_', ' ').capitalize()}: {sign.get(c['status'], c['status'])}. {c['explanation']}" for c in data["criteria"])]
+    if re.search(r"\b(?:gpa|grades?)\b", request, re.I) and not any(re.search("gpa|grade", c["criterion"], re.I) for c in data["criteria"]):
+        lines.append("We have no minimum grade recorded from the official page, so your GPA cannot be judged.")
+    if data.get("missing_information"):
+        lines.append("Missing from your profile: " + ", ".join(x.replace("_", " ") for x in data["missing_information"]) + ".")
+    return "\n\n".join(lines + data.get("caveats", []))
+
+
 def _search_rows(state: StudentState) -> list[dict]:
     for result in state.get("tool_results") or []:
         if result["name"] == "program_search" and result["ok"]:
@@ -320,6 +352,11 @@ def _planned_response(state: StudentState) -> str:
     plan = state["search_plan"]
     if not lines:
         return "The requested search was not completed."
+    if plan.get("tool") == "eligibility" and results[0]["ok"]:
+        return _eligibility_text(results[0]["data"], _request(state))
+    if plan.get("apply") and results[0]["ok"]:
+        lines = ["StudyQA does not send applications to universities. This is what you need before you apply:", *lines,
+                 "To follow your progress here, open the program and press \"Track application\"."]
     scope = plan["eligibility_count"]
     if scope is not None:
         rows = _search_rows(state)
@@ -381,6 +418,10 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         previous_args = previous.get("arguments") if previous.get("owner") == owner else None
         plan = (intent.direct_plan(_request(state))
                 or intent.search_plan(_request(state), previous_args if previous.get("active", True) else None))
+        focus = state.get("focus")
+        if plan is None:   # "Compare Informatics at TUM and ..." and "do I match this program?" follow the same fixed path as numbers
+            named = await asyncio.to_thread(names.with_numbers, _request(state), state.get("seen_programs"), focus)
+            plan = (intent.direct_plan(named) or intent.program_plan(named)) if named else intent.program_plan(_request(state), (focus or {}).get("id"))
         if plan is not None:
             planned = plan.get("tool", "program_search")
             required = {planned}
@@ -447,6 +488,8 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
         fields = set(student_service.PREFERENCE_FIELDS) if names == {"program_search"} else None
         context = prompts.context_block(profile, student_service.profile_summary(profile), state.get("recent_searches") or [], fields)
         system = prompts.static_system() + "\n\n" + (prompts.roles()[specialist] + "\n\n" if specialist else "") + context
+        if focus := state.get("focus"):
+            system += f"\nProgram under discussion: {focus['name']}, program_id {focus['id']}. \"This program\" means this one. Never guess another program_id."
         if last_round:
             system += "\nTool budget used up: answer from the results and say if something is incomplete."
         if state.get("handover") is not None:
@@ -702,7 +745,7 @@ def build_graph(llm, toolbox: MCPToolbox, settings: AgentSettings, checkpointer=
             last_search = {"owner": {k: state.get(k) for k in ("user_id", "student_id", "conversation_id")},
                            "arguments": searches[0]["arguments"], "active": True}
         update = {"messages": messages, "tool_results": results, "tool_rounds": state.get("tool_rounds", 0) + 1,
-                  "extracted_information": extracted, "tool_events": events, "last_search": last_search}
+                  "extracted_information": extracted, "tool_events": events, "last_search": last_search} | _discussed(results)
         if request_error:
             update["error"] = request_error
         return update
