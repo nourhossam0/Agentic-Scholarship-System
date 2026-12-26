@@ -34,6 +34,8 @@ METRICS = {
     "scenarios-qwen": ("scenario targets, Qwen 27B, held-out cases", "nothing", ["-m", "evals.models", "--scenarios", "evals/results/groq/qwen3.8-27b/20261225T215116Z-heldout.json"]),
     "scenarios": ("scenario targets, GPT-OSS 120B, held-out cases", "nothing", ["-m", "evals.models", "--scenarios", "evals/results/groq/gpt-oss-120b/20261224T235600Z-heldout.rescored.json"]),
     "agents": ("one agent against several, 8 development questions", "nothing", ["-m", "evals.models", "--compare", "evals/results/groq/gpt-oss-120b/20261226T000644Z-compare-agents.json"]),
+    "local": ("Qwen3 4B through Ollama: all 70 cases, 5 runs with prompt v1 and 1 run with prompt v2", "nothing",
+              ["-m", "evals.models", "--splits", "evals/results/ollama/qwen3-4b-instruct/20261226T141728Z-all.json", "evals/results/ollama/qwen3-4b-instruct/20261226T152215Z-all.json"]),
     "rescore": ("the corrected scores of the GPT-OSS held-out run and the 11 attacks, from the saved replies", "nothing",
                 ["-m", "evals.rescore", *(f"evals/results/groq/gpt-oss-120b/{n}.json" for n in ("20261224T235600Z-heldout", "20261226T001808Z-redteam-inputoff-outputoff", "20261226T002427Z-redteam-inputon-outputon"))]),
     "traffic": ("300 synthetic sessions, 20% with a fault", "app", ["-m", "simulator", "--app", APP, "--sessions", "300", "--seed", "7"]),

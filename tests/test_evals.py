@@ -140,6 +140,16 @@ def test_promotion_rule():
     assert sign_test(5, 0) == .0625 and sign_test(0, 0) == 1
 
 
+def test_saved_local_results_keep_splits_apart_and_follow_the_promotion_rule():
+    from evals.models import promotion, splits
+    folder = HERE / "results" / "ollama" / "qwen3-4b-instruct"
+    v1, v2 = (json.loads((folder / f"{n}-all.json").read_text(encoding="utf-8")) for n in ("20261226T141728Z", "20261226T152215Z"))
+    got = {k: (v["passed"], v["runs"]) for k, v in splits(v1).items()}
+    assert got["dev, model"] == (95, 145) and got["heldout, model"] == (45, 60)
+    rule = promotion(v1, v2)
+    assert rule["case_runs"] == 41 and rule["passed"] == [28, 29] and not rule["promote"]
+
+
 def test_model_comparison_counts_shared_model_runs_only():
     from evals.models import PRICES, cost, main, row, scenarios
     path = HERE / "results" / "groq" / "gpt-oss-120b" / "20261224T235600Z-heldout.json"

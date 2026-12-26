@@ -194,9 +194,15 @@ def search_scholarships(params: ScholarshipSearchInput) -> SearchResult:
     if nationality:
         rows = [r for r in rows if all(_evaluate(c, {"nationality": nationality}).status != "not_met"
                                        for c in r["conditions"] if c["kind"] in _NATIONALITY)]
+    everything = rows
     rows, closed = _split_closed(rows, params.include_closed, today)
+    only_closed = bool(params.query and closed and not rows)
+    if only_closed:   # a scholarship asked for by name: "closed" is the answer, hiding it leaves nothing to answer from
+        rows, closed = everything, 0
     filters = {"study_country": country, "nationality": nationality, "degree_level": level, "query": params.query}
     notes = list(NOTES)
+    if only_closed:
+        notes.insert(0, "The current cycle of every scholarship found is closed. No application is possible now.")
     if closed:
         notes.insert(0, f"{closed} matching scholarship(s) are hidden because the current cycle is closed.")
     return SearchResult(total_matches=len(rows), scholarships=[Scholarship(**_public(r, today)) for r in rows[:params.limit]],

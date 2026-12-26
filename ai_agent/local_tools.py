@@ -9,11 +9,13 @@ profile CRUD belong to the backend.
 from __future__ import annotations
 
 import asyncio
+import re
 from typing import Any
 
 from langchain_core.tools import StructuredTool
 
 from backend.services import memory_service, student_service
+from mcp_server.countries import country_code
 from mcp_server.tools.profile_extraction import StudentProfileInput, extract_profile
 
 from .tool_validation import validate_arguments
@@ -96,6 +98,27 @@ async def recall_memory(user_id: int, raw_args: Any) -> tuple[bool, dict | None,
         return False, None, {"code": "invalid_arguments", "message": "Fix the arguments and call again.", "details": outcome.errors}, outcome.repairs, outcome.arguments
     data = await asyncio.to_thread(memory_service.recall, user_id, outcome.arguments["query"])
     return True, data, None, outcome.repairs, outcome.arguments
+
+
+_EMPTY_WORDS = {"unknown", "n/a", "na", "none", "null", "not stated", "not specified", "not provided"}
+
+
+def drop_unstated(args: Any, said: list[str]) -> tuple[Any, list[str]]:
+    """Remove placeholders, and a nationality that the student never mentioned (a university in Cairo does not make someone Egyptian).
+
+    Only text in Latin letters can be checked against the country list, so other text keeps the value.
+    """
+    if not isinstance(args, dict):
+        return args, []
+    dropped = [k for k, v in args.items() if isinstance(v, str) and v.strip().lower() in _EMPTY_WORDS]
+    code = country_code(args["nationality"]) if isinstance(args.get("nationality"), str) and "nationality" not in dropped else None
+    text = " ".join(said)
+    if code and not re.search(r"[^\W\d_a-zA-Z\u00c0-\u024f]", text):
+        words = re.findall(r"[^\W\d_]+", text)
+        phrases = {" ".join(words[i:i + n]) for n in range(1, 6) for i in range(len(words)) if len(words[i]) > 2 or words[i].isupper()}
+        if not any(country_code(p) == code or country_code(p.removesuffix("s")) == code for p in phrases):
+            dropped.append("nationality")
+    return {k: v for k, v in args.items() if k not in dropped}, dropped
 
 
 def _same(a: Any, b: Any) -> bool:

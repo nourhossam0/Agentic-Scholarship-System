@@ -170,6 +170,9 @@ def _column(p, eligibility) -> ProgramColumn:
 
 
 def _relative(progs, cols, notes) -> None:
+    unknown = [p["program_id"] for p in progs if p["tuition_amount"] is None]
+    if unknown and len(unknown) < len(progs):
+        notes.append(f"Tuition is not recorded for program(s) {', '.join(map(str, unknown))}, so nobody can say which program is cheaper than them.")
     """Facts relative to the other programs, never across currencies."""
     by_cur: dict[str, list] = {}
     for p in progs:

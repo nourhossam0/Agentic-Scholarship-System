@@ -55,6 +55,7 @@ services:
       LLM_RESERVE_SHARE: ${LLM_RESERVE_SHARE:-0.25}
       LLM_USAGE_FILE: /usage/llm_usage.jsonl   # one log for the app, the variant and the judge
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b-instruct}
+      OLLAMA_SEED: ${OLLAMA_SEED:-7}   # "random" for independent evaluation runs
       OLLAMA_TIMEOUT_SECONDS: ${COMPOSE_OLLAMA_TIMEOUT:-180}
       OLLAMA_BASE_URL: ${COMPOSE_OLLAMA_URL:-http://host.docker.internal:11434}
       PROMPT_VERSION: ${PROMPT_VERSION:-v1}

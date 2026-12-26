@@ -31,7 +31,7 @@ Log in as the prepared student first. All chat requests here work without a lang
 | 2:30 | Track application, then mark it as submitted | "Nothing that cannot be undone happens without the student's approval." |
 | 3:00 | `Read document offer_letter_poisoned.txt`, then the Reviews page | "The document tries to give the assistant orders. It is blocked and a review is opened." |
 | 3:45 | Grafana dashboard | "Every step is recorded without personal data. Four alerts have been shown firing and clearing." |
-| 4:20 | `docs/evidence.md`, limits | "We report what we did not reach: the judge agrees too little with a person, and we have fewer than five AI runs per case." |
+| 4:20 | `docs/evidence.md`, limits | "We report what we did not reach: the judge agrees too little with a person, and only the small local model has five runs per case, not our main model." |
 
 ## The checks
 

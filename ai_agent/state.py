@@ -33,6 +33,7 @@ class StudentState(TypedDict, total=False):
     usage: dict | None    # requests, tokens and waiting time of this turn
     autonomy: str | None
     removed_answers: int
+    corrected: bool   # the model already got its one chance to correct an answer in this turn
     escalation: dict | None
     search_plan: dict | None
     last_search: dict | None

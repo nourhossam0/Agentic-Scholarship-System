@@ -158,3 +158,9 @@ def test_matching_reaches_its_target_and_hides_nothing_wrongly():
     shown, wrong = sum(r["shown"] for r in rows), sum(len(r["wrongly_shown"]) for r in rows)
     assert (shown - wrong) / shown >= measure.TARGET
     assert not any(r["wrongly_excluded"] or r["without_official_link"] for r in rows)
+
+
+def test_named_scholarship_that_is_closed_is_shown_as_closed(loaded):
+    result = sch.search_scholarships(sch.ScholarshipSearchInput(query="Chevening"))
+    assert result.scholarships and all(s.application_state == "closed" for s in result.scholarships)
+    assert "closed" in result.notes[0] and result.closed_hidden == 0
